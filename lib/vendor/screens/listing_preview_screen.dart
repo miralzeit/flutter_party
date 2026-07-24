@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/business.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/business_listing_view.dart';
 
@@ -24,15 +23,15 @@ class ListingPreviewScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Row(
               children: [
-                const Icon(Icons.visibility_outlined, size: 14, color: AppColors.onSurfaceVariant),
+                Icon(Icons.visibility_outlined, size: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
-                Text('How customers see your business', style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant)),
+                Text('How customers see your business', style: AppTextStyles.labelSm(color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ],
             ),
           ),
         ),
       ),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

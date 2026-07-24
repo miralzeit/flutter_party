@@ -49,7 +49,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final firstConfirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete Account', style: TextStyle(color: AppColors.error)),
+        title: Text('Delete Account', style: TextStyle(color: Theme.of(context).colorScheme.error)),
         content: const Text(
           'This permanently deletes your account, all businesses, services and packages. This cannot be undone.',
         ),
@@ -57,7 +57,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('Continue', style: TextStyle(color: AppColors.error)),
+            child: Text('Continue', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),
@@ -67,13 +67,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final secondConfirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Are you absolutely sure?', style: TextStyle(color: AppColors.error)),
+        title: Text('Are you absolutely sure?', style: TextStyle(color: Theme.of(context).colorScheme.error)),
         content: const Text('Type nothing needed for this demo — confirming here deletes your account immediately.'),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('Delete My Account', style: TextStyle(color: AppColors.error)),
+            child: Text('Delete My Account', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),
@@ -119,7 +119,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             for (final code in _currencyOptions)
               ListTile(
                 title: Text(code, style: AppTextStyles.labelMd()),
-                trailing: _currency == code ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: _currency == code ? Icon(Icons.check_rounded, color: Theme.of(context).colorScheme.primary) : null,
                 onTap: () {
                   setState(() => _currency = code);
                   Navigator.of(sheetContext).pop();
@@ -146,9 +146,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ])
               ListTile(
                 title: Text(option.$2, style: AppTextStyles.labelMd()),
-                trailing: current == option.$1 ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                trailing: current == option.$1 ? Icon(Icons.check_rounded, color: Theme.of(context).colorScheme.primary) : null,
                 onTap: () {
-                  ref.read(appThemeModeProvider.notifier).state = option.$1;
+                  ref.read(appThemeModeProvider.notifier).setThemeMode(option.$1);
                   Navigator.of(sheetContext).pop();
                 },
               ),
@@ -160,12 +160,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final vendor = ref.watch(vendorProvider);
     final businesses = ref.watch(businessesProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
-      backgroundColor: AppColors.background,
+      backgroundColor: cs.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -247,7 +248,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(height: 24),
                 _groupCard([
                   _centerActionRow('Log Out', _logout),
-                  const Divider(height: 1, thickness: 1, color: AppColors.outlineVariant),
+                  Divider(height: 1, thickness: 1, color: cs.outlineVariant),
                   _centerActionRow('Delete Account', _deleteAccount),
                 ]),
               ],
@@ -261,6 +262,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   // ---- Minimal / iOS-style building blocks (matching the customer profile) ----
 
   Widget _topCard(Vendor? vendor) {
+    final cs = Theme.of(context).colorScheme;
     final name = vendor?.fullName.isNotEmpty == true ? vendor!.fullName : 'Your Name';
     final email = vendor?.email.trim() ?? '';
     return _groupCard([
@@ -273,10 +275,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Container(
                 width: 56,
                 height: 56,
-                decoration: const BoxDecoration(color: AppColors.surfaceContainerHighest, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: cs.surfaceContainerHighest, shape: BoxShape.circle),
                 child: Icon(
                   vendor?.hasPhoto == true ? Icons.check_circle : Icons.person_rounded,
-                  color: vendor?.hasPhoto == true ? AppColors.tertiary : AppColors.primary,
+                  color: vendor?.hasPhoto == true ? cs.tertiary : cs.primary,
                   size: 30,
                 ),
               ),
@@ -287,17 +289,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   children: [
                     Text(
                       name,
-                      style: AppTextStyles.labelMd(color: AppColors.onSurface).copyWith(fontSize: 17, fontWeight: FontWeight.w700),
+                      style: AppTextStyles.labelMd(color: cs.onSurface).copyWith(fontSize: 17, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       email.isEmpty ? 'Tap to complete your profile' : email,
-                      style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant).copyWith(fontSize: 14),
+                      style: AppTextStyles.bodyMd(color: cs.onSurfaceVariant).copyWith(fontSize: 14),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.outline),
+              Icon(Icons.chevron_right_rounded, color: cs.outline),
             ],
           ),
         ),
@@ -309,19 +311,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         padding: const EdgeInsets.fromLTRB(10, 26, 10, 8),
         child: Text(
           text.toUpperCase(),
-          style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant).copyWith(letterSpacing: 0.5),
+          style: AppTextStyles.labelSm(color: Theme.of(context).colorScheme.onSurfaceVariant).copyWith(letterSpacing: 0.5),
         ),
       );
 
-  Widget _groupCard(List<Widget> children) => Container(
+  Widget _groupCard(List<Widget> children) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLowest,
+          color: cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.7)),
+          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.7)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(children: children),
       );
+  }
 
   static const Widget _insetDivider =
       Divider(height: 1, thickness: 1, indent: 52, color: AppColors.outlineVariant);
@@ -333,13 +338,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     Widget? trailing,
     VoidCallback? onTap,
   }) {
+    final cs = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Icon(icon, color: AppColors.primary, size: 22),
+            Icon(icon, color: cs.primary, size: 22),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -347,16 +353,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 children: [
                   Text(
                     title,
-                    style: AppTextStyles.labelMd(color: AppColors.onSurface).copyWith(fontSize: 16, fontWeight: FontWeight.w500),
+                    style: AppTextStyles.labelMd(color: cs.onSurface).copyWith(fontSize: 16, fontWeight: FontWeight.w500),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
-                    Text(subtitle, style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant).copyWith(fontSize: 13)),
+                    Text(subtitle, style: AppTextStyles.bodyMd(color: cs.onSurfaceVariant).copyWith(fontSize: 13)),
                   ],
                 ],
               ),
             ),
-            trailing ?? const Icon(Icons.chevron_right_rounded, color: AppColors.outline),
+            trailing ?? Icon(Icons.chevron_right_rounded, color: cs.outline),
           ],
         ),
       ),
@@ -369,16 +375,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.primary, size: 22),
+          Icon(icon, color: cs.primary, size: 22),
           const SizedBox(width: 14),
           Expanded(
             child: Text(
               title,
-              style: AppTextStyles.labelMd(color: AppColors.onSurface).copyWith(fontSize: 16, fontWeight: FontWeight.w500),
+              style: AppTextStyles.labelMd(color: cs.onSurface).copyWith(fontSize: 16, fontWeight: FontWeight.w500),
             ),
           ),
           Switch(value: value, onChanged: onChanged),
@@ -390,9 +397,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget _valueTrailing(String text) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(text, style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant).copyWith(fontSize: 15)),
+          Text(text, style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.onSurfaceVariant).copyWith(fontSize: 15)),
           const SizedBox(width: 2),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.outline),
+          Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.outline),
         ],
       );
 
@@ -404,7 +411,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: Center(
           child: Text(
             text,
-            style: AppTextStyles.labelMd(color: AppColors.error).copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+            style: AppTextStyles.labelMd(color: Theme.of(context).colorScheme.error).copyWith(fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ),
       ),

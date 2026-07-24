@@ -8,6 +8,8 @@ import '../../vendor/widgets/business_listing_view.dart';
 import '../models/marketplace_vendor.dart';
 import '../services/marketplace_catalog.dart';
 import '../widgets/favorite_button.dart';
+import '../widgets/vendor_photo.dart';
+import '../widgets/vendor_reviews_section.dart';
 
 /// Customer-facing vendor detail. The body reuses the vendor app's
 /// [BusinessListingView] — the exact "how customers see you" listing a vendor
@@ -46,22 +48,18 @@ class VendorDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final business = marketplaceBusinessById(vendor.id);
 
-    final hero = vendor.imageUrl.isEmpty
-        ? null
-        : ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Image.network(
-                vendor.imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  color: AppColors.surfaceContainerHigh,
-                  child: const Icon(Icons.storefront_outlined, size: 48, color: AppColors.outline),
-                ),
-              ),
-            ),
-          );
+    final hero = ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: VendorPhoto(
+          seed: vendor.id,
+          imageUrl: vendor.imageUrl,
+          category: vendor.category,
+          iconSize: 52,
+        ),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -72,7 +70,11 @@ class VendorDetailScreen extends StatelessWidget {
           ? Center(child: Text('Details are unavailable.', style: AppTextStyles.bodyMd()))
           // The hero photo is passed as the listing's scrolling header, so it
           // moves up with the content instead of staying fixed.
-          : BusinessListingView(business: business, header: hero),
+          : BusinessListingView(
+              business: business,
+              header: hero,
+              footer: VendorReviewsSection(vendor: vendor),
+            ),
       bottomNavigationBar: _ContactBar(
         onCall: vendor.phone.isEmpty ? null : () => _call(context),
         onWhatsApp: vendor.whatsapp.isEmpty ? null : () => _whatsApp(context),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/admin_colors.dart';
 import '../theme/admin_text_styles.dart';
 import '../widgets/admin_menu_button.dart';
 
@@ -20,7 +19,7 @@ class AdminPlaceholderScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 40, color: AdminColors.outline),
+            Icon(icon, size: 40, color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 12),
             Text('$title is coming soon.', style: AdminTextStyles.bodyLg()),
           ],

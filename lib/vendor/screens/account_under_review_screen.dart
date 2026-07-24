@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import 'onboarding/onboarding_flow.dart';
@@ -13,8 +12,9 @@ class AccountUnderReviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: cs.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -36,7 +36,7 @@ class AccountUnderReviewScreen extends StatelessWidget {
                   Text(
                     'Your vendor account has been created and is now pending verification by our team.',
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant),
+                    style: AppTextStyles.bodyMd(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: 28),
                   const _ReviewTimeline(),
@@ -59,7 +59,7 @@ class AccountUnderReviewScreen extends StatelessWidget {
                   Text(
                     'You can keep building your profile while we review.',
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant),
+                    style: AppTextStyles.labelSm(color: cs.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -77,26 +77,27 @@ class _HeroBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Center(
       child: Container(
         width: 104,
         height: 104,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.primary, AppColors.primaryContainer],
+            colors: [const Color(0xFF296678), const Color(0xFF17505F)],
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.28),
+              color: cs.primary.withValues(alpha: 0.28),
               blurRadius: 28,
               offset: const Offset(0, 12),
             ),
           ],
         ),
-        child: const Icon(Icons.verified_user_outlined, color: AppColors.onPrimary, size: 46),
+        child: const Icon(Icons.verified_user_outlined, color: Colors.white, size: 46),
       ),
     );
   }
@@ -109,12 +110,13 @@ class _ReviewTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: const Column(
         children: [
@@ -160,6 +162,7 @@ class _StepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isUpcoming = state == _StepState.upcoming;
+    final cs = Theme.of(context).colorScheme;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,7 +175,7 @@ class _StepRow extends StatelessWidget {
                   child: Container(
                     width: 2,
                     margin: const EdgeInsets.symmetric(vertical: 4),
-                    color: AppColors.outlineVariant.withValues(alpha: 0.7),
+                    color: cs.outlineVariant.withValues(alpha: 0.7),
                   ),
                 ),
             ],
@@ -187,11 +190,11 @@ class _StepRow extends StatelessWidget {
                   Text(
                     title,
                     style: AppTextStyles.labelMd(
-                      color: isUpcoming ? AppColors.onSurfaceVariant : AppColors.onSurface,
+                      color: isUpcoming ? cs.onSurfaceVariant : cs.onSurface,
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant)),
+                  Text(subtitle, style: AppTextStyles.labelSm(color: cs.onSurfaceVariant)),
                 ],
               ),
             ),
@@ -209,11 +212,12 @@ class _StepMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     switch (state) {
       case _StepState.done:
-        return const _MarkerCircle(
-          color: AppColors.tertiary,
-          child: Icon(Icons.check, size: 15, color: AppColors.onPrimary),
+        return _MarkerCircle(
+          color: cs.tertiary,
+          child: Icon(Icons.check, size: 15, color: cs.onPrimary),
         );
       case _StepState.current:
         return Container(
@@ -221,13 +225,13 @@ class _StepMarker extends StatelessWidget {
           height: 26,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.primary.withValues(alpha: 0.12),
+            color: cs.primary.withValues(alpha: 0.12),
           ),
           child: Center(
             child: Container(
               width: 12,
               height: 12,
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.primary),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: cs.primary),
             ),
           ),
         );
@@ -237,7 +241,7 @@ class _StepMarker extends StatelessWidget {
           height: 26,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.outlineVariant, width: 2),
+            border: Border.all(color: cs.outlineVariant, width: 2),
           ),
         );
     }
@@ -270,19 +274,20 @@ class _InfoNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: AppColors.primary),
+          Icon(icon, size: 18, color: cs.primary),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(text, style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant)),
+            child: Text(text, style: AppTextStyles.labelSm(color: cs.onSurfaceVariant)),
           ),
         ],
       ),

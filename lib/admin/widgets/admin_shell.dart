@@ -8,7 +8,6 @@ import '../screens/overview_screen.dart';
 import '../screens/placeholder_screen.dart';
 import '../screens/reviews/review_moderation_screen.dart';
 import '../screens/vendors/vendors_screen.dart';
-import '../theme/admin_colors.dart';
 import '../theme/admin_text_styles.dart';
 import '../theme/admin_theme.dart';
 import 'admin_menu_button.dart';
@@ -77,7 +76,7 @@ class _AdminShellState extends ConsumerState<AdminShell> {
               child: Row(
                 children: [
                   const _AdminSidebar(),
-                  const VerticalDivider(width: 1, color: AdminColors.outlineVariant),
+                  VerticalDivider(width: 1, color: Theme.of(context).colorScheme.outlineVariant),
                   Expanded(child: content),
                 ],
               ),
@@ -125,7 +124,7 @@ class _AdminSidebar extends ConsumerWidget {
 
     return Container(
       width: inDrawer ? null : 240,
-      color: AdminColors.primary,
+      color: Theme.of(context).colorScheme.primary,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -136,7 +135,7 @@ class _AdminSidebar extends ConsumerWidget {
                 children: [
                   const Icon(Icons.event_available, color: Colors.white, size: 22),
                   const SizedBox(width: 10),
-                  Text('EventPro', style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18)),
+                  Text('Hafla', style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18)),
                 ],
               ),
             ),
@@ -203,7 +202,7 @@ class _NavTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: Material(
-        color: selected ? AdminColors.primaryContainer : Colors.transparent,
+        color: selected ? Theme.of(context).colorScheme.primaryContainer : Colors.transparent,
         borderRadius: BorderRadius.circular(AdminRadius.sm),
         child: InkWell(
           onTap: onTap,

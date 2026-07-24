@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/business.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import '../widgets/field_label.dart';
@@ -71,7 +70,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Business Details')),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -110,7 +109,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
+                        color: Theme.of(context).colorScheme.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       child: Row(
@@ -128,7 +127,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                           ),
                           IconButton(
                             onPressed: () => _removeFaq(faq),
-                            icon: const Icon(Icons.close, size: 18, color: AppColors.outline),
+                            icon: Icon(Icons.close, size: 18, color: Theme.of(context).colorScheme.outline),
                           ),
                         ],
                       ),
@@ -136,7 +135,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: _save,
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+                  style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary),
                   child: const Text('Save'),
                 ),
               ],

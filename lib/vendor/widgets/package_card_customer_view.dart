@@ -16,15 +16,16 @@ class PackageCardCustomerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final savings = package.savings;
 
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.primary, width: 1.5),
-        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(0, 6))],
+        border: Border.all(color: cs.primary, width: 1.5),
+        boxShadow: [BoxShadow(color: cs.primary.withValues(alpha: 0.12), blurRadius: 16, offset: const Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,8 +35,8 @@ class PackageCardCustomerView extends StatelessWidget {
               Container(
                 width: double.infinity,
                 height: 180,
-                color: AppColors.primaryContainer.withValues(alpha: 0.12),
-                child: const Icon(Icons.card_giftcard_outlined, color: AppColors.primary, size: 48),
+                color: cs.primaryContainer.withValues(alpha: 0.12),
+                child: Icon(Icons.card_giftcard_outlined, color: cs.primary, size: 48),
               ),
               Positioned(
                 top: 12,
@@ -43,10 +44,10 @@ class PackageCardCustomerView extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: cs.primary,
                     borderRadius: BorderRadius.circular(AppRadius.full),
                   ),
-                  child: Text('BUNDLE & SAVE', style: AppTextStyles.labelSm(color: AppColors.onPrimary)),
+                  child: Text('BUNDLE & SAVE', style: AppTextStyles.labelSm(color: cs.onPrimary)),
                 ),
               ),
             ],
@@ -59,7 +60,7 @@ class PackageCardCustomerView extends StatelessWidget {
                 Text(package.name, style: AppTextStyles.headlineMd()),
                 const SizedBox(height: 6),
                 if (package.price == null)
-                  Text('Price on request', style: AppTextStyles.labelMd(color: AppColors.primary))
+                  Text('Price on request', style: AppTextStyles.labelMd(color: cs.primary))
                 else if (savings != null) ...[
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -67,14 +68,14 @@ class PackageCardCustomerView extends StatelessWidget {
                     children: [
                       Text(
                         '${package.originalPrice.toStringAsFixed(0)} ILS',
-                        style: AppTextStyles.bodyMd(color: AppColors.outline).copyWith(decoration: TextDecoration.lineThrough),
+                        style: AppTextStyles.bodyMd(color: cs.outline).copyWith(decoration: TextDecoration.lineThrough),
                       ),
                       const SizedBox(width: 8),
-                      Text('${package.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.headlineMd(color: AppColors.primary)),
+                      Text('${package.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.headlineMd(color: cs.primary)),
                     ],
                   ),
                 ] else
-                  Text('${package.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelMd(color: AppColors.primary)),
+                  Text('${package.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelMd(color: cs.primary)),
                 if (package.description.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Text(package.description, style: AppTextStyles.bodyMd()),
@@ -88,9 +89,9 @@ class PackageCardCustomerView extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 3),
                       child: Row(
                         children: [
-                          const Icon(Icons.check_circle, color: AppColors.tertiary, size: 18),
+                          Icon(Icons.check_circle, color: cs.tertiary, size: 18),
                           const SizedBox(width: 8),
-                          Expanded(child: Text(service.name, style: AppTextStyles.bodyMd(color: AppColors.onSurface))),
+                          Expanded(child: Text(service.name, style: AppTextStyles.bodyMd(color: cs.onSurface))),
                         ],
                       ),
                     ),
@@ -101,14 +102,14 @@ class PackageCardCustomerView extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: AppColors.tertiaryContainer.withValues(alpha: 0.12),
+                      color: cs.tertiaryContainer.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(AppRadius.dflt),
-                      border: Border.all(color: AppColors.tertiary.withValues(alpha: 0.4)),
+                      border: Border.all(color: cs.tertiary.withValues(alpha: 0.4)),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.savings_outlined, size: 16, color: AppColors.tertiary),
+                        Icon(Icons.savings_outlined, size: 16, color: cs.tertiary),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
@@ -126,7 +127,7 @@ class PackageCardCustomerView extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: onCta,
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+                    style: ElevatedButton.styleFrom(backgroundColor: cs.primary),
                     child: Text(ctaLabel),
                   ),
                 ),

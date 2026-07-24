@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/business.dart';
 import '../../providers/onboarding_provider.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/wizard_bottom_bar.dart';
@@ -97,7 +96,7 @@ class _OnboardingServicesStepState extends ConsumerState<OnboardingServicesStep>
               ),
               if (_showEmptyHint && services.isEmpty) ...[
                 const SizedBox(height: 12),
-                Text('Add at least one service to continue.', style: AppTextStyles.labelSm(color: AppColors.error)),
+                Text('Add at least one service to continue.', style: AppTextStyles.labelSm(color: Theme.of(context).colorScheme.error)),
               ],
             ],
           ),
@@ -117,10 +116,11 @@ class _ServiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
@@ -130,7 +130,7 @@ class _ServiceRow extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
+                color: cs.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),
               child: Text('${service.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelSm()),
@@ -140,14 +140,14 @@ class _ServiceRow extends StatelessWidget {
           IconButton(
             tooltip: 'Edit service',
             onPressed: onEdit,
-            icon: const Icon(Icons.edit_outlined, size: 18, color: AppColors.primary),
+            icon: Icon(Icons.edit_outlined, size: 18, color: cs.primary),
             constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
             padding: EdgeInsets.zero,
           ),
           IconButton(
             tooltip: 'Remove service',
             onPressed: onRemove,
-            icon: Icon(Icons.close, size: 18, color: AppColors.error),
+            icon: Icon(Icons.close, size: 18, color: cs.error),
             constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
             padding: EdgeInsets.zero,
           ),

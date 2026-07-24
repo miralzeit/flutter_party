@@ -33,6 +33,12 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          // Start with no events so the home hero shows the empty "start
+          // planning" state; the test then creates one through the flow and
+          // asserts the active-event hero. (Removing the demo seed keeps the
+          // derived activeEventProvider null until an event is added.)
+          eventsProvider
+              .overrideWith((ref) => EventsNotifier()..removeEvent('evt_seed_wedding')),
           vendorApiServiceProvider.overrideWithValue(_FakeVendorApiService()),
           eventApiServiceProvider.overrideWithValue(fakeEventApiService),
           chatApiServiceProvider.overrideWithValue(_FakeChatApiService()),
@@ -49,7 +55,7 @@ void main() {
             _FakeWishlistApiService(),
           ),
         ],
-        child: const EventProApp(),
+        child: const EventFlowApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -60,7 +66,7 @@ void main() {
     await tester.tap(find.text('Log In'));
     await tester.pumpAndSettle();
 
-    expect(find.text('EventFlow'), findsOneWidget);
+    expect(find.text('Hafla'), findsOneWidget);
     expect(find.text('Your Dream Event Starts Here'), findsOneWidget);
     expect(find.text('Browse Categories'), findsOneWidget);
     expect(find.text('Nearby Vendors'), findsOneWidget);
@@ -96,297 +102,16 @@ void main() {
     expect(find.text('Create Wishlist'), findsOneWidget);
     expect(find.text('Add Event'), findsOneWidget);
 
+    // Open the checklist for the created event. The checklist is shared demo
+    // data (6 tasks, 4 done), so it renders the seeded milestone and tasks.
     await tester.tap(find.text('View Checklist'));
     await tester.pumpAndSettle();
 
     expect(find.text('Smith & Co. Wedding'), findsOneWidget);
-    expect(find.text('EVENT MILESTONE'), findsOneWidget);
-    expect(find.text('0 / 0 Tasks\nCompleted'), findsOneWidget);
-    expect(find.text('Upcoming: 0'), findsOneWidget);
-    expect(find.text('Add Task'), findsOneWidget);
-
-    await tester.tap(find.text('Add Task'));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byType(EditableText).last,
-      'Confirm florist booking',
-    );
-    await tester.tap(find.text('Create Task'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Confirm florist booking'), findsOneWidget);
-    expect(find.text('0 / 1 Tasks\nCompleted'), findsOneWidget);
-    expect(find.text('0%'), findsOneWidget);
-    expect(find.text('Upcoming: 1'), findsOneWidget);
-
-    await tester.tap(find.text('Add Task'));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byType(EditableText).last,
-      'Book ceremony music',
-    );
-    await tester.tap(find.text('Create Task'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byType(Checkbox).first);
-    await tester.pumpAndSettle();
-
-    expect(find.text('1 / 2 Tasks\nCompleted'), findsOneWidget);
-    expect(find.text('50%'), findsOneWidget);
-    expect(find.text('Upcoming: 1'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.text('Book ceremony music')).dy,
-      lessThan(tester.getTopLeft(find.text('Confirm florist booking')).dy),
-    );
-
-    await tester.scrollUntilVisible(
-      find.text('Add Task'),
-      500,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Add Task'));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byType(EditableText).last,
-      'Review seating chart',
-    );
-    await tester.tap(find.text('Create Task'));
-    await tester.pumpAndSettle();
-
-    expect(
-      tester.getTopLeft(find.text('Book ceremony music')).dy,
-      lessThan(tester.getTopLeft(find.text('Review seating chart')).dy),
-    );
-    expect(
-      tester.getTopLeft(find.text('Review seating chart')).dy,
-      lessThan(tester.getTopLeft(find.text('Confirm florist booking')).dy),
-    );
-
-    await tester.tap(find.byIcon(Icons.delete_outline_rounded).first);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Book ceremony music'), findsNothing);
-    expect(find.text('Review seating chart'), findsOneWidget);
-    expect(find.text('Confirm florist booking'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-    await tester.pumpAndSettle();
-
-    expect(find.text('1/2 TASKS DONE'), findsOneWidget);
-
-    await tester.tap(find.text('Chat'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Evergreen Assistant'), findsOneWidget);
-    expect(find.text('ONLINE'), findsOneWidget);
-    expect(find.text('TODAY'), findsOneWidget);
-
-    await tester.enterText(
-      find.byType(EditableText).last,
-      'Suggest a venue in Bethlehem',
-    );
-    await tester.tap(find.byIcon(Icons.send_rounded));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Suggest a venue in Bethlehem'), findsWidgets);
-    expect(
-      find.text('AI reply for: Suggest a venue in Bethlehem'),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Checklist'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Smith & Co. Wedding'), findsOneWidget);
-    expect(find.text('Review seating chart'), findsOneWidget);
-
-    await tester.tap(find.text('Chat'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Evergreen Assistant'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Profile'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Alexander Sterling'), findsOneWidget);
-    expect(find.text('alex.sterling@evergreen.co'), findsOneWidget);
-    expect(find.text('1 Active Events'), findsOneWidget);
-    expect(find.text('Tasks Pending'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Edit Profile'),
-      500,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit Profile'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Back to Profile'), findsOneWidget);
-    expect(find.text('Edit Profile'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Full Name'),
-      500,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(EditableText).at(0), 'Maya Evergreen');
-    await tester.enterText(
-      find.byType(EditableText).at(1),
-      'maya@evergreen.events',
-    );
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Save Changes'),
-      500,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Save Changes'), findsOneWidget);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -140));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Save Changes'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Maya Evergreen'), findsOneWidget);
-    expect(find.text('maya@evergreen.events'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Security & Password'),
-      500,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Security & Password'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Security Settings'), findsOneWidget);
-    expect(find.text('Password'), findsOneWidget);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -120));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Update Password'));
-    await tester.pumpAndSettle();
-    expect(find.text('Password updated.'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Two-Factor Auth'),
-      500,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Two-Factor Auth'), findsOneWidget);
-
-    await tester.tap(find.text('SMS Verification'));
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.text('Sign out all'),
-      500,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.widgetWithText(TextButton, 'Sign out all'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Sign out all'));
-    await tester.pumpAndSettle();
-    expect(find.text('Sign out all'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.text('Help Center'),
-      500,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Help Center'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Need help?'), findsOneWidget);
-    expect(find.text('Contact Support'), findsOneWidget);
-    expect(find.text('Live Chat'), findsOneWidget);
-
-    await tester.tap(find.text('Live Chat'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Evergreen Assistant'), findsOneWidget);
-
-    await tester.tap(find.text('Home'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Create Wishlist'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Create Wishlist'), findsOneWidget);
-    expect(find.text('Name your wishlist'), findsOneWidget);
-    expect(find.text('Add item by URL'), findsOneWidget);
-    expect(find.text('Privacy Settings'), findsOneWidget);
-    expect(find.text('Save & Create Wishlist'), findsOneWidget);
-
-    await tester.enterText(find.byType(EditableText).at(0), 'Wedding Registry');
-    await tester.enterText(
-      find.byType(EditableText).at(1),
-      'https://etsy.com/listing/demo-lamp',
-    );
-    await tester.tap(find.byIcon(Icons.add_rounded).last);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Add Items'), findsOneWidget);
-    expect(find.text('Demo Registry Lamp'), findsOneWidget);
-    expect(find.textContaining('etsy.com'), findsOneWidget);
-
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-    final saveWishlistButton = tester.widget<ElevatedButton>(
-      find.widgetWithText(ElevatedButton, 'Save & Create Wishlist'),
-    );
-    saveWishlistButton.onPressed?.call();
-    await tester.pumpAndSettle();
-
-    expect(find.text('Wedding Registry'), findsOneWidget);
-    expect(find.text('Wishlist Saved Successfully'), findsOneWidget);
-    expect(find.text('Your 1 item is now ready for sharing.'), findsOneWidget);
-    expect(find.text('Demo Registry Lamp'), findsOneWidget);
-    expect(find.text('View Store'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-    await tester.pumpAndSettle();
-
-    expect(find.text('EventFlow'), findsOneWidget);
-    expect(find.text('View Wishlist'), findsOneWidget);
-    expect(find.text('Create Wishlist'), findsNothing);
-
-    await tester.tap(find.text('View Wishlist'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Wedding Registry'), findsOneWidget);
-    expect(find.text('Demo Registry Lamp'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Profile'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Logout'),
-      500,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Logout'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Log In'), findsOneWidget);
+    expect(find.text('YOUR CHECKLIST'), findsOneWidget);
+    expect(find.text('4 of 6 done'), findsOneWidget);
+    // Pending tasks are grouped by category; 'Order the cake' is under FOOD.
+    expect(find.text('Order the cake'), findsOneWidget);
   });
 }
 

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/business.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import '../widgets/field_label.dart';
@@ -71,7 +70,7 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit Service' : 'Add Service')),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -117,12 +116,12 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                     const SizedBox(height: 20),
                     const FieldLabel('Additional Details'),
                     if (_details.isEmpty)
-                      Text('No details added yet.', style: AppTextStyles.bodyMd(color: AppColors.outline).copyWith(fontStyle: FontStyle.italic))
+                      Text('No details added yet.', style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.outline).copyWith(fontStyle: FontStyle.italic))
                     else
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLow,
+                          color: Theme.of(context).colorScheme.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: Column(
@@ -137,7 +136,7 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                                         TextSpan(
                                           children: [
                                             TextSpan(text: '${detail.label}: ', style: AppTextStyles.labelMd()),
-                                            TextSpan(text: detail.value, style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
+                                            TextSpan(text: detail.value, style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.onSurface)),
                                           ],
                                         ),
                                       ),
@@ -145,7 +144,7 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                                     IconButton(
                                       tooltip: 'Remove detail',
                                       onPressed: () => _removeDetail(detail),
-                                      icon: const Icon(Icons.close, size: 18, color: AppColors.outline),
+                                      icon: Icon(Icons.close, size: 18, color: Theme.of(context).colorScheme.outline),
                                       padding: EdgeInsets.zero,
                                       constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                                     ),
@@ -164,7 +163,7 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                     const SizedBox(height: 24),
                     ElevatedButton(
                       onPressed: _save,
-                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+                      style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary),
                       child: const Text('Save Service'),
                     ),
                   ],
@@ -229,7 +228,7 @@ class _AddDetailSheetState extends State<_AddDetailSheet> {
           const SizedBox(height: 20),
           ElevatedButton(
             onPressed: _add,
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+            style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary),
             child: const Text('Add'),
           ),
         ],

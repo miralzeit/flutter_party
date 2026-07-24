@@ -69,13 +69,14 @@ class NotificationsTimeline extends StatelessWidget {
       groups.putIfAbsent(_dayLabel(row.timestamp), () => []).add(row);
     }
 
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final entry in groups.entries) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 8, top: 4),
-            child: Text(entry.key, style: AppTextStyles.labelSm(color: AppColors.outline)),
+            child: Text(entry.key, style: AppTextStyles.labelSm(color: cs.outline)),
           ),
           for (final row in entry.value) _row(row),
         ],

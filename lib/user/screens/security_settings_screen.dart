@@ -6,6 +6,7 @@ import '../providers/event_provider.dart';
 import '../providers/security_provider.dart';
 import '../services/security_api_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import 'chat_screen.dart';
@@ -137,7 +138,7 @@ class _SecuritySettingsScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.eventPageBackground,
+      backgroundColor: context.palette.eventPageBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -152,7 +153,7 @@ class _SecuritySettingsScreenState
                       Text(
                         'Manage your account protection, authentication methods, and monitor active sessions.',
                         style: AppTextStyles.bodyMd(
-                          color: AppColors.eventMutedForeground,
+                          color: context.palette.eventMutedForeground,
                         ).copyWith(letterSpacing: 0),
                       ),
                       const SizedBox(height: 16),
@@ -202,7 +203,7 @@ class _SecurityHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.eventBackground,
+      color: context.palette.eventBackground,
       child: Column(
         children: [
           SizedBox(
@@ -213,13 +214,13 @@ class _SecurityHeader extends StatelessWidget {
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.arrow_back_rounded),
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ),
                 Expanded(
                   child: Text(
                     'Security Settings',
                     style: AppTextStyles.headlineMd(
-                      color: AppColors.eventBlack,
+                      color: context.palette.eventBlack,
                     ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
                   ),
                 ),
@@ -233,7 +234,7 @@ class _SecurityHeader extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           ListTile(
-                            leading: const Icon(Icons.help_outline_rounded, color: AppColors.eventPrimary),
+                            leading: Icon(Icons.help_outline_rounded, color: context.palette.eventPrimary),
                             title: const Text('Contact Support'),
                             onTap: () {
                               Navigator.of(sheetContext).pop();
@@ -245,13 +246,13 @@ class _SecurityHeader extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.more_vert_rounded),
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ),
                 const SizedBox(width: 8),
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.eventBorder),
+          Divider(height: 1, color: context.palette.eventBorder),
         ],
       ),
     );
@@ -296,7 +297,7 @@ class _PasswordCard extends StatelessWidget {
               onPressed: isUpdating ? null : onUpdate,
               style: ElevatedButton.styleFrom(
                 elevation: 0,
-                backgroundColor: AppColors.eventPrimary,
+                backgroundColor: context.palette.eventPrimary,
                 foregroundColor: AppColors.onPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
@@ -325,7 +326,7 @@ class _PasswordField extends StatelessWidget {
         Text(
           label,
           style: AppTextStyles.labelSm(
-            color: AppColors.eventDarkIcon,
+            color: context.palette.eventDarkIcon,
           ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
         ),
         const SizedBox(height: 7),
@@ -334,14 +335,14 @@ class _PasswordField extends StatelessWidget {
           obscureText: true,
           decoration: InputDecoration(
             filled: true,
-            fillColor: AppColors.eventBackground,
+            fillColor: context.palette.eventBackground,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: const BorderSide(color: AppColors.eventBorder),
+              borderSide: BorderSide(color: context.palette.eventBorder),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: const BorderSide(color: AppColors.eventBorder),
+              borderSide: BorderSide(color: context.palette.eventBorder),
             ),
           ),
         ),
@@ -382,7 +383,7 @@ class _TwoFactorCard extends StatelessWidget {
             value: authenticatorEnabled,
             onChanged: isUpdating ? null : onAuthenticatorChanged,
           ),
-          const Divider(height: 24, color: AppColors.eventBorder),
+          Divider(height: 24, color: context.palette.eventBorder),
           _SwitchRow(
             title: 'SMS Verification',
             subtitle:
@@ -420,14 +421,14 @@ class _SwitchRow extends StatelessWidget {
               Text(
                 title,
                 style: AppTextStyles.labelMd(
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
               ),
               const SizedBox(height: 4),
               Text(
                 subtitle,
                 style: AppTextStyles.labelSm(
-                  color: AppColors.eventMutedForeground,
+                  color: context.palette.eventMutedForeground,
                 ).copyWith(letterSpacing: 0),
               ),
             ],
@@ -435,8 +436,8 @@ class _SwitchRow extends StatelessWidget {
         ),
         Switch(
           value: value,
-          activeThumbColor: AppColors.eventPrimary,
-          activeTrackColor: AppColors.eventSelectedBackground,
+          activeThumbColor: context.palette.eventPrimary,
+          activeTrackColor: context.palette.eventSelectedBackground,
           onChanged: onChanged,
         ),
       ],
@@ -479,7 +480,7 @@ class _LoginActivityCard extends StatelessWidget {
                 child: Text(
                   'Sign out all',
                   style: AppTextStyles.labelSm(
-                    color: AppColors.eventMutedForeground,
+                    color: context.palette.eventMutedForeground,
                   ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
                 ),
               ),
@@ -494,7 +495,7 @@ class _LoginActivityCard extends StatelessWidget {
                   : () => onRevokeSession(sessions[index].id),
             ),
             if (index != sessions.length - 1)
-              const Divider(height: 1, color: AppColors.eventBorder),
+              Divider(height: 1, color: context.palette.eventBorder),
           ],
         ],
       ),
@@ -524,7 +525,7 @@ class _ScoreTipsSheet extends StatelessWidget {
           children: [
             Text(
               'Improve your security score',
-              style: AppTextStyles.headlineMd(color: AppColors.eventBlack)
+              style: AppTextStyles.headlineMd(color: context.palette.eventBlack)
                   .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
             ),
             const SizedBox(height: 12),
@@ -533,9 +534,9 @@ class _ScoreTipsSheet extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
-                    Icon(tip.$1, color: AppColors.eventPrimary, size: 22),
+                    Icon(tip.$1, color: context.palette.eventPrimary, size: 22),
                     const SizedBox(width: 12),
-                    Expanded(child: Text(tip.$2, style: AppTextStyles.bodyLg(color: AppColors.eventBlack))),
+                    Expanded(child: Text(tip.$2, style: AppTextStyles.bodyLg(color: context.palette.eventBlack))),
                   ],
                 ),
               ),
@@ -570,13 +571,13 @@ class _SessionRow extends StatelessWidget {
           Container(
             width: 38,
             height: 38,
-            decoration: const BoxDecoration(
-              color: AppColors.eventMutedBackground,
+            decoration: BoxDecoration(
+              color: context.palette.eventMutedBackground,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.computer_rounded,
-              color: AppColors.eventPrimary,
+              color: context.palette.eventPrimary,
               size: 20,
             ),
           ),
@@ -588,14 +589,14 @@ class _SessionRow extends StatelessWidget {
                 Text(
                   session.device,
                   style: AppTextStyles.labelMd(
-                    color: AppColors.eventBlack,
+                    color: context.palette.eventBlack,
                   ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   session.details,
                   style: AppTextStyles.labelSm(
-                    color: AppColors.eventMutedForeground,
+                    color: context.palette.eventMutedForeground,
                   ).copyWith(letterSpacing: 0),
                 ),
               ],
@@ -605,7 +606,7 @@ class _SessionRow extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
               decoration: BoxDecoration(
-                color: AppColors.eventPrimary,
+                color: context.palette.eventPrimary,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),
               child: Text(
@@ -619,16 +620,16 @@ class _SessionRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 7),
-            const Icon(
+            Icon(
               Icons.check_circle_rounded,
-              color: AppColors.eventAccent,
+              color: context.palette.eventAccent,
               size: 19,
             ),
           ] else
             IconButton(
               onPressed: onRevoke,
               icon: const Icon(Icons.more_horiz_rounded),
-              color: AppColors.eventMutedForeground,
+              color: context.palette.eventMutedForeground,
             ),
         ],
       ),
@@ -644,7 +645,7 @@ class _SecurityAuditCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.eventPrimary,
+        color: context.palette.eventPrimary,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Column(
@@ -669,7 +670,7 @@ class _SecurityAuditCard extends StatelessWidget {
           Text(
             'Your current security score is 85%. To reach 100%, we recommend enabling SMS backup and updating your recovery email.',
             style: AppTextStyles.bodyMd(
-              color: AppColors.eventSoftText,
+              color: context.palette.eventSoftText,
             ).copyWith(fontSize: 14, letterSpacing: 0),
           ),
           const SizedBox(height: 14),
@@ -679,8 +680,8 @@ class _SecurityAuditCard extends StatelessWidget {
               minHeight: 7,
               value: 0.85,
               backgroundColor: AppColors.onPrimary.withValues(alpha: 0.18),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                AppColors.eventSelectedBackground,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                context.palette.eventSelectedBackground,
               ),
             ),
           ),
@@ -696,7 +697,7 @@ class _SecurityAuditCard extends StatelessWidget {
               ),
               style: TextButton.styleFrom(
                 backgroundColor: AppColors.onPrimary,
-                foregroundColor: AppColors.eventPrimary,
+                foregroundColor: context.palette.eventPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
@@ -704,7 +705,7 @@ class _SecurityAuditCard extends StatelessWidget {
               child: Text(
                 'Improve My Score',
                 style: AppTextStyles.labelMd(
-                  color: AppColors.eventPrimary,
+                  color: context.palette.eventPrimary,
                 ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
               ),
             ),
@@ -746,14 +747,14 @@ class _DangerZoneCard extends StatelessWidget {
           Text(
             'Deactivate Account',
             style: AppTextStyles.labelMd(
-              color: AppColors.eventBlack,
+              color: context.palette.eventBlack,
             ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
           ),
           const SizedBox(height: 6),
           Text(
             'Temporarily disable your account. Your profile and events will be hidden from the community until you reactivate.',
             style: AppTextStyles.labelSm(
-              color: AppColors.eventMutedForeground,
+              color: context.palette.eventMutedForeground,
             ).copyWith(letterSpacing: 0),
           ),
           const SizedBox(height: 13),
@@ -809,7 +810,7 @@ class _CardTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: AppColors.eventPrimary, size: 20),
+        Icon(icon, color: context.palette.eventPrimary, size: 20),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -817,7 +818,7 @@ class _CardTitle extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.labelMd(
-              color: AppColors.eventBlack,
+              color: context.palette.eventBlack,
             ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
           ),
         ),
@@ -837,12 +838,12 @@ class _SecurityCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.eventBackground,
+        color: context.palette.eventBackground,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.eventBorder),
-        boxShadow: const [
+        border: Border.all(color: context.palette.eventBorder),
+        boxShadow: [
           BoxShadow(
-            color: AppColors.eventShadow,
+            color: context.palette.eventShadow,
             blurRadius: 16,
             offset: Offset(0, 7),
           ),
@@ -863,9 +864,9 @@ class _SecurityBottomNav extends ConsumerWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-        decoration: const BoxDecoration(
-          color: AppColors.eventBackground,
-          border: Border(top: BorderSide(color: AppColors.eventBorder)),
+        decoration: BoxDecoration(
+          color: context.palette.eventBackground,
+          border: Border(top: BorderSide(color: context.palette.eventBorder)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -897,7 +898,7 @@ class _SecurityBottomNav extends ConsumerWidget {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
                     builder: (_) => ChecklistScreen(
-                      eventName: activeEvent?.eventName ?? 'Evergreen Events',
+                      eventName: activeEvent?.eventName ?? 'Your Event',
                     ),
                   ),
                 );
@@ -931,8 +932,8 @@ class _BottomNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = active
-        ? AppColors.eventPrimary
-        : AppColors.eventMutedForeground;
+        ? context.palette.eventPrimary
+        : context.palette.eventMutedForeground;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -945,7 +946,7 @@ class _BottomNavItem extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: active
-                    ? AppColors.eventSelectedBackground
+                    ? context.palette.eventSelectedBackground
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),

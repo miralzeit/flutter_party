@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/admin_category.dart';
 import '../../providers/admin_providers.dart';
-import '../../theme/admin_colors.dart';
 import '../../theme/admin_text_styles.dart';
 import '../../theme/admin_theme.dart';
 import '../../widgets/admin_empty_state.dart';
@@ -26,6 +25,7 @@ class CategoryManagementScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
     final categories = [...ref.watch(categoriesProvider)]..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
 
     return Scaffold(
@@ -63,15 +63,15 @@ class CategoryManagementScreen extends ConsumerWidget {
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: AdminColors.surfaceContainerLowest,
+                            color: cs.surfaceContainerLowest,
                             borderRadius: BorderRadius.circular(AdminRadius.sm),
-                            border: Border.all(color: AdminColors.outlineVariant),
+                            border: Border.all(color: cs.outlineVariant),
                           ),
                           child: Row(
                             children: [
-                              ReorderableDragHandle(index: index, child: const Icon(Icons.drag_indicator, color: AdminColors.outline)),
+                              ReorderableDragHandle(index: index, child: Icon(Icons.drag_indicator, color: cs.outline)),
                               const SizedBox(width: 12),
-                              Icon(iconForKey(category.icon), color: AdminColors.primary),
+                              Icon(iconForKey(category.icon), color: cs.primary),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
@@ -91,7 +91,7 @@ class CategoryManagementScreen extends ConsumerWidget {
                               ),
                               Switch(
                                 value: category.isActive,
-                                activeThumbColor: AdminColors.tertiary,
+                                activeThumbColor: cs.tertiary,
                                 onChanged: (_) => ref.read(categoriesProvider.notifier).toggleActive(category.id),
                               ),
                             ],

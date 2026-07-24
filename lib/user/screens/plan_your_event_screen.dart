@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../providers/event_provider.dart';
 import '../services/event_api_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 
@@ -68,10 +69,10 @@ class _PlanYourEventScreenState extends ConsumerState<PlanYourEventScreen> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: Theme.of(context).colorScheme.copyWith(
-              primary: AppColors.eventPrimary,
+              primary: context.palette.eventPrimary,
               onPrimary: AppColors.onPrimary,
-              surface: AppColors.eventBackground,
-              onSurface: AppColors.eventBlack,
+              surface: context.palette.eventBackground,
+              onSurface: context.palette.eventBlack,
             ),
           ),
           child: child!,
@@ -128,18 +129,22 @@ class _PlanYourEventScreenState extends ConsumerState<PlanYourEventScreen> {
   }
 
   void _setActiveEvent(CreateEventRequest event) {
-    ref.read(activeEventProvider.notifier).state = ActiveEvent(
+    // Add the event to the customer's list (multiple events are supported) and
+    // focus it, rather than replacing whatever single event existed before.
+    final newEvent = ActiveEvent(
       eventType: event.eventType,
       eventName: event.eventName,
       eventDate: event.eventDate,
       location: event.location,
     );
+    ref.read(eventsProvider.notifier).addEvent(newEvent);
+    ref.read(activeEventIdProvider.notifier).state = newEvent.id;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.eventPageBackground,
+      backgroundColor: context.palette.eventPageBackground,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -202,9 +207,9 @@ class _BackArrowButton extends StatelessWidget {
     return IconButton(
       tooltip: context.tr('common.back'),
       icon: const Icon(Icons.arrow_back_rounded),
-      color: AppColors.eventPrimary,
+      color: context.palette.eventPrimary,
       style: IconButton.styleFrom(
-        backgroundColor: AppColors.eventBackground,
+        backgroundColor: context.palette.eventBackground,
         fixedSize: const Size(44, 44),
       ),
       onPressed: () async {
@@ -228,15 +233,15 @@ class _TopIcon extends StatelessWidget {
         width: 66,
         height: 66,
         decoration: BoxDecoration(
-          color: AppColors.eventSelectedBackground,
+          color: context.palette.eventSelectedBackground,
           borderRadius: BorderRadius.circular(18),
         ),
-        child: const Stack(
+        child: Stack(
           alignment: Alignment.center,
           children: [
             Icon(
               Icons.calendar_month_rounded,
-              color: AppColors.eventPrimary,
+              color: context.palette.eventPrimary,
               size: 34,
             ),
             Positioned(
@@ -244,7 +249,7 @@ class _TopIcon extends StatelessWidget {
               bottom: 15,
               child: Icon(
                 Icons.add_circle_rounded,
-                color: AppColors.eventPrimary,
+                color: context.palette.eventPrimary,
                 size: 16,
               ),
             ),
@@ -266,7 +271,7 @@ class _HeadingBlock extends StatelessWidget {
           context.tr('plan.title'),
           textAlign: TextAlign.center,
           style: AppTextStyles.headlineLgMobile(
-            color: AppColors.eventBlack,
+            color: context.palette.eventBlack,
           ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
         ),
         const SizedBox(height: 10),
@@ -274,7 +279,7 @@ class _HeadingBlock extends StatelessWidget {
           context.tr('plan.subtitle'),
           textAlign: TextAlign.center,
           style: AppTextStyles.bodyMd(
-            color: AppColors.eventMutedForeground,
+            color: context.palette.eventMutedForeground,
           ).copyWith(fontSize: 15, letterSpacing: 0),
         ),
       ],
@@ -436,11 +441,11 @@ class _EventTypeCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: active
-              ? AppColors.eventSelectedBackground
-              : AppColors.eventBackground,
+              ? context.palette.eventSelectedBackground
+              : context.palette.eventBackground,
           borderRadius: BorderRadius.circular(AppRadius.full),
           border: Border.all(
-            color: active ? AppColors.eventAccent : AppColors.eventBorder,
+            color: active ? context.palette.eventAccent : context.palette.eventBorder,
             width: active ? 1.6 : 1,
           ),
         ),
@@ -464,8 +469,8 @@ class _EventTypeCard extends StatelessWidget {
                 style:
                     AppTextStyles.labelMd(
                       color: active
-                          ? AppColors.eventAccent
-                          : AppColors.eventMutedForeground,
+                          ? context.palette.eventAccent
+                          : context.palette.eventMutedForeground,
                     ).copyWith(
                       fontWeight: active ? FontWeight.w800 : FontWeight.w600,
                       letterSpacing: 0,
@@ -571,7 +576,7 @@ class _SectionBlock extends StatelessWidget {
         Text(
           label,
           style: AppTextStyles.labelMd(
-            color: AppColors.eventBlack,
+            color: context.palette.eventBlack,
           ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
         ),
         const SizedBox(height: 12),
@@ -600,32 +605,32 @@ class _PlanningInput extends StatelessWidget {
       controller: controller,
       textInputAction: textInputAction,
       style: AppTextStyles.bodyMd(
-        color: AppColors.eventBlack,
+        color: context.palette.eventBlack,
       ).copyWith(fontSize: 15, letterSpacing: 0),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: AppTextStyles.bodyMd(
-          color: AppColors.eventMutedForeground,
+          color: context.palette.eventMutedForeground,
         ).copyWith(fontSize: 15, letterSpacing: 0),
-        prefixIcon: Icon(icon, color: AppColors.eventMutedForeground, size: 22),
+        prefixIcon: Icon(icon, color: context.palette.eventMutedForeground, size: 22),
         filled: true,
-        fillColor: AppColors.eventBackground,
+        fillColor: context.palette.eventBackground,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 18,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: const BorderSide(color: AppColors.eventBorder),
+          borderSide: BorderSide(color: context.palette.eventBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: const BorderSide(color: AppColors.eventBorder),
+          borderSide: BorderSide(color: context.palette.eventBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          borderSide: const BorderSide(
-            color: AppColors.eventPrimary,
+          borderSide: BorderSide(
+            color: context.palette.eventPrimary,
             width: 1.5,
           ),
         ),
@@ -651,19 +656,19 @@ class _DateInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = filled ? AppColors.onPrimary : AppColors.eventPrimary;
+    final iconColor = filled ? AppColors.onPrimary : context.palette.eventPrimary;
     final labelColor = filled
-        ? AppColors.eventSoftText
-        : AppColors.eventMutedForeground;
-    final valueColor = filled ? AppColors.onPrimary : AppColors.eventBlack;
+        ? context.palette.eventSoftText
+        : context.palette.eventMutedForeground;
+    final valueColor = filled ? AppColors.onPrimary : context.palette.eventBlack;
 
     final card = Container(
       constraints: const BoxConstraints(minHeight: 104),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: filled ? AppColors.eventPrimary : AppColors.eventBackground,
+        color: filled ? context.palette.eventPrimary : context.palette.eventBackground,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: filled ? null : Border.all(color: AppColors.eventBorder),
+        border: filled ? null : Border.all(color: context.palette.eventBorder),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -750,15 +755,15 @@ class _MapPreview extends StatelessWidget {
                 icon: const Icon(Icons.map_rounded, size: 18),
                 label: Text(context.tr('common.view_on_map')),
                 style: TextButton.styleFrom(
-                  backgroundColor: AppColors.eventBackground,
-                  foregroundColor: AppColors.eventPrimary,
+                  backgroundColor: context.palette.eventBackground,
+                  foregroundColor: context.palette.eventPrimary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 8,
                   ),
                   shape: const StadiumBorder(),
                   textStyle: AppTextStyles.labelSm(
-                    color: AppColors.eventPrimary,
+                    color: context.palette.eventPrimary,
                   ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
                 ),
               ),
@@ -810,7 +815,7 @@ class _MapFallback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.eventMapGreen,
+      color: context.palette.eventMapGreen,
       child: Stack(
         children: [
           Positioned(
@@ -819,7 +824,7 @@ class _MapFallback extends StatelessWidget {
             right: -20,
             child: Container(
               height: 18,
-              color: AppColors.eventBackground.withValues(alpha: 0.62),
+              color: context.palette.eventBackground.withValues(alpha: 0.62),
             ),
           ),
           Positioned(
@@ -830,7 +835,7 @@ class _MapFallback extends StatelessWidget {
               angle: -0.48,
               child: Container(
                 width: 20,
-                color: AppColors.eventBackground.withValues(alpha: 0.72),
+                color: context.palette.eventBackground.withValues(alpha: 0.72),
               ),
             ),
           ),
@@ -842,14 +847,14 @@ class _MapFallback extends StatelessWidget {
               angle: 0.7,
               child: Container(
                 width: 16,
-                color: AppColors.eventBackground.withValues(alpha: 0.54),
+                color: context.palette.eventBackground.withValues(alpha: 0.54),
               ),
             ),
           ),
-          const Center(
+          Center(
             child: Icon(
               Icons.location_on_rounded,
-              color: AppColors.eventPrimary,
+              color: context.palette.eventPrimary,
               size: 42,
             ),
           ),
@@ -876,7 +881,7 @@ class _GetStartedButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.eventPrimary,
+          backgroundColor: context.palette.eventPrimary,
           foregroundColor: AppColors.onPrimary,
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -917,7 +922,7 @@ class _FooterNote extends StatelessWidget {
       context.tr('plan.footer'),
       textAlign: TextAlign.center,
       style: AppTextStyles.labelSm(
-        color: AppColors.eventMutedForeground,
+        color: context.palette.eventMutedForeground,
       ).copyWith(fontWeight: FontWeight.w500, letterSpacing: 0),
     );
   }

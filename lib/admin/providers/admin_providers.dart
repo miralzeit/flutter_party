@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/admin_category.dart';
 import '../models/admin_review.dart';
 import '../models/admin_user.dart';
@@ -163,10 +166,50 @@ class CategoriesNotifier extends Notifier<List<AdminCategory>> {
 final categoriesProvider = NotifierProvider<CategoriesNotifier, List<AdminCategory>>(CategoriesNotifier.new);
 
 class ReviewsNotifier extends Notifier<List<AdminReview>> {
+  /// Same key the customer app writes submitted reviews to, so a review posted
+  /// on the customer side turns up in this moderation queue (within one device
+  /// / browser profile) — closing the loop between "write" and "moderate".
+  static const String _customerReviewsKey = 'eventflow.reviews';
+
   @override
-  List<AdminReview> build() => AdminMockData.reviews();
+  List<AdminReview> build() {
+    _loadCustomerSubmitted();
+    return AdminMockData.reviews();
+  }
 
   void _touch() => state = [...state];
+
+  Future<void> _loadCustomerSubmitted() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_customerReviewsKey);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return;
+      final submitted = <AdminReview>[];
+      for (final item in decoded.whereType<Map>()) {
+        final map = Map<String, dynamic>.from(item);
+        submitted.add(AdminReview(
+          id: (map['id'] ?? '').toString(),
+          vendorName: (map['vendorName'] ?? '').toString(),
+          reviewerName: (map['reviewerName'] ?? '').toString(),
+          reviewerType: map['verified'] == true
+              ? ReviewerType.verifiedGuest
+              : ReviewerType.guest,
+          rating: (map['rating'] is num) ? (map['rating'] as num).toInt() : 0,
+          date: DateTime.tryParse((map['createdAt'] ?? '').toString()) ??
+              DateTime.now(),
+          body: (map['body'] ?? '').toString(),
+        ));
+      }
+      final existingIds = state.map((r) => r.id).toSet();
+      final fresh = submitted.where((r) => !existingIds.contains(r.id)).toList();
+      if (fresh.isEmpty) return;
+      state = [...fresh, ...state];
+    } catch (_) {
+      // Ignore a corrupt customer store — the seed queue still renders.
+    }
+  }
 
   void setModerationStatus(String reviewId, ModerationStatus status) {
     final review = state.firstWhere((r) => r.id == reviewId);

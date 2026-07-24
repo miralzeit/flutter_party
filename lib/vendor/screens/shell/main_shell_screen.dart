@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
 import '../analytics_screen.dart';
 import '../dashboard_screen.dart';
 import '../services_screen.dart';
@@ -86,8 +85,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
                             padding: const EdgeInsets.only(bottom: 24),
                             child: CircleAvatar(
                               radius: 24,
-                              backgroundColor: AppColors.primaryContainer,
-                              child: const Icon(Icons.event_available, color: AppColors.onPrimaryContainer),
+                              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                              child: Icon(Icons.event_available, color: Theme.of(context).colorScheme.onPrimaryContainer),
                             ),
                           ),
                           destinations: [

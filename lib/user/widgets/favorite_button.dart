@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../models/marketplace_vendor.dart';
 import '../providers/favorites_provider.dart';
 
@@ -26,7 +26,7 @@ class FavoriteOverlayButton extends ConsumerWidget {
           padding: const EdgeInsets.all(8),
           child: Icon(
             isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            color: isFav ? _heartColor : AppColors.eventDarkIcon,
+            color: isFav ? _heartColor : context.palette.eventDarkIcon,
             size: 22,
             semanticLabel: isFav ? 'Remove from favorites' : 'Add to favorites',
           ),

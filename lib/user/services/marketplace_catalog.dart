@@ -19,21 +19,12 @@ class MarketplaceEntry {
   final String imageSeed;
   final String phone;
 
-  String get imageUrl => 'https://picsum.photos/seed/$imageSeed/640/420';
+  /// No external image dependency: the demo catalog ships without network
+  /// photos (picsum seed URLs were a network + licensing liability). The UI
+  /// renders a deterministic branded gradient from the vendor id via
+  /// [VendorPhoto] instead. A real backend can still supply a photo URL.
+  String get imageUrl => '';
 }
-
-/// Customer-facing browse categories, aligned 1:1 with the [Business.category]
-/// values used in [marketplaceCatalog].
-const List<(String, String)> marketplaceCategories = [
-  ('Halls', 'domain'),
-  ('Catering', 'restaurant'),
-  ('Photography', 'photo_camera'),
-  ('Makeup', 'face'),
-  ('Music', 'music_note'),
-  ('Decor', 'local_florist'),
-  ('Bakery', 'cake'),
-  ('Planning', 'event_note'),
-];
 
 Business? marketplaceBusinessById(String id) {
   for (final entry in marketplaceCatalog) {
@@ -59,6 +50,8 @@ List<MarketplaceVendor> marketplaceVendors(String currency) {
         imageUrl: entry.imageUrl,
         phone: entry.phone,
         whatsapp: entry.business.whatsapp,
+        location: entry.business.location,
+        capacity: entry.business.capacity,
       ),
   ];
 }

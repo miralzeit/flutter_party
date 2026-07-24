@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../services/mock_business_stats.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import '../utils/date_format.dart';
@@ -73,7 +72,7 @@ class _ReportReviewScreenState extends State<ReportReviewScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Report Review')),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -85,7 +84,7 @@ class _ReportReviewScreenState extends State<ReportReviewScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLow,
+                    color: Theme.of(context).colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Column(
@@ -93,12 +92,12 @@ class _ReportReviewScreenState extends State<ReportReviewScreen> {
                     children: [
                       Row(children: [
                         for (var i = 0; i < 5; i++)
-                          Icon(i < review.rating ? Icons.star : Icons.star_border, color: AppColors.tertiary, size: 18),
+                          Icon(i < review.rating ? Icons.star : Icons.star_border, color: Theme.of(context).colorScheme.tertiary, size: 18),
                       ]),
                       const SizedBox(height: 8),
                       Text(review.customerName, style: AppTextStyles.labelMd()),
                       const SizedBox(height: 6),
-                      Text('"${review.text}"', style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
+                      Text('"${review.text}"', style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.onSurface)),
                       const SizedBox(height: 8),
                       Text(formatLongDate(review.date), style: AppTextStyles.labelSm()),
                     ],
@@ -118,8 +117,8 @@ class _ReportReviewScreenState extends State<ReportReviewScreen> {
                       for (final reason in _reportReasons)
                         RadioListTile<String>(
                           value: reason,
-                          title: Text(reason, style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
-                          activeColor: AppColors.primary,
+                          title: Text(reason, style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.onSurface)),
+                          activeColor: Theme.of(context).colorScheme.primary,
                           contentPadding: EdgeInsets.zero,
                           dense: true,
                         ),
@@ -129,7 +128,7 @@ class _ReportReviewScreenState extends State<ReportReviewScreen> {
                 if (_reasonError != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(_reasonError!, style: AppTextStyles.labelSm(color: AppColors.error)),
+                    child: Text(_reasonError!, style: AppTextStyles.labelSm(color: Theme.of(context).colorScheme.error)),
                   ),
                 if (_selectedReason == 'Other') ...[
                   const SizedBox(height: 12),
@@ -158,7 +157,8 @@ class _ReportReviewScreenState extends State<ReportReviewScreen> {
                   child: ElevatedButton(
                     onPressed: _submit,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryContainer,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                     child: const Text('Submit Report'),

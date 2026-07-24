@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/admin_colors.dart';
 import '../theme/admin_text_styles.dart';
 import '../theme/admin_theme.dart';
 
@@ -28,8 +27,9 @@ class AdminStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final flagged = flagLabel != null;
-    final accent = flagColor ?? AdminColors.primary;
+    final accent = flagColor ?? cs.primary;
 
     return InkWell(
       onTap: onTap,
@@ -37,9 +37,9 @@ class AdminStatCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: AdminColors.surfaceContainerLowest,
+          color: cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(AdminRadius.md),
-          border: Border.all(color: flagged ? accent.withValues(alpha: 0.4) : AdminColors.outlineVariant),
+          border: Border.all(color: flagged ? accent.withValues(alpha: 0.4) : cs.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

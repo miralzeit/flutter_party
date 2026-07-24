@@ -11,6 +11,8 @@ class MarketplaceVendor {
     required this.phone,
     required this.whatsapp,
     this.category = '',
+    this.location = '',
+    this.capacity,
   });
 
   final String id;
@@ -24,6 +26,13 @@ class MarketplaceVendor {
   final String phone;
   final String whatsapp;
   final String category;
+
+  /// The vendor's city, used by the customer location filter.
+  final String location;
+
+  /// Guest capacity, used by the customer capacity filter (venue-like
+  /// categories). Null when the vendor didn't specify one.
+  final int? capacity;
 
   factory MarketplaceVendor.fromJson(Map<String, dynamic> json) {
     return MarketplaceVendor(
@@ -55,6 +64,8 @@ class MarketplaceVendor {
       ]),
       phone: _stringValue(json, ['phone', 'phoneNumber', 'mobile']),
       whatsapp: _stringValue(json, ['whatsapp', 'whatsApp', 'whatsappNumber']),
+      location: _stringValue(json, ['location', 'city', 'area']),
+      capacity: _intValue(json, ['capacity', 'guestCapacity', 'maxGuests']),
     );
   }
 
@@ -70,6 +81,8 @@ class MarketplaceVendor {
     String? phone,
     String? whatsapp,
     String? category,
+    String? location,
+    int? capacity,
   }) {
     return MarketplaceVendor(
       id: id ?? this.id,
@@ -83,6 +96,8 @@ class MarketplaceVendor {
       phone: phone ?? this.phone,
       whatsapp: whatsapp ?? this.whatsapp,
       category: category ?? this.category,
+      location: location ?? this.location,
+      capacity: capacity ?? this.capacity,
     );
   }
 }

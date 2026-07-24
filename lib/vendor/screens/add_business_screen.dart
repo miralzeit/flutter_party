@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/business.dart';
-import '../theme/app_colors.dart';
 import '../widgets/business_form_fields.dart';
 
 /// Screen 6 — "Add Business". Every business category (wedding hall,
@@ -33,7 +32,7 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit Business' : 'Add Business')),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -47,7 +46,7 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                   const SizedBox(height: 32),
                   ElevatedButton(
                     onPressed: _submit,
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+                    style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary),
                     child: Text(_isEditing ? 'Save' : 'Next'),
                   ),
                 ],

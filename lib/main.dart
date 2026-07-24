@@ -28,19 +28,22 @@ class _AppScrollBehavior extends MaterialScrollBehavior {
 }
 
 void main() {
-  runApp(const ProviderScope(child: EventProApp()));
+  runApp(const ProviderScope(child: EventFlowApp()));
 }
 
-class EventProApp extends ConsumerWidget {
-  const EventProApp({super.key});
+class EventFlowApp extends ConsumerWidget {
+  const EventFlowApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(appLocaleProvider);
-    final themeMode = ref.watch(appThemeModeProvider);
+    // "System" renders as light — dark only applies when explicitly chosen.
+    final themeMode = ref.watch(appThemeModeProvider) == ThemeMode.dark
+        ? ThemeMode.dark
+        : ThemeMode.light;
 
     return MaterialApp(
-      title: 'EventFlow',
+      title: 'Hafla',
       debugShowCheckedModeBanner: false,
       scrollBehavior: const _AppScrollBehavior(),
       theme: AppTheme.light,

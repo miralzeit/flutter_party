@@ -1,4 +1,5 @@
 import 'dart:math';
+import '../../shared/event_categories.dart';
 import '../models/business.dart';
 
 /// Where a checklist/suggestion item's "complete it" action should navigate.
@@ -73,10 +74,12 @@ class Suggestion {
   final QualityAction action;
 }
 
-const _venueLikeCategories = {'Wedding Hall', 'Catering', 'Decoration'};
-
 QualityScoreResult computeQualityScore(Business business) {
-  final isVenueLike = _venueLikeCategories.contains(business.category);
+  // Capacity & parking only count for venue-like categories, sourced from the
+  // single taxonomy so this can never drift from the category a vendor or
+  // customer actually sees (it used to hardcode 'Wedding Hall'/'Decoration',
+  // labels the customer catalog never produced, silently zeroing the score).
+  final isVenueLike = kVenueLikeCategories.contains(business.category);
   bool hasFeature(String keyword) => business.features.any((f) => f.toLowerCase().contains(keyword));
 
   final items = [

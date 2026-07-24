@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
+import 'app_palette.dart';
 import 'app_text_styles.dart';
 
 /// Shape / radius tokens from DESIGN.md: sm=4, DEFAULT=8, md=12, lg=16, xl=24.
@@ -60,6 +61,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      extensions: const [AppPalette.light],
       scaffoldBackgroundColor: AppColors.background,
       fontFamily: GoogleFonts.inter().fontFamily,
       // iOS-style horizontal slide transitions on every platform, so
@@ -123,8 +125,8 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          // Matches the vendor module's canonical primary-button fill.
-          backgroundColor: AppColors.primaryContainer,
+          // Solid teal primary button fill (white label).
+          backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
           elevation: 0,
           minimumSize: const Size.fromHeight(52),
@@ -252,41 +254,56 @@ class AppTheme {
   /// this automatically; screens still using the static [AppColors] light
   /// tokens are being converted to be theme-aware.
   static ThemeData get dark {
-    const surface = Color(0xFF14181B);
-    const surfaceLow = Color(0xFF1B2024);
-    const surfaceContainer = Color(0xFF20262B);
-    const surfaceHigh = Color(0xFF2A3237);
-    const onSurface = Color(0xFFE6EBEE);
-    const onSurfaceVariant = Color(0xFFB7C0C6);
-    const outline = Color(0xFF8A949B);
-    const outlineVariant = Color(0xFF3A4247);
+    // Cool near-black surfaces with the teal / pink / gold accents.
+    const surface = Color(0xFF0E1417);
+    const surfaceLow = Color(0xFF171C1F);
+    const surfaceContainer = Color(0xFF1B2023);
+    const surfaceHigh = Color(0xFF252B2D);
+    const onSurface = Color(0xFFDCE4E7);
+    const onSurfaceVariant = Color(0xFFB4CAD3);
+    const outline = Color(0xFF7F949D);
+    const outlineVariant = Color(0xFF364A51);
 
     final colorScheme = const ColorScheme.dark().copyWith(
-      primary: AppColors.primaryFixedDim,
-      onPrimary: const Color(0xFF07121A),
-      primaryContainer: AppColors.primaryContainer,
-      onPrimaryContainer: AppColors.onPrimaryContainer,
-      secondary: AppColors.primaryFixedDim,
-      tertiary: AppColors.tertiary,
-      onTertiary: AppColors.onTertiary,
+      primary: const Color(0xFF96CFE4),
+      onPrimary: const Color(0xFF003543),
+      primaryContainer: const Color(0xFF034E60),
+      onPrimaryContainer: const Color(0xFFB5EBFF),
+      secondary: const Color(0xFFFFADE1),
+      onSecondary: const Color(0xFF5D0947),
+      secondaryContainer: const Color(0xFF78275F),
+      onSecondaryContainer: const Color(0xFFFFD7EF),
+      tertiary: const Color(0xFFF2BD6E),
+      onTertiary: const Color(0xFF432C00),
+      tertiaryContainer: const Color(0xFF604100),
+      onTertiaryContainer: const Color(0xFFFFDDB2),
       error: const Color(0xFFFFB4AB),
-      onError: const Color(0xFF690005),
+      onError: const Color(0xFF68000F),
+      errorContainer: const Color(0xFF93001A),
+      onErrorContainer: const Color(0xFFFFDAD6),
       surface: surface,
       onSurface: onSurface,
-      surfaceContainerLowest: const Color(0xFF0F1315),
+      surfaceDim: surface,
+      surfaceBright: surfaceHigh,
+      surfaceContainerLowest: const Color(0xFF070F12),
       surfaceContainerLow: surfaceLow,
       surfaceContainer: surfaceContainer,
       surfaceContainerHigh: surfaceHigh,
-      surfaceContainerHighest: const Color(0xFF313A40),
+      surfaceContainerHighest: const Color(0xFF303638),
       onSurfaceVariant: onSurfaceVariant,
       outline: outline,
       outlineVariant: outlineVariant,
+      inverseSurface: const Color(0xFFDCE4E7),
+      onInverseSurface: const Color(0xFF2C3134),
+      inversePrimary: const Color(0xFF296678),
+      surfaceTint: const Color(0xFF96CFE4),
     );
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       colorScheme: colorScheme,
+      extensions: const [AppPalette.dark],
       scaffoldBackgroundColor: surface,
       fontFamily: GoogleFonts.inter().fontFamily,
       pageTransitionsTheme: const PageTransitionsTheme(
@@ -318,8 +335,8 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryContainer,
-          foregroundColor: Colors.white,
+          backgroundColor: const Color(0xFF034E60),
+          foregroundColor: const Color(0xFFB5EBFF),
           elevation: 0,
           minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),

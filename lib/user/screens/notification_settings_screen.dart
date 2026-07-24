@@ -6,6 +6,7 @@ import '../providers/event_provider.dart';
 import '../providers/notification_settings_provider.dart';
 import '../services/notification_settings_api_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import 'chat_screen.dart';
@@ -87,7 +88,7 @@ class _NotificationSettingsScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.eventPageBackground,
+      backgroundColor: context.palette.eventPageBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -106,7 +107,7 @@ class _NotificationSettingsScreenState
                           icon: const Icon(Icons.arrow_back_rounded, size: 18),
                           label: Text(context.tr('common.settings')),
                           style: TextButton.styleFrom(
-                            foregroundColor: AppColors.eventMutedForeground,
+                            foregroundColor: context.palette.eventMutedForeground,
                             padding: EdgeInsets.zero,
                           ),
                         ),
@@ -116,7 +117,7 @@ class _NotificationSettingsScreenState
                         context.tr('notifications.title'),
                         style:
                             AppTextStyles.headlineLgMobile(
-                              color: AppColors.eventBlack,
+                              color: context.palette.eventBlack,
                             ).copyWith(
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0,
@@ -126,7 +127,7 @@ class _NotificationSettingsScreenState
                       Text(
                         context.tr('notifications.subtitle'),
                         style: AppTextStyles.bodyMd(
-                          color: AppColors.eventMutedForeground,
+                          color: context.palette.eventMutedForeground,
                         ).copyWith(letterSpacing: 0),
                       ),
                       const SizedBox(height: 20),
@@ -231,17 +232,17 @@ class _NotificationHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      decoration: const BoxDecoration(
-        color: AppColors.eventBackground,
-        border: Border(bottom: BorderSide(color: AppColors.eventBorder)),
+      decoration: BoxDecoration(
+        color: context.palette.eventBackground,
+        border: Border(bottom: BorderSide(color: context.palette.eventBorder)),
       ),
       child: Row(
         children: [
           Container(
             width: 30,
             height: 30,
-            decoration: const BoxDecoration(
-              color: AppColors.eventPrimary,
+            decoration: BoxDecoration(
+              color: context.palette.eventPrimary,
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -255,14 +256,14 @@ class _NotificationHeader extends StatelessWidget {
             child: Text(
               context.tr('common.app_name'),
               style: AppTextStyles.headlineMd(
-                color: AppColors.eventBlack,
+                color: context.palette.eventBlack,
               ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
             ),
           ),
           IconButton(
             onPressed: () => Navigator.of(context).pushNamed('/notifications'),
             icon: const Icon(Icons.notifications_none_rounded),
-            color: AppColors.eventDarkIcon,
+            color: context.palette.eventDarkIcon,
           ),
         ],
       ),
@@ -293,27 +294,27 @@ class _PreferenceCard extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: AppColors.eventMutedBackground,
+              color: context.palette.eventMutedBackground,
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Icon(icon, color: AppColors.eventPrimary, size: 22),
+            child: Icon(icon, color: context.palette.eventPrimary, size: 22),
           ),
           const SizedBox(height: 12),
           Text(
             title,
             style: AppTextStyles.headlineMd(
-              color: AppColors.eventBlack,
+              color: context.palette.eventBlack,
             ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
           ),
           const SizedBox(height: 6),
           Text(
             description,
             style: AppTextStyles.bodyMd(
-              color: AppColors.eventMutedForeground,
+              color: context.palette.eventMutedForeground,
             ).copyWith(fontSize: 14, letterSpacing: 0),
           ),
           const SizedBox(height: 16),
-          const Divider(height: 1, color: AppColors.eventBorder),
+          Divider(height: 1, color: context.palette.eventBorder),
           for (final row in rows) _PreferenceRow(data: row),
         ],
       ),
@@ -355,14 +356,14 @@ class _PreferenceRow extends StatelessWidget {
                   Text(
                     data.title,
                     style: AppTextStyles.labelMd(
-                      color: AppColors.eventBlack,
+                      color: context.palette.eventBlack,
                     ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     data.subtitle,
                     style: AppTextStyles.labelSm(
-                      color: AppColors.eventMutedForeground,
+                      color: context.palette.eventMutedForeground,
                     ).copyWith(letterSpacing: 0),
                   ),
                 ],
@@ -392,14 +393,14 @@ class _RadioIndicator extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: selected ? AppColors.eventPrimary : AppColors.eventBorder,
+          color: selected ? context.palette.eventPrimary : context.palette.eventBorder,
           width: selected ? 2 : 1.5,
         ),
       ),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         decoration: BoxDecoration(
-          color: selected ? AppColors.eventPrimary : Colors.transparent,
+          color: selected ? context.palette.eventPrimary : Colors.transparent,
           shape: BoxShape.circle,
         ),
       ),
@@ -426,13 +427,13 @@ class _ActionRow extends StatelessWidget {
         TextButton(
           onPressed: onDiscard,
           style: TextButton.styleFrom(
-            foregroundColor: AppColors.eventDarkIcon,
+            foregroundColor: context.palette.eventDarkIcon,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           ),
           child: Text(
             context.tr('common.discard_changes'),
             style: AppTextStyles.labelMd(
-              color: AppColors.eventDarkIcon,
+              color: context.palette.eventDarkIcon,
             ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
           ),
         ),
@@ -440,7 +441,7 @@ class _ActionRow extends StatelessWidget {
         ElevatedButton(
           onPressed: onSave,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.eventPrimary,
+            backgroundColor: context.palette.eventPrimary,
             foregroundColor: AppColors.onPrimary,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
@@ -480,12 +481,12 @@ class _WhiteCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.eventBackground,
+        color: context.palette.eventBackground,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.eventBorder),
-        boxShadow: const [
+        border: Border.all(color: context.palette.eventBorder),
+        boxShadow: [
           BoxShadow(
-            color: AppColors.eventShadow,
+            color: context.palette.eventShadow,
             blurRadius: 14,
             offset: Offset(0, 7),
           ),
@@ -506,9 +507,9 @@ class _NotificationBottomNav extends ConsumerWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-        decoration: const BoxDecoration(
-          color: AppColors.eventBackground,
-          border: Border(top: BorderSide(color: AppColors.eventBorder)),
+        decoration: BoxDecoration(
+          color: context.palette.eventBackground,
+          border: Border(top: BorderSide(color: context.palette.eventBorder)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -576,8 +577,8 @@ class _BottomNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = active
-        ? AppColors.eventPrimary
-        : AppColors.eventMutedForeground;
+        ? context.palette.eventPrimary
+        : context.palette.eventMutedForeground;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -590,7 +591,7 @@ class _BottomNavItem extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: active
-                    ? AppColors.eventSelectedBackground
+                    ? context.palette.eventSelectedBackground
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),

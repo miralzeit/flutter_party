@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/admin_category.dart';
 import '../../providers/admin_providers.dart';
-import '../../theme/admin_colors.dart';
 import '../../theme/admin_text_styles.dart';
 import '../../theme/admin_theme.dart';
 import '../../widgets/field_label.dart';
@@ -78,6 +77,7 @@ class _AddEditCategoryScreenState extends ConsumerState<AddEditCategoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit Category' : 'Add Category')),
       body: SafeArea(
@@ -117,11 +117,11 @@ class _AddEditCategoryScreenState extends ConsumerState<AddEditCategoryScreen> {
                                 height: 44,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: _icon == entry.key ? AdminColors.primary : AdminColors.surfaceContainerLow,
+                                  color: _icon == entry.key ? cs.primary : cs.surfaceContainerLow,
                                   borderRadius: BorderRadius.circular(AdminRadius.sm),
-                                  border: Border.all(color: _icon == entry.key ? AdminColors.primary : AdminColors.outlineVariant),
+                                  border: Border.all(color: _icon == entry.key ? cs.primary : cs.outlineVariant),
                                 ),
-                                child: Icon(entry.value, color: _icon == entry.key ? Colors.white : AdminColors.onSurfaceVariant, size: 20),
+                                child: Icon(entry.value, color: _icon == entry.key ? Colors.white : cs.onSurfaceVariant, size: 20),
                               ),
                             ),
                         ],
@@ -145,7 +145,7 @@ class _AddEditCategoryScreenState extends ConsumerState<AddEditCategoryScreen> {
                         title: Text('Active Status', style: AdminTextStyles.labelMd()),
                         subtitle: Text('Controls visibility on the public site.', style: AdminTextStyles.bodyMd()),
                         value: _isActive,
-                        activeThumbColor: AdminColors.tertiary,
+                        activeThumbColor: cs.tertiary,
                         onChanged: (value) => setState(() => _isActive = value),
                       ),
                     ],
@@ -201,13 +201,14 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AdminColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AdminRadius.md),
-        border: Border.all(color: AdminColors.outlineVariant),
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

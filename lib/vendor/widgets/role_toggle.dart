@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 
@@ -21,12 +20,13 @@ class RoleToggleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 12),
-          child: Text('I am signing up as a...', style: AppTextStyles.labelMd(color: AppColors.outline)),
+          child: Text('I am signing up as a...', style: AppTextStyles.labelMd(color: cs.outline)),
         ),
         Row(
           children: [
@@ -69,6 +69,7 @@ class _RoleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -76,20 +77,20 @@ class _RoleCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: active ? AppColors.primary.withValues(alpha: 0.05) : Colors.transparent,
+          color: active ? cs.primary.withValues(alpha: 0.05) : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
-            color: active ? AppColors.primary : AppColors.outlineVariant,
+            color: active ? cs.primary : cs.outlineVariant,
             width: 2,
           ),
         ),
         child: Column(
           children: [
-            Icon(icon, color: active ? AppColors.primary : AppColors.outline),
+            Icon(icon, color: active ? cs.primary : cs.outline),
             const SizedBox(height: 4),
             Text(
               label,
-              style: AppTextStyles.labelMd(color: active ? AppColors.primary : AppColors.outline),
+              style: AppTextStyles.labelMd(color: active ? cs.primary : cs.outline),
             ),
           ],
         ),
@@ -110,6 +111,7 @@ class RoleTogglePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -120,7 +122,7 @@ class RoleTogglePill extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLow,
+            color: cs.surfaceContainerLow,
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Row(
@@ -144,6 +146,7 @@ class _PillOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.dflt),
@@ -152,7 +155,7 @@ class _PillOption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: active ? AppColors.primaryContainer : Colors.transparent,
+          color: active ? cs.primaryContainer : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.dflt),
           boxShadow: active
               ? [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 4, offset: const Offset(0, 1))]
@@ -161,7 +164,7 @@ class _PillOption extends StatelessWidget {
         child: Text(
           label,
           style: AppTextStyles.labelMd(
-            color: active ? AppColors.onPrimaryContainer : AppColors.onSurfaceVariant,
+            color: active ? cs.onPrimaryContainer : cs.onSurfaceVariant,
           ),
         ),
       ),

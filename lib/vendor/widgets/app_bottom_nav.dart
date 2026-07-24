@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 
@@ -19,11 +18,12 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       height: 84,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
         boxShadow: [
           BoxShadow(
@@ -69,6 +69,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -76,7 +77,7 @@ class _NavItem extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
         decoration: BoxDecoration(
-          color: active ? AppColors.primaryContainer : Colors.transparent,
+          color: active ? cs.primaryContainer : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Column(
@@ -84,13 +85,13 @@ class _NavItem extends StatelessWidget {
           children: [
             Icon(
               icon,
-              color: active ? AppColors.onPrimaryContainer : AppColors.onSurfaceVariant,
+              color: active ? cs.onPrimaryContainer : cs.onSurfaceVariant,
             ),
             const SizedBox(height: 2),
             Text(
               label,
               style: AppTextStyles.labelMd(
-                color: active ? AppColors.onPrimaryContainer : AppColors.onSurfaceVariant,
+                color: active ? cs.onPrimaryContainer : cs.onSurfaceVariant,
               ),
             ),
           ],

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'app_colors.dart';
 
 /// Typography scale matching the Stitch "Professional Trust" design system.
 /// Font family: Inter. Sizes/weights mirror the exported tailwind config
@@ -13,7 +12,7 @@ class AppTextStyles {
     required FontWeight weight,
     required double height,
     double letterSpacing = 0,
-    Color color = AppColors.onSurface,
+    Color? color,
   }) {
     return GoogleFonts.inter(
       fontSize: fontSize,
@@ -24,7 +23,7 @@ class AppTextStyles {
     );
   }
 
-  static TextStyle displayLg({Color color = AppColors.onSurface}) => _inter(
+  static TextStyle displayLg({Color? color}) => _inter(
         fontSize: 48,
         weight: FontWeight.w700,
         height: 56,
@@ -32,7 +31,7 @@ class AppTextStyles {
         color: color,
       );
 
-  static TextStyle headlineLg({Color color = AppColors.onSurface}) => _inter(
+  static TextStyle headlineLg({Color? color}) => _inter(
         fontSize: 32,
         weight: FontWeight.w700,
         height: 40,
@@ -45,37 +44,37 @@ class AppTextStyles {
   /// reference screens apply via an explicit `font-bold` on top of
   /// `text-headline-md` (overriding its default 600 weight), e.g.
   /// "Dashboard" / "Weekly Analytics" section titles.
-  static TextStyle headlineLgMobile({Color color = AppColors.onSurface}) =>
+  static TextStyle headlineLgMobile({Color? color}) =>
       _inter(fontSize: 24, weight: FontWeight.w700, height: 32, color: color);
 
-  static TextStyle headlineMd({Color color = AppColors.onSurface}) => _inter(
+  static TextStyle headlineMd({Color? color}) => _inter(
         fontSize: 24,
         weight: FontWeight.w600,
         height: 32,
         color: color,
       );
 
-  static TextStyle bodyLg({Color color = AppColors.onSurface}) => _inter(
+  static TextStyle bodyLg({Color? color}) => _inter(
         fontSize: 16,
         weight: FontWeight.w400,
         height: 24,
         color: color,
       );
 
-  static TextStyle bodyMd({Color color = AppColors.onSurfaceVariant}) =>
+  static TextStyle bodyMd({Color? color}) =>
       _inter(fontSize: 16, weight: FontWeight.w400, height: 24, color: color);
 
-  static TextStyle labelMd({Color color = AppColors.onSurface}) => _inter(
+  static TextStyle labelMd({Color? color}) => _inter(
         fontSize: 14,
         weight: FontWeight.w500,
         height: 20,
         color: color,
       );
 
-  static TextStyle labelSm({Color color = AppColors.onSurfaceVariant}) =>
+  static TextStyle labelSm({Color? color}) =>
       _inter(fontSize: 12, weight: FontWeight.w500, height: 16, color: color);
 
   /// The large number on a [MetricCard] (Dashboard / Analytics grids).
-  static TextStyle statValue({Color color = AppColors.onSurface}) =>
+  static TextStyle statValue({Color? color}) =>
       _inter(fontSize: 24, weight: FontWeight.w500, height: 32, color: color);
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import '../models/marketplace_vendor.dart';
@@ -18,7 +19,7 @@ class FavoritesScreen extends ConsumerWidget {
     final favorites = ref.watch(favoriteVendorsProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.eventPageBackground,
+      backgroundColor: context.palette.eventPageBackground,
       appBar: AppBar(title: const Text('Favorites')),
       body: favorites.isEmpty
           ? _EmptyFavorites()
@@ -95,7 +96,7 @@ class _FavoriteTile extends StatelessWidget {
                         const SizedBox(width: 8),
                       ],
                       if (vendor.rating != null) ...[
-                        const Icon(Icons.star_rounded, size: 15, color: AppColors.eventAccent),
+                        Icon(Icons.star_rounded, size: 15, color: context.palette.eventAccent),
                         const SizedBox(width: 2),
                         Text(vendor.rating!.toStringAsFixed(1), style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant)),
                       ],

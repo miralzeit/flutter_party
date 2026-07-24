@@ -4,7 +4,6 @@ import '../../models/business.dart';
 import '../../models/vendor.dart';
 import '../../providers/business_providers.dart';
 import '../../providers/onboarding_provider.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/package_card_customer_view.dart';
@@ -52,12 +51,12 @@ class OnboardingReviewStep extends ConsumerWidget {
               if (!state.isAdditionalBusiness) ...[
                 _sectionHeader('Profile', () => notifier.goToStep(obProfileStep)),
                 const SizedBox(height: 8),
-                _profileCard(state.vendor),
+                _profileCard(context, state.vendor),
                 const SizedBox(height: 24),
               ],
               _sectionHeader('Business', () => notifier.goToStep(obBusinessStep)),
               const SizedBox(height: 8),
-              _businessCard(business),
+              _businessCard(context, business),
               const SizedBox(height: 24),
               _sectionHeader('${business.services.length} Service${business.services.length == 1 ? '' : 's'}', () => notifier.goToStep(obServicesStep)),
               const SizedBox(height: 8),
@@ -96,11 +95,12 @@ class OnboardingReviewStep extends ConsumerWidget {
     );
   }
 
-  Widget _profileCard(Vendor vendor) {
+  Widget _profileCard(BuildContext context, Vendor vendor) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
@@ -108,8 +108,8 @@ class OnboardingReviewStep extends ConsumerWidget {
           Container(
             width: 44,
             height: 44,
-            decoration: const BoxDecoration(color: AppColors.surfaceContainerLowest, shape: BoxShape.circle),
-            child: Icon(vendor.hasPhoto ? Icons.check_circle : Icons.person, color: AppColors.outline),
+            decoration: BoxDecoration(color: cs.surfaceContainerLowest, shape: BoxShape.circle),
+            child: Icon(vendor.hasPhoto ? Icons.check_circle : Icons.person, color: cs.outline),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -130,11 +130,12 @@ class OnboardingReviewStep extends ConsumerWidget {
     );
   }
 
-  Widget _businessCard(Business business) {
+  Widget _businessCard(BuildContext context, Business business) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
@@ -144,10 +145,10 @@ class OnboardingReviewStep extends ConsumerWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: AppColors.primaryContainer.withValues(alpha: 0.12),
+              color: cs.primaryContainer.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(AppRadius.dflt),
             ),
-            child: Icon(businessCategoryIcon(business.category), color: AppColors.primary),
+            child: Icon(businessCategoryIcon(business.category), color: cs.primary),
           ),
           const SizedBox(width: 12),
           Expanded(

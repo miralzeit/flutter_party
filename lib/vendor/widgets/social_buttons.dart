@@ -11,11 +11,12 @@ class OrDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Row(
         children: [
-          const Expanded(child: Divider(color: AppColors.outlineVariant)),
+          Expanded(child: Divider(color: cs.outlineVariant)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
@@ -23,7 +24,7 @@ class OrDivider extends StatelessWidget {
               style: AppTextStyles.labelSm().copyWith(letterSpacing: 1.2),
             ),
           ),
-          const Expanded(child: Divider(color: AppColors.outlineVariant)),
+          Expanded(child: Divider(color: cs.outlineVariant)),
         ],
       ),
     );
@@ -39,11 +40,12 @@ class GoogleAuthButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return OutlinedButton(
       onPressed: onPressed,
       style: OutlinedButton.styleFrom(
-        backgroundColor: AppColors.surfaceContainerLowest,
-        side: const BorderSide(color: AppColors.outlineVariant),
+        backgroundColor: cs.surfaceContainerLowest,
+        side: BorderSide(color: cs.outlineVariant),
         padding: const EdgeInsets.symmetric(vertical: 14),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
@@ -55,7 +57,7 @@ class GoogleAuthButton extends StatelessWidget {
         children: [
           const _GoogleMark(),
           const SizedBox(width: 10),
-          Text('Google', style: AppTextStyles.labelMd(color: AppColors.onSurface)),
+          Text('Google', style: AppTextStyles.labelMd(color: cs.onSurface)),
         ],
       ),
     );
@@ -71,10 +73,11 @@ class AppleAuthButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.onSurface,
+        backgroundColor: cs.onSurface,
         foregroundColor: Colors.white,
         elevation: 0,
         padding: const EdgeInsets.symmetric(vertical: 14),

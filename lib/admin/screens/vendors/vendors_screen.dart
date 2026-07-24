@@ -141,6 +141,7 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final vendors = ref.watch(vendorsProvider);
     final chips = [_allFilter, VendorStatus.active.label, VendorStatus.suspended.label, VendorStatus.blocked.label];
 
@@ -174,11 +175,11 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
                   label: Text(chip),
                   selected: widget.filter == chip,
                   onSelected: (_) => widget.onFilterChanged(chip),
-                  selectedColor: AdminColors.primary.withValues(alpha: 0.15),
-                  labelStyle: AdminTextStyles.labelSm(color: widget.filter == chip ? AdminColors.primary : AdminColors.onSurfaceVariant),
+                  selectedColor: cs.primary.withValues(alpha: 0.15),
+                  labelStyle: AdminTextStyles.labelSm(color: widget.filter == chip ? cs.primary : cs.onSurfaceVariant),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AdminRadius.full),
-                    side: BorderSide(color: widget.filter == chip ? AdminColors.primary : AdminColors.outlineVariant),
+                    side: BorderSide(color: widget.filter == chip ? cs.primary : cs.outlineVariant),
                   ),
                 ),
             ],
@@ -237,9 +238,9 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.star, size: 14, color: AdminColors.tertiary),
+                                    Icon(Icons.star, size: 14, color: cs.tertiary),
                                     const SizedBox(width: 4),
-                                    Text(vendor.ratingAvg.toStringAsFixed(1), style: AdminTextStyles.bodyMd(color: AdminColors.onSurface)),
+                                    Text(vendor.ratingAvg.toStringAsFixed(1), style: AdminTextStyles.bodyMd(color: cs.onSurface)),
                                   ],
                                 ),
                               ),
@@ -259,7 +260,7 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
                                       _ActionIconButton(
                                         tooltip: 'Reinstate',
                                         icon: Icons.play_circle_outline,
-                                        color: AdminColors.tertiary,
+                                        color: cs.tertiary,
                                         onPressed: () => _reinstate(vendor),
                                       )
                                     else if (vendor.status == VendorStatus.active)
@@ -273,7 +274,7 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
                                       _ActionIconButton(
                                         tooltip: 'Block',
                                         icon: Icons.block,
-                                        color: AdminColors.error,
+                                        color: cs.error,
                                         onPressed: () => _block(vendor),
                                       ),
                                   ],
@@ -304,6 +305,7 @@ class _PendingVendorsTabState extends ConsumerState<_PendingVendorsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final applications = ref.watch(applicationsProvider).where((a) => a.stage.isOpen).toList();
     final categories = {for (final a in applications) a.category}.toList()..sort();
 
@@ -337,13 +339,13 @@ class _PendingVendorsTabState extends ConsumerState<_PendingVendorsTab> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                   decoration: BoxDecoration(
-                    border: Border.all(color: AdminColors.outlineVariant),
+                    border: Border.all(color: cs.outlineVariant),
                     borderRadius: BorderRadius.circular(AdminRadius.sm),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.filter_list, size: 18, color: AdminColors.onSurfaceVariant),
+                      Icon(Icons.filter_list, size: 18, color: cs.onSurfaceVariant),
                       const SizedBox(width: 6),
                       Text(_categoryFilter ?? 'Filters', style: AdminTextStyles.labelMd()),
                     ],
@@ -375,6 +377,7 @@ class _PendingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return InkWell(
       borderRadius: BorderRadius.circular(AdminRadius.sm),
       onTap: () => Navigator.of(context).push(
@@ -383,9 +386,9 @@ class _PendingCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AdminColors.surfaceContainerLowest,
+          color: cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(AdminRadius.sm),
-          border: Border.all(color: AdminColors.outlineVariant),
+          border: Border.all(color: cs.outlineVariant),
         ),
         child: Row(
           children: [
@@ -403,7 +406,7 @@ class _PendingCard extends StatelessWidget {
             ),
             Text(relativeAdminTime(application.submittedAt), style: AdminTextStyles.labelSm()),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_right, color: AdminColors.outline),
+            Icon(Icons.chevron_right, color: cs.outline),
           ],
         ),
       ),

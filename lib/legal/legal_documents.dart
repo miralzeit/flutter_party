@@ -1,5 +1,5 @@
 /// In-app legal documents (Privacy Policy, Terms of Service, Community
-/// Guidelines). These are starting templates for the EventFlow marketplace —
+/// Guidelines). These are starting templates for the Hafla marketplace —
 /// they MUST be reviewed and customized by legal counsel before release
 /// (company legal name, governing law/jurisdiction, data-processing details,
 /// contact address, and effective date).
@@ -29,7 +29,7 @@ const LegalDocument privacyPolicy = LegalDocument(
   title: 'Privacy Policy',
   lastUpdated: 'Last updated: July 2026',
   intro:
-      'EventFlow ("we", "us") helps people plan events and discover vendors. This policy explains what personal information we collect, how we use it, and the choices you have. By using the app you agree to this policy.',
+      'Hafla ("we", "us") helps people plan events and discover vendors. This policy explains what personal information we collect, how we use it, and the choices you have. By using the app you agree to this policy.',
   sections: [
     LegalSection(
       'Information We Collect',
@@ -57,7 +57,7 @@ const LegalDocument privacyPolicy = LegalDocument(
     ),
     LegalSection(
       'Children',
-      'EventFlow is not directed to children under 13 (or the minimum age required in your country). We do not knowingly collect personal information from children. If you believe a child has provided us information, contact us and we will delete it.',
+      'Hafla is not directed to children under 13 (or the minimum age required in your country). We do not knowingly collect personal information from children. If you believe a child has provided us information, contact us and we will delete it.',
     ),
     LegalSection(
       'International Transfers',
@@ -78,11 +78,11 @@ const LegalDocument termsOfService = LegalDocument(
   title: 'Terms of Service',
   lastUpdated: 'Last updated: July 2026',
   intro:
-      'These Terms govern your use of the EventFlow app and services. By creating an account or using the app, you agree to these Terms. If you do not agree, do not use the service.',
+      'These Terms govern your use of the Hafla app and services. By creating an account or using the app, you agree to these Terms. If you do not agree, do not use the service.',
   sections: [
     LegalSection(
       'Eligibility',
-      'You must be at least 18 years old, or the age of majority in your jurisdiction, to use EventFlow. By using the service you represent that you meet this requirement and that the information you provide is accurate.',
+      'You must be at least 18 years old, or the age of majority in your jurisdiction, to use Hafla. By using the service you represent that you meet this requirement and that the information you provide is accurate.',
     ),
     LegalSection(
       'Accounts',
@@ -90,7 +90,7 @@ const LegalDocument termsOfService = LegalDocument(
     ),
     LegalSection(
       'Vendor Accounts and Listings',
-      'Vendors are solely responsible for their listings, including the accuracy of business details, pricing, availability, services, packages, and photos. Vendors must have the rights to any content they upload and must honor the offerings and prices they publish. EventFlow is a marketplace and is not a party to any agreement between a customer and a vendor.',
+      'Vendors are solely responsible for their listings, including the accuracy of business details, pricing, availability, services, packages, and photos. Vendors must have the rights to any content they upload and must honor the offerings and prices they publish. Hafla is a marketplace and is not a party to any agreement between a customer and a vendor.',
     ),
     LegalSection(
       'Acceptable Use',
@@ -98,11 +98,11 @@ const LegalDocument termsOfService = LegalDocument(
     ),
     LegalSection(
       'Bookings and Payments',
-      'Communications, bookings, and payments between customers and vendors are arranged directly between those parties unless stated otherwise in the app. You are responsible for reviewing a vendor\'s terms before booking. EventFlow is not responsible for the quality, safety, or legality of vendor services.',
+      'Communications, bookings, and payments between customers and vendors are arranged directly between those parties unless stated otherwise in the app. You are responsible for reviewing a vendor\'s terms before booking. Hafla is not responsible for the quality, safety, or legality of vendor services.',
     ),
     LegalSection(
       'Content and Intellectual Property',
-      'You retain rights to content you submit, but grant EventFlow a non-exclusive, worldwide, royalty-free license to host, display, and distribute that content for the purpose of operating and promoting the service. You may not use EventFlow\'s branding or content without permission.',
+      'You retain rights to content you submit, but grant Hafla a non-exclusive, worldwide, royalty-free license to host, display, and distribute that content for the purpose of operating and promoting the service. You may not use Hafla\'s branding or content without permission.',
     ),
     LegalSection(
       'Termination',
@@ -114,11 +114,11 @@ const LegalDocument termsOfService = LegalDocument(
     ),
     LegalSection(
       'Limitation of Liability',
-      'To the maximum extent permitted by law, EventFlow will not be liable for indirect, incidental, special, or consequential damages, or for disputes between customers and vendors arising from use of the service.',
+      'To the maximum extent permitted by law, Hafla will not be liable for indirect, incidental, special, or consequential damages, or for disputes between customers and vendors arising from use of the service.',
     ),
     LegalSection(
       'Governing Law',
-      'These Terms are governed by the laws of the jurisdiction in which EventFlow is established, without regard to conflict-of-law rules. Disputes will be resolved in the competent courts of that jurisdiction.',
+      'These Terms are governed by the laws of the jurisdiction in which Hafla is established, without regard to conflict-of-law rules. Disputes will be resolved in the competent courts of that jurisdiction.',
     ),
     LegalSection(
       'Changes to These Terms',
@@ -135,7 +135,7 @@ const LegalDocument communityGuidelines = LegalDocument(
   title: 'Community Guidelines',
   lastUpdated: 'Last updated: July 2026',
   intro:
-      'EventFlow connects customers with vendors who create listings, photos, and other content. These Guidelines keep the marketplace trustworthy and safe for everyone. They apply to all user- and vendor-generated content. Breaking them can lead to content removal or account suspension.',
+      'Hafla connects customers with vendors who create listings, photos, and other content. These Guidelines keep the marketplace trustworthy and safe for everyone. They apply to all user- and vendor-generated content. Breaking them can lead to content removal or account suspension.',
   sections: [
     LegalSection(
       'Be Accurate and Honest',

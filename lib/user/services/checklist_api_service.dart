@@ -16,6 +16,7 @@ class ChecklistTask {
     required this.name,
     required this.dueDate,
     this.isCompleted = false,
+    this.category = 'Details',
   });
 
   final String id;
@@ -23,17 +24,23 @@ class ChecklistTask {
   final DateTime dueDate;
   final bool isCompleted;
 
+  /// A planning category used to group tasks in the checklist
+  /// (Venue, Food, Photo, Style, Guests, Details).
+  final String category;
+
   ChecklistTask copyWith({
     String? id,
     String? name,
     DateTime? dueDate,
     bool? isCompleted,
+    String? category,
   }) {
     return ChecklistTask(
       id: id ?? this.id,
       name: name ?? this.name,
       dueDate: dueDate ?? this.dueDate,
       isCompleted: isCompleted ?? this.isCompleted,
+      category: category ?? this.category,
     );
   }
 
@@ -52,14 +59,21 @@ class ChecklistTask {
           : json['completed'] is bool
           ? json['completed'] as bool
           : false,
+      category: _stringValue(json, ['category'], fallback: 'Details'),
     );
   }
 
   factory ChecklistTask.local({
     required String name,
     required DateTime dueDate,
+    String category = 'Details',
   }) {
-    return ChecklistTask(id: _localId(), name: name, dueDate: dueDate);
+    return ChecklistTask(
+      id: _localId(),
+      name: name,
+      dueDate: dueDate,
+      category: category,
+    );
   }
 
   Map<String, dynamic> toJson({String? eventName}) {
@@ -69,6 +83,7 @@ class ChecklistTask {
       'name': name,
       'dueDate': dueDate.toIso8601String(),
       'isCompleted': isCompleted,
+      'category': category,
     };
   }
 }

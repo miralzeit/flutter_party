@@ -68,6 +68,7 @@ class AppPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: crossAxisAlignment,
@@ -80,7 +81,7 @@ class AppPanel extends StatelessWidget {
           Divider(
             height: 1,
             thickness: 1,
-            color: (_isPrimary ? AppColors.onPrimary : AppColors.outlineVariant)
+            color: (_isPrimary ? cs.onPrimary : cs.outlineVariant)
                 .withValues(alpha: _isPrimary ? 0.25 : 0.6),
           ),
           const SizedBox(height: 16),
@@ -110,7 +111,7 @@ class AppPanel extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.primary, AppColors.primaryContainer],
+            colors: [AppColors.primary, Color(0xFF17505F)],
           ),
           borderRadius: _radius,
           boxShadow: [
@@ -178,10 +179,11 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final isPrimary = panel._isPrimary;
-    final titleColor = isPrimary ? AppColors.onPrimary : AppColors.onSurface;
+    final titleColor = isPrimary ? cs.onPrimary : cs.onSurface;
     final subtitleColor =
-        isPrimary ? AppColors.onPrimary.withValues(alpha: 0.85) : AppColors.onSurfaceVariant;
+        isPrimary ? cs.onPrimary.withValues(alpha: 0.85) : cs.onSurfaceVariant;
 
     return Row(
       children: [
@@ -189,14 +191,14 @@ class _Header extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: (isPrimary ? AppColors.onPrimary : AppColors.primary)
+              color: (isPrimary ? cs.onPrimary : cs.primary)
                   .withValues(alpha: isPrimary ? 0.18 : 0.10),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Icon(
               panel.leadingIcon,
               size: 20,
-              color: isPrimary ? AppColors.onPrimary : AppColors.primary,
+              color: isPrimary ? cs.onPrimary : cs.primary,
             ),
           ),
           const SizedBox(width: 12),

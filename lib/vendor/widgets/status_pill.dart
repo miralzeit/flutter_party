@@ -13,13 +13,14 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final (label, color) = switch (status) {
-      BusinessStatus.active => ('Active', AppColors.tertiary),
-      BusinessStatus.underReview => ('Under Review', AppColors.outline),
-      BusinessStatus.paused => ('Paused', AppColors.outline),
+      BusinessStatus.active => ('Active', cs.tertiary),
+      BusinessStatus.underReview => ('Under Review', cs.outline),
+      BusinessStatus.paused => ('Paused', cs.outline),
     };
     // The vivid emerald fails AA as small text; darken only the green label.
-    final textColor = color == AppColors.tertiary ? AppColors.tertiaryText : color;
+    final textColor = color == cs.tertiary ? AppColors.tertiaryText : color;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(

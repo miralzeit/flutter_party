@@ -113,7 +113,7 @@ class AppTheme {
           // Canonical primary-button fill for the whole vendor module. Most
           // screens historically overrode the old `primary` default to this
           // container shade, so it's promoted to the single source of truth.
-          backgroundColor: AppColors.primaryContainer,
+          backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
           elevation: 0,
           minimumSize: const Size.fromHeight(52),

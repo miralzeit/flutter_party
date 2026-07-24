@@ -9,6 +9,7 @@ import '../providers/event_provider.dart';
 import '../providers/user_profile_provider.dart';
 import '../services/user_profile_api_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import '../../legal/legal_document_screen.dart';
@@ -34,7 +35,7 @@ class ProfileScreen extends ConsumerWidget {
     final pendingTasks = tasks.where((task) => !task.isCompleted).length;
 
     return Scaffold(
-      backgroundColor: AppColors.eventPageBackground,
+      backgroundColor: context.palette.eventPageBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -137,13 +138,13 @@ class _ProfileTopCard extends StatelessWidget {
                   children: [
                     Text(
                       profile.fullName,
-                      style: AppTextStyles.labelMd(color: AppColors.eventBlack)
+                      style: AppTextStyles.labelMd(color: context.palette.eventBlack)
                           .copyWith(fontSize: 17, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       profile.email,
-                      style: AppTextStyles.bodyMd(color: AppColors.eventMutedForeground)
+                      style: AppTextStyles.bodyMd(color: context.palette.eventMutedForeground)
                           .copyWith(fontSize: 14),
                     ),
                   ],
@@ -165,9 +166,9 @@ class _ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      decoration: const BoxDecoration(
-        color: AppColors.eventBackground,
-        border: Border(bottom: BorderSide(color: AppColors.eventBorder)),
+      decoration: BoxDecoration(
+        color: context.palette.eventBackground,
+        border: Border(bottom: BorderSide(color: context.palette.eventBorder)),
       ),
       child: Row(
         children: [
@@ -175,14 +176,14 @@ class _ProfileHeader extends StatelessWidget {
             child: Text(
               context.tr('nav.profile'),
               style: AppTextStyles.headlineMd(
-                color: AppColors.eventBlack,
+                color: context.palette.eventBlack,
               ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
             ),
           ),
           IconButton(
             onPressed: () => Navigator.of(context).pushNamed('/notifications'),
             icon: const Icon(Icons.notifications_none_rounded),
-            color: AppColors.eventDarkIcon,
+            color: context.palette.eventDarkIcon,
           ),
           const SizedBox(width: 4),
           const _UserAvatar(size: 38),
@@ -205,7 +206,7 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 26, 10, 8),
       child: Text(
         text.toUpperCase(),
-        style: AppTextStyles.labelSm(color: AppColors.eventMutedForeground).copyWith(letterSpacing: 0.5),
+        style: AppTextStyles.labelSm(color: context.palette.eventMutedForeground).copyWith(letterSpacing: 0.5),
       ),
     );
   }
@@ -225,7 +226,7 @@ class _SettingsCard extends StatelessWidget {
           for (var index = 0; index < rows.length; index++) ...[
             _SettingsRow(data: rows[index]),
             if (index != rows.length - 1)
-              const Divider(height: 1, thickness: 1, indent: 52, color: AppColors.eventBorder),
+              Divider(height: 1, thickness: 1, indent: 52, color: context.palette.eventBorder),
           ],
         ],
       ),
@@ -272,14 +273,14 @@ class _SettingsRow extends StatelessWidget {
                 children: [
                   Text(
                     data.title,
-                    style: AppTextStyles.labelMd(color: AppColors.eventBlack)
+                    style: AppTextStyles.labelMd(color: context.palette.eventBlack)
                         .copyWith(fontSize: 16, fontWeight: FontWeight.w500, letterSpacing: 0),
                   ),
                   if (data.subtitle != null) ...[
                     const SizedBox(height: 2),
                     Text(
                       data.subtitle!,
-                      style: AppTextStyles.bodyMd(color: AppColors.eventMutedForeground)
+                      style: AppTextStyles.bodyMd(color: context.palette.eventMutedForeground)
                           .copyWith(fontSize: 13),
                     ),
                   ],
@@ -326,7 +327,7 @@ class _PreferencesCard extends ConsumerWidget {
               onTap: () => _showLanguageSelector(context, ref),
             ),
           ),
-          const Divider(height: 1, thickness: 1, indent: 52, color: AppColors.eventBorder),
+          Divider(height: 1, thickness: 1, indent: 52, color: context.palette.eventBorder),
           _SettingsRow(
             data: _SettingsRowData(
               icon: Icons.credit_card_rounded,
@@ -336,7 +337,7 @@ class _PreferencesCard extends ConsumerWidget {
               onTap: () => _showCurrencySelector(context, ref),
             ),
           ),
-          const Divider(height: 1, thickness: 1, indent: 52, color: AppColors.eventBorder),
+          Divider(height: 1, thickness: 1, indent: 52, color: context.palette.eventBorder),
           _SettingsRow(
             data: _SettingsRowData(
               icon: Icons.brightness_6_rounded,
@@ -373,7 +374,7 @@ class _PreferencesCard extends ConsumerWidget {
                   label: option.$2,
                   selected: current == option.$1,
                   onTap: () {
-                    ref.read(appThemeModeProvider.notifier).state = option.$1;
+                    ref.read(appThemeModeProvider.notifier).setThemeMode(option.$1);
                     Navigator.of(sheetContext).pop();
                   },
                 ),
@@ -390,7 +391,7 @@ class _PreferencesCard extends ConsumerWidget {
     final currentLocale = ref.read(appLocaleProvider);
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.eventBackground,
+      backgroundColor: context.palette.eventBackground,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
@@ -426,7 +427,7 @@ class _PreferencesCard extends ConsumerWidget {
     final currentCurrency = ref.read(currencyProvider);
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.eventBackground,
+      backgroundColor: context.palette.eventBackground,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
@@ -502,11 +503,11 @@ class _PreferenceOption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: selected
-              ? AppColors.eventSelectedBackground
-              : AppColors.eventMutedBackground,
+              ? context.palette.eventSelectedBackground
+              : context.palette.eventMutedBackground,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
-            color: selected ? AppColors.eventPrimary : AppColors.eventBorder,
+            color: selected ? context.palette.eventPrimary : context.palette.eventBorder,
           ),
         ),
         child: Row(
@@ -515,14 +516,14 @@ class _PreferenceOption extends StatelessWidget {
               child: Text(
                 label,
                 style: AppTextStyles.labelMd(
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
               ),
             ),
             if (selected)
-              const Icon(
+              Icon(
                 Icons.check_circle_rounded,
-                color: AppColors.eventPrimary,
+                color: context.palette.eventPrimary,
               ),
           ],
         ),
@@ -544,13 +545,13 @@ class _PreferenceTrailing extends StatelessWidget {
         Text(
           label,
           style: AppTextStyles.labelMd(
-            color: AppColors.eventMutedForeground,
+            color: context.palette.eventMutedForeground,
           ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0),
         ),
         const SizedBox(width: 4),
-        const Icon(
+        Icon(
           Icons.chevron_right_rounded,
-          color: AppColors.eventMutedForeground,
+          color: context.palette.eventMutedForeground,
         ),
       ],
     );
@@ -640,7 +641,7 @@ class _FooterText extends StatelessWidget {
           context.tr('profile.version'),
           textAlign: TextAlign.center,
           style: AppTextStyles.labelSm(
-            color: AppColors.eventMutedForeground,
+            color: context.palette.eventMutedForeground,
           ).copyWith(letterSpacing: 0),
         ),
         const SizedBox(height: 4),
@@ -648,7 +649,7 @@ class _FooterText extends StatelessWidget {
           context.tr('profile.copyright'),
           textAlign: TextAlign.center,
           style: AppTextStyles.labelSm(
-            color: AppColors.eventMutedForeground,
+            color: context.palette.eventMutedForeground,
           ).copyWith(fontSize: 10, letterSpacing: 0),
         ),
       ],
@@ -696,9 +697,9 @@ class _WhiteCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: AppColors.eventBackground,
+        color: context.palette.eventBackground,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.eventBorder.withValues(alpha: 0.7)),
+        border: Border.all(color: context.palette.eventBorder.withValues(alpha: 0.7)),
       ),
       clipBehavior: Clip.antiAlias,
       child: child,
@@ -717,9 +718,9 @@ class _ProfileBottomNav extends ConsumerWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-        decoration: const BoxDecoration(
-          color: AppColors.eventBackground,
-          border: Border(top: BorderSide(color: AppColors.eventBorder)),
+        decoration: BoxDecoration(
+          color: context.palette.eventBackground,
+          border: Border(top: BorderSide(color: context.palette.eventBorder)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -751,7 +752,7 @@ class _ProfileBottomNav extends ConsumerWidget {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
                     builder: (_) => ChecklistScreen(
-                      eventName: activeEvent?.eventName ?? 'Evergreen Events',
+                      eventName: activeEvent?.eventName ?? 'Your Event',
                     ),
                   ),
                 );
@@ -785,8 +786,8 @@ class _BottomNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = active
-        ? AppColors.eventPrimary
-        : AppColors.eventMutedForeground;
+        ? context.palette.eventPrimary
+        : context.palette.eventMutedForeground;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -799,7 +800,7 @@ class _BottomNavItem extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: active
-                    ? AppColors.eventSelectedBackground
+                    ? context.palette.eventSelectedBackground
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),

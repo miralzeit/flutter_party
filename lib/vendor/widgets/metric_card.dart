@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import 'app_panel.dart';
@@ -17,6 +16,7 @@ class MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return AppPanel(
       crossAxisAlignment: CrossAxisAlignment.start,
       child: Column(
@@ -27,16 +27,16 @@ class MetricCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.primaryContainer.withValues(alpha: .18),
+                color: cs.primaryContainer.withValues(alpha: .18),
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
-              child: Icon(icon, size: 18, color: AppColors.primary),
+              child: Icon(icon, size: 18, color: cs.primary),
             ),
             const SizedBox(height: 12),
           ],
           Text(
             value,
-            style: AppTextStyles.statValue(color: AppColors.primary)
+            style: AppTextStyles.statValue(color: cs.primary)
                 .copyWith(fontSize: kPanelTextSize, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 2),

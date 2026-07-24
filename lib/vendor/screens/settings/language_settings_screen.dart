@@ -1,7 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 
 const List<String> _languages = ['English', 'Arabic', 'Hebrew'];
@@ -15,9 +14,10 @@ class LanguageSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Language')),
-      backgroundColor: AppColors.background,
+      backgroundColor: cs.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -31,7 +31,7 @@ class LanguageSettingsScreen extends StatelessWidget {
                     RadioListTile<String>(
                       title: Text(language, style: AppTextStyles.labelMd()),
                       value: language,
-                      activeColor: AppColors.primary,
+                      activeColor: cs.primary,
                     ),
                 ],
               ),

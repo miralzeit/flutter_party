@@ -16,6 +16,11 @@ const Map<String, IconData> adminCategoryIcons = {
   'sync': Icons.sync,
   'sort': Icons.sort,
   'save': Icons.save_outlined,
+  'face': Icons.face_retouching_natural,
+  'salon': Icons.content_cut,
+  'music': Icons.music_note,
+  'event': Icons.event_note,
+  'storefront': Icons.storefront,
 };
 
 IconData iconForKey(String key) => adminCategoryIcons[key] ?? Icons.category_outlined;

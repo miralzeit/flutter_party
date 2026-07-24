@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 
@@ -22,6 +21,7 @@ class UploadPhotosBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -36,20 +36,20 @@ class UploadPhotosBox extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLowest,
+              color: cs.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppColors.outlineVariant, width: 2),
+              border: Border.all(color: cs.outlineVariant, width: 2),
             ),
             child: Column(
               children: [
-                const Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary, size: 32),
+                Icon(Icons.add_photo_alternate_outlined, color: cs.primary, size: 32),
                 const SizedBox(height: 12),
                 Text(buttonLabel, style: AppTextStyles.labelMd()),
                 if (count > 0) ...[
                   const SizedBox(height: 4),
                   Text(
                     '$count photo${count == 1 ? '' : 's'} added',
-                    style: AppTextStyles.labelSm(color: AppColors.primary),
+                    style: AppTextStyles.labelSm(color: cs.primary),
                   ),
                 ],
               ],
@@ -73,6 +73,7 @@ class PhotoGridPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -96,20 +97,20 @@ class PhotoGridPicker extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLowest,
+                    color: cs.surfaceContainerLowest,
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(color: AppColors.outlineVariant, width: 2),
+                    border: Border.all(color: cs.outlineVariant, width: 2),
                   ),
-                  child: const Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
+                  child: Icon(Icons.add_photo_alternate_outlined, color: cs.primary),
                 ),
               );
             }
             return Container(
               decoration: BoxDecoration(
-                color: AppColors.primaryContainer.withValues(alpha: 0.12),
+                color: cs.primaryContainer.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
-              child: const Icon(Icons.photo_outlined, color: AppColors.primary),
+              child: Icon(Icons.photo_outlined, color: cs.primary),
             );
           },
         ),
@@ -128,19 +129,20 @@ class ProfilePhotoPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       children: [
         Container(
           width: 96,
           height: 96,
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLow,
+            color: cs.surfaceContainerLow,
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.outlineVariant, width: 2),
+            border: Border.all(color: cs.outlineVariant, width: 2),
           ),
           child: Icon(
             hasPhoto ? Icons.check_circle : Icons.person,
-            color: hasPhoto ? AppColors.primary : AppColors.outline,
+            color: hasPhoto ? cs.primary : cs.outline,
             size: 40,
           ),
         ),

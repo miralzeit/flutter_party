@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/business.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 
@@ -16,12 +15,13 @@ class ServiceCardCustomerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.outlineVariant),
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,8 +29,8 @@ class ServiceCardCustomerView extends StatelessWidget {
           Container(
             width: double.infinity,
             height: 180,
-            color: AppColors.primaryContainer.withValues(alpha: 0.12),
-            child: const Icon(Icons.room_service_outlined, color: AppColors.primary, size: 48),
+            color: cs.primaryContainer.withValues(alpha: 0.12),
+            child: Icon(Icons.room_service_outlined, color: cs.primary, size: 48),
           ),
           Padding(
             padding: const EdgeInsets.all(16),
@@ -41,17 +41,17 @@ class ServiceCardCustomerView extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerLow,
+                      color: cs.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(AppRadius.dflt),
                     ),
-                    child: Text(service.category, style: AppTextStyles.labelSm(color: AppColors.primary)),
+                    child: Text(service.category, style: AppTextStyles.labelSm(color: cs.primary)),
                   ),
                 const SizedBox(height: 8),
                 Text(service.name, style: AppTextStyles.headlineMd()),
                 const SizedBox(height: 4),
                 Text(
                   service.price != null ? '${service.price!.toStringAsFixed(0)} ILS' : 'Price on request',
-                  style: AppTextStyles.labelMd(color: AppColors.primary),
+                  style: AppTextStyles.labelMd(color: cs.primary),
                 ),
                 if (service.description.isNotEmpty) ...[
                   const SizedBox(height: 12),
@@ -62,7 +62,7 @@ class ServiceCardCustomerView extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: onCta,
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+                    style: ElevatedButton.styleFrom(backgroundColor: cs.primary),
                     child: Text(ctaLabel),
                   ),
                 ),

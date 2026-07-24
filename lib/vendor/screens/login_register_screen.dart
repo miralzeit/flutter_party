@@ -1,6 +1,5 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import '../widgets/role_toggle.dart';
@@ -46,7 +45,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
   void _setMode(_AuthMode mode) => setState(() => _mode = mode);
 
   /// Enter the customer app. Login has no role selector, so it lands on the
-  /// main EventFlow home; registering as a vendor takes the review path
+  /// main Hafla home; registering as a vendor takes the review path
   /// instead (handled in [_handleRegister]).
   void _enterUserApp() => Navigator.of(context).pushReplacementNamed('/home');
 
@@ -103,14 +102,14 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
       child: Container(
         padding: const EdgeInsets.all(28),
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLowest,
+          color: Theme.of(context).colorScheme.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(
-            color: AppColors.outlineVariant.withValues(alpha: .55),
+            color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .55),
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: .12),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: .12),
               blurRadius: 40,
               offset: const Offset(0, 20),
             ),
@@ -125,7 +124,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Icon(
@@ -135,8 +134,8 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  'EventPro',
-                  style: AppTextStyles.headlineMd(color: AppColors.primary),
+                  'Hafla',
+                  style: AppTextStyles.headlineMd(color: Theme.of(context).colorScheme.primary),
                 ),
               ],
             ),
@@ -216,7 +215,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
           suffix: IconButton(
             icon: Icon(
               _obscureLoginPass ? Icons.visibility_off : Icons.visibility,
-              color: AppColors.outline,
+              color: Theme.of(context).colorScheme.outline,
               size: 20,
             ),
             onPressed: () =>
@@ -230,7 +229,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
             onPressed: _forgotPassword,
             child: Text(
               'Forgot Password?',
-              style: AppTextStyles.labelMd(color: AppColors.primary),
+              style: AppTextStyles.labelMd(color: Theme.of(context).colorScheme.primary),
             ),
           ),
         ),
@@ -327,7 +326,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
           padding: const EdgeInsets.only(left: 4, bottom: 6),
           child: Text(
             label,
-            style: AppTextStyles.labelMd(color: AppColors.onSurfaceVariant),
+            style: AppTextStyles.labelMd(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
         ),
         TextField(
@@ -338,7 +337,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
             hintText: hint,
             prefixIcon: prefix == null
                 ? null
-                : Icon(prefix, color: AppColors.primary),
+                : Icon(prefix, color: Theme.of(context).colorScheme.primary),
             suffixIcon: suffix,
           ),
         ),
@@ -361,7 +360,7 @@ class _AuthHero extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: AppColors.primary,
+              color: Theme.of(context).colorScheme.primary,
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Icon(
@@ -373,7 +372,7 @@ class _AuthHero extends StatelessWidget {
           const SizedBox(height: 32),
           Text(
             'Events, made\nexceptional.',
-            style: AppTextStyles.displayLg(color: AppColors.primary),
+            style: AppTextStyles.displayLg(color: Theme.of(context).colorScheme.primary),
           ),
           const SizedBox(height: 18),
           Text(
@@ -410,7 +409,7 @@ class _HeroPoint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Icon(icon, color: AppColors.tertiary),
+      Icon(icon, color: Theme.of(context).colorScheme.tertiary),
       const SizedBox(width: 12),
       Text(label, style: AppTextStyles.labelMd()),
     ],
@@ -428,16 +427,17 @@ class _TabSwitcher extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Row(
         children: [
           Expanded(
-            child: _tab('Login', isLogin, () => onChanged(_AuthMode.login)),
+            child: _tab(context, 'Login', isLogin, () => onChanged(_AuthMode.login)),
           ),
           Expanded(
             child: _tab(
+              context,
               'Register',
               !isLogin,
               () => onChanged(_AuthMode.register),
@@ -448,7 +448,8 @@ class _TabSwitcher extends StatelessWidget {
     );
   }
 
-  Widget _tab(String label, bool active, VoidCallback onTap) {
+  Widget _tab(BuildContext context, String label, bool active, VoidCallback onTap) {
+    final cs = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.dflt),
@@ -457,7 +458,7 @@ class _TabSwitcher extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: active ? AppColors.primaryContainer : Colors.transparent,
+          color: active ? cs.primaryContainer : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.dflt),
           boxShadow: active
               ? [
@@ -473,8 +474,8 @@ class _TabSwitcher extends StatelessWidget {
           label,
           style: AppTextStyles.labelMd(
             color: active
-                ? AppColors.onPrimaryContainer
-                : AppColors.onSurfaceVariant,
+                ? cs.onPrimaryContainer
+                : cs.onSurfaceVariant,
           ),
         ),
       ),
@@ -527,7 +528,7 @@ class _SwitchPromptState extends State<_SwitchPrompt> {
           ),
           TextSpan(
             text: widget.isLogin ? 'Register' : 'Log in',
-            style: AppTextStyles.labelMd(color: AppColors.primary),
+            style: AppTextStyles.labelMd(color: Theme.of(context).colorScheme.primary),
             recognizer: _recognizer,
           ),
         ],

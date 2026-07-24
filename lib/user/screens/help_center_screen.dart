@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/event_provider.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import 'chat_screen.dart';
@@ -17,7 +18,7 @@ class HelpCenterScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: AppColors.eventPageBackground,
+      backgroundColor: context.palette.eventPageBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -76,16 +77,16 @@ class _HelpHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      decoration: const BoxDecoration(
-        color: AppColors.eventBackground,
-        border: Border(bottom: BorderSide(color: AppColors.eventBorder)),
+      decoration: BoxDecoration(
+        color: context.palette.eventBackground,
+        border: Border(bottom: BorderSide(color: context.palette.eventBorder)),
       ),
       child: Row(
         children: [
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.arrow_back_rounded),
-            color: AppColors.eventBlack,
+            color: context.palette.eventBlack,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints.tightFor(width: 38, height: 38),
           ),
@@ -93,8 +94,8 @@ class _HelpHeader extends StatelessWidget {
           Container(
             width: 30,
             height: 30,
-            decoration: const BoxDecoration(
-              color: AppColors.eventPrimary,
+            decoration: BoxDecoration(
+              color: context.palette.eventPrimary,
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -108,14 +109,14 @@ class _HelpHeader extends StatelessWidget {
             child: Text(
               context.tr('common.app_name'),
               style: AppTextStyles.headlineMd(
-                color: AppColors.eventBlack,
+                color: context.palette.eventBlack,
               ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
             ),
           ),
           IconButton(
             onPressed: () => Navigator.of(context).pushNamed('/notifications'),
             icon: const Icon(Icons.notifications_none_rounded),
-            color: AppColors.eventDarkIcon,
+            color: context.palette.eventDarkIcon,
           ),
         ],
       ),
@@ -135,9 +136,9 @@ class _HelpCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: AppColors.eventMutedBackground,
+        color: context.palette.eventMutedBackground,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.eventBorder),
+        border: Border.all(color: context.palette.eventBorder),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -146,7 +147,7 @@ class _HelpCard extends StatelessWidget {
             context.tr('help.need_help'),
             textAlign: TextAlign.center,
             style: AppTextStyles.headlineMd(
-              color: AppColors.eventBlack,
+              color: context.palette.eventBlack,
             ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
           ),
           const SizedBox(height: 10),
@@ -154,7 +155,7 @@ class _HelpCard extends StatelessWidget {
             context.tr('help.subtitle'),
             textAlign: TextAlign.center,
             style: AppTextStyles.bodyMd(
-              color: AppColors.eventMutedForeground,
+              color: context.palette.eventMutedForeground,
             ).copyWith(fontSize: 14, letterSpacing: 0),
           ),
           const SizedBox(height: 22),
@@ -167,7 +168,7 @@ class _HelpCard extends StatelessWidget {
               label: Text(context.tr('help.contact')),
               style: ElevatedButton.styleFrom(
                 elevation: 0,
-                backgroundColor: AppColors.eventPrimary,
+                backgroundColor: context.palette.eventPrimary,
                 foregroundColor: AppColors.onPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -187,14 +188,14 @@ class _HelpCard extends StatelessWidget {
               icon: const Icon(Icons.chat_bubble_rounded, size: 19),
               label: Text(context.tr('help.live_chat')),
               style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.eventBackground,
-                foregroundColor: AppColors.eventPrimary,
-                side: const BorderSide(color: AppColors.eventBorder),
+                backgroundColor: context.palette.eventBackground,
+                foregroundColor: context.palette.eventPrimary,
+                side: BorderSide(color: context.palette.eventBorder),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 textStyle: AppTextStyles.labelMd(
-                  color: AppColors.eventPrimary,
+                  color: context.palette.eventPrimary,
                 ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
               ),
             ),
@@ -215,9 +216,9 @@ class _HelpBottomNav extends ConsumerWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-        decoration: const BoxDecoration(
-          color: AppColors.eventBackground,
-          border: Border(top: BorderSide(color: AppColors.eventBorder)),
+        decoration: BoxDecoration(
+          color: context.palette.eventBackground,
+          border: Border(top: BorderSide(color: context.palette.eventBorder)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -285,8 +286,8 @@ class _BottomNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = active
-        ? AppColors.eventPrimary
-        : AppColors.eventMutedForeground;
+        ? context.palette.eventPrimary
+        : context.palette.eventMutedForeground;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -299,7 +300,7 @@ class _BottomNavItem extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: active
-                    ? AppColors.eventSelectedBackground
+                    ? context.palette.eventSelectedBackground
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),

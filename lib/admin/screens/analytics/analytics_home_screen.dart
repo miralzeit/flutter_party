@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/admin_providers.dart';
-import '../../theme/admin_colors.dart';
 import '../../theme/admin_text_styles.dart';
 import '../../theme/admin_theme.dart';
 import '../../widgets/admin_empty_state.dart';
@@ -25,6 +24,7 @@ class _AnalyticsHomeScreenState extends ConsumerState<AnalyticsHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final vendors = ref.watch(vendorsProvider);
     final filtered = vendors.where((v) => v.businessName.toLowerCase().contains(_query.toLowerCase())).toList();
 
@@ -58,9 +58,9 @@ class _AnalyticsHomeScreenState extends ConsumerState<AnalyticsHomeScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: AdminColors.surfaceContainerLowest,
+                              color: cs.surfaceContainerLowest,
                               borderRadius: BorderRadius.circular(AdminRadius.sm),
-                              border: Border.all(color: AdminColors.outlineVariant),
+                              border: Border.all(color: cs.outlineVariant),
                             ),
                             child: Row(
                               children: [
@@ -76,7 +76,7 @@ class _AnalyticsHomeScreenState extends ConsumerState<AnalyticsHomeScreen> {
                                 ),
                                 VendorStatusChip(status: vendor.status),
                                 const SizedBox(width: 8),
-                                const Icon(Icons.chevron_right, color: AdminColors.outline),
+                                Icon(Icons.chevron_right, color: cs.outline),
                               ],
                             ),
                           ),

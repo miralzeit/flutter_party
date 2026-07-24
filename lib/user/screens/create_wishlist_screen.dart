@@ -6,6 +6,7 @@ import '../providers/currency_provider.dart';
 import '../providers/wishlist_provider.dart';
 import '../services/wishlist_api_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import '../utils/currency_formatter.dart';
@@ -148,7 +149,7 @@ class _CreateWishlistScreenState extends ConsumerState<CreateWishlistScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.eventPageBackground,
+      backgroundColor: context.palette.eventPageBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -204,7 +205,7 @@ class _WishlistHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.eventBackground,
+      color: context.palette.eventBackground,
       child: Column(
         children: [
           SizedBox(
@@ -215,13 +216,13 @@ class _WishlistHeader extends StatelessWidget {
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.arrow_back_rounded),
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ),
                 Expanded(
                   child: Text(
                     'Create Wishlist',
                     style: AppTextStyles.headlineMd(
-                      color: AppColors.eventBlack,
+                      color: context.palette.eventBlack,
                     ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
                   ),
                 ),
@@ -235,7 +236,7 @@ class _WishlistHeader extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           ListTile(
-                            leading: const Icon(Icons.help_outline_rounded, color: AppColors.eventPrimary),
+                            leading: Icon(Icons.help_outline_rounded, color: context.palette.eventPrimary),
                             title: const Text('Help & Support'),
                             onTap: () {
                               Navigator.of(sheetContext).pop();
@@ -247,13 +248,13 @@ class _WishlistHeader extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(Icons.more_vert_rounded),
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ),
                 const SizedBox(width: 8),
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.eventBorder),
+          Divider(height: 1, color: context.palette.eventBorder),
         ],
       ),
     );
@@ -325,7 +326,7 @@ class _AddUrlCard extends StatelessWidget {
                   onPressed: onAdd,
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: AppColors.eventPrimary,
+                    backgroundColor: context.palette.eventPrimary,
                     foregroundColor: AppColors.onPrimary,
                     padding: EdgeInsets.zero,
                     shape: RoundedRectangleBorder(
@@ -367,7 +368,7 @@ class _AddedItemsSection extends StatelessWidget {
         Text(
           'Add Items',
           style: AppTextStyles.headlineMd(
-            color: AppColors.eventBlack,
+            color: context.palette.eventBlack,
           ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
         ),
         const SizedBox(height: 12),
@@ -398,12 +399,12 @@ class _WishlistItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.eventBackground,
+        color: context.palette.eventBackground,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.eventBorder),
-        boxShadow: const [
+        border: Border.all(color: context.palette.eventBorder),
+        boxShadow: [
           BoxShadow(
-            color: AppColors.eventShadow,
+            color: context.palette.eventShadow,
             blurRadius: 14,
             offset: Offset(0, 6),
           ),
@@ -437,7 +438,7 @@ class _WishlistItemCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.labelMd(
-                    color: AppColors.eventBlack,
+                    color: context.palette.eventBlack,
                   ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
                 ),
                 const SizedBox(height: 3),
@@ -446,7 +447,7 @@ class _WishlistItemCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.labelSm(
-                    color: AppColors.eventMutedForeground,
+                    color: context.palette.eventMutedForeground,
                   ).copyWith(letterSpacing: 0),
                 ),
               ],
@@ -458,8 +459,8 @@ class _WishlistItemCard extends StatelessWidget {
             child: Container(
               width: 26,
               height: 26,
-              decoration: const BoxDecoration(
-                color: AppColors.eventPrimary,
+              decoration: BoxDecoration(
+                color: context.palette.eventPrimary,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -482,11 +483,11 @@ class _ItemImageFallback extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: AppColors.eventMutedBackground,
-      child: const Center(
+      color: context.palette.eventMutedBackground,
+      child: Center(
         child: Icon(
           Icons.card_giftcard_rounded,
-          color: AppColors.eventMutedForeground,
+          color: context.palette.eventMutedForeground,
           size: 36,
         ),
       ),
@@ -531,14 +532,14 @@ class _PrivacyCard extends StatelessWidget {
                   Text(
                     'Private',
                     style: AppTextStyles.labelMd(
-                      color: AppColors.eventMutedForeground,
+                      color: context.palette.eventMutedForeground,
                     ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0),
                   ),
                   const SizedBox(width: 8),
                   Switch(
                     value: isPrivate,
-                    activeThumbColor: AppColors.eventAccent,
-                    activeTrackColor: AppColors.eventSelectedBackground,
+                    activeThumbColor: context.palette.eventAccent,
+                    activeTrackColor: context.palette.eventSelectedBackground,
                     onChanged: onPrivateChanged,
                   ),
                 ],
@@ -546,7 +547,7 @@ class _PrivacyCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          const Divider(height: 1, color: AppColors.eventBorder),
+          Divider(height: 1, color: context.palette.eventBorder),
           const SizedBox(height: 16),
           const _CardTitle('Share With Collaborators'),
           const SizedBox(height: 14),
@@ -591,7 +592,7 @@ class _ShareButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = filled ? AppColors.eventAccent : AppColors.eventBlack;
+    final foreground = filled ? context.palette.eventAccent : context.palette.eventBlack;
     return SizedBox(
       height: 44,
       child: OutlinedButton.icon(
@@ -600,13 +601,13 @@ class _ShareButton extends StatelessWidget {
         label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         style: OutlinedButton.styleFrom(
           backgroundColor: filled
-              ? AppColors.eventSelectedBackground
-              : AppColors.eventBackground,
+              ? context.palette.eventSelectedBackground
+              : context.palette.eventBackground,
           foregroundColor: foreground,
           side: BorderSide(
             color: filled
-                ? AppColors.eventSelectedBackground
-                : AppColors.eventBorder,
+                ? context.palette.eventSelectedBackground
+                : context.palette.eventBorder,
           ),
           shape: const StadiumBorder(),
           textStyle: AppTextStyles.labelMd(
@@ -628,7 +629,7 @@ class _BottomSaveBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-      decoration: const BoxDecoration(color: AppColors.eventPageBackground),
+      decoration: BoxDecoration(color: context.palette.eventPageBackground),
       child: SizedBox(
         width: double.infinity,
         height: 56,
@@ -647,7 +648,7 @@ class _BottomSaveBar extends StatelessWidget {
           label: Text(isSaving ? 'Saving...' : 'Save & Create Wishlist'),
           style: ElevatedButton.styleFrom(
             elevation: 0,
-            backgroundColor: AppColors.eventPrimary,
+            backgroundColor: context.palette.eventPrimary,
             foregroundColor: AppColors.onPrimary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -673,12 +674,12 @@ class _WishlistCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.eventBackground,
+        color: context.palette.eventBackground,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.eventBorder),
-        boxShadow: const [
+        border: Border.all(color: context.palette.eventBorder),
+        boxShadow: [
           BoxShadow(
-            color: AppColors.eventShadow,
+            color: context.palette.eventShadow,
             blurRadius: 18,
             offset: Offset(0, 8),
           ),
@@ -727,15 +728,15 @@ class _WishlistInput extends StatelessWidget {
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       style: AppTextStyles.bodyMd(
-        color: AppColors.eventBlack,
+        color: context.palette.eventBlack,
       ).copyWith(fontSize: 15, letterSpacing: 0),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: AppTextStyles.bodyMd(
-          color: AppColors.eventMutedForeground,
+          color: context.palette.eventMutedForeground,
         ).copyWith(fontSize: 14, letterSpacing: 0),
         filled: true,
-        fillColor: AppColors.eventMutedBackground,
+        fillColor: context.palette.eventMutedBackground,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 16,
@@ -750,8 +751,8 @@ class _WishlistInput extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: const BorderSide(
-            color: AppColors.eventPrimary,
+          borderSide: BorderSide(
+            color: context.palette.eventPrimary,
             width: 1.4,
           ),
         ),
@@ -770,7 +771,7 @@ class _CardTitle extends StatelessWidget {
     return Text(
       text,
       style: AppTextStyles.labelMd(
-        color: AppColors.eventBlack,
+        color: context.palette.eventBlack,
       ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
     );
   }
@@ -786,7 +787,7 @@ class _HelperText extends StatelessWidget {
     return Text(
       text,
       style: AppTextStyles.labelSm(
-        color: AppColors.eventMutedForeground,
+        color: context.palette.eventMutedForeground,
       ).copyWith(fontWeight: FontWeight.w500, letterSpacing: 0),
     );
   }
