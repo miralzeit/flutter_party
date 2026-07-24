@@ -6,8 +6,8 @@ import '../providers/business_providers.dart';
 import '../services/mock_business_stats.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
-import '../theme/app_theme.dart';
 import '../utils/date_format.dart';
+import '../widgets/app_panel.dart';
 import '../widgets/metric_card.dart';
 import 'report_review_screen.dart';
 
@@ -96,12 +96,9 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
         if (popular.isEmpty)
           Text('Add services or packages to see what customers view most.', style: AppTextStyles.bodyMd())
         else
-          Container(
+          AppPanel(
+            emphasis: AppPanelEmphasis.tonal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
             child: Column(
               children: [
                 for (var i = 0; i < popular.length; i++)
@@ -247,13 +244,7 @@ class _ReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.outlineVariant),
-      ),
+    return AppPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

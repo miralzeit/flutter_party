@@ -62,6 +62,17 @@ class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.background,
       fontFamily: GoogleFonts.inter().fontFamily,
+      // iOS-style horizontal slide transitions on every platform, so
+      // navigation feels native and consistent (not the Android bottom-fade).
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       textTheme: TextTheme(
         displayLarge: AppTextStyles.displayLg(),
         headlineLarge: AppTextStyles.headlineLg(),
@@ -112,7 +123,8 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          // Matches the vendor module's canonical primary-button fill.
+          backgroundColor: AppColors.primaryContainer,
           foregroundColor: AppColors.onPrimary,
           elevation: 0,
           minimumSize: const Size.fromHeight(52),
@@ -231,6 +243,103 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.dflt),
         ),
+      ),
+    );
+  }
+
+  /// Dark counterpart of [light]. Screens that read colors from the theme
+  /// (app bars, dialogs, sheets, inputs, buttons, Material surfaces) adapt to
+  /// this automatically; screens still using the static [AppColors] light
+  /// tokens are being converted to be theme-aware.
+  static ThemeData get dark {
+    const surface = Color(0xFF14181B);
+    const surfaceLow = Color(0xFF1B2024);
+    const surfaceContainer = Color(0xFF20262B);
+    const surfaceHigh = Color(0xFF2A3237);
+    const onSurface = Color(0xFFE6EBEE);
+    const onSurfaceVariant = Color(0xFFB7C0C6);
+    const outline = Color(0xFF8A949B);
+    const outlineVariant = Color(0xFF3A4247);
+
+    final colorScheme = const ColorScheme.dark().copyWith(
+      primary: AppColors.primaryFixedDim,
+      onPrimary: const Color(0xFF07121A),
+      primaryContainer: AppColors.primaryContainer,
+      onPrimaryContainer: AppColors.onPrimaryContainer,
+      secondary: AppColors.primaryFixedDim,
+      tertiary: AppColors.tertiary,
+      onTertiary: AppColors.onTertiary,
+      error: const Color(0xFFFFB4AB),
+      onError: const Color(0xFF690005),
+      surface: surface,
+      onSurface: onSurface,
+      surfaceContainerLowest: const Color(0xFF0F1315),
+      surfaceContainerLow: surfaceLow,
+      surfaceContainer: surfaceContainer,
+      surfaceContainerHigh: surfaceHigh,
+      surfaceContainerHighest: const Color(0xFF313A40),
+      onSurfaceVariant: onSurfaceVariant,
+      outline: outline,
+      outlineVariant: outlineVariant,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: surface,
+      fontFamily: GoogleFonts.inter().fontFamily,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        },
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+        titleTextStyle: AppTextStyles.headlineMd(color: onSurface),
+        iconTheme: const IconThemeData(color: onSurfaceVariant),
+      ),
+      cardTheme: CardThemeData(
+        color: surfaceLow,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: const BorderSide(color: outlineVariant),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primaryContainer,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          minimumSize: const Size.fromHeight(52),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+          textStyle: AppTextStyles.labelMd(color: Colors.white),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(color: outlineVariant, thickness: 1, space: 1),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: surfaceLow,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surfaceLow,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: AppTextStyles.headlineMd(color: onSurface),
+        contentTextStyle: AppTextStyles.bodyMd(color: onSurfaceVariant),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
       ),
     );
   }

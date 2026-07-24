@@ -11,7 +11,6 @@ import '../../theme/app_theme.dart';
 import 'chat_screen.dart';
 import 'checklist_screen.dart';
 import 'event_flow_home_screen.dart';
-import 'profile_screen.dart';
 
 const bool _skipProfileBackend = bool.fromEnvironment(
   'SKIP_PROFILE_BACKEND',
@@ -84,9 +83,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 .updateProfile(updated);
       ref.read(userProfileProvider.notifier).state = saved;
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const ProfileScreen()),
-      );
+      // Return to the existing Profile screen instead of stacking a new one
+      // (which grew the stack Profile→Edit→Profile→Edit and lost scroll state).
+      Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) return;
       _showMessage(error.toString());

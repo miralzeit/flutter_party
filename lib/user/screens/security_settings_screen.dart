@@ -31,9 +31,9 @@ class SecuritySettingsScreen extends ConsumerStatefulWidget {
 
 class _SecuritySettingsScreenState
     extends ConsumerState<SecuritySettingsScreen> {
-  final _currentPasswordController = TextEditingController(text: 'password');
-  final _newPasswordController = TextEditingController(text: 'newpassword');
-  final _confirmPasswordController = TextEditingController(text: 'newpassword');
+  final _currentPasswordController = TextEditingController();
+  final _newPasswordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   var _authenticatorEnabled = true;
   var _smsEnabled = false;
   var _isUpdatingPassword = false;
@@ -224,7 +224,26 @@ class _SecurityHeader extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {},
+                  tooltip: 'More',
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    showDragHandle: true,
+                    builder: (sheetContext) => SafeArea(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ListTile(
+                            leading: const Icon(Icons.help_outline_rounded, color: AppColors.eventPrimary),
+                            title: const Text('Contact Support'),
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              Navigator.of(context).pushNamed('/help-center');
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   icon: const Icon(Icons.more_vert_rounded),
                   color: AppColors.eventBlack,
                 ),
@@ -438,25 +457,10 @@ class _LoginActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Only the genuine current session is shown; there's no backend feed of
+    // other devices, so no fabricated sessions are presented as real.
     const sessions = [
-      _SessionData(
-        'current',
-        'MacBook Pro 16"',
-        'San Francisco, CA • Chrome Browser',
-        true,
-      ),
-      _SessionData(
-        'iphone',
-        'iPhone 15 Pro',
-        'San Francisco, CA • Evergreen App • 2h ago',
-        false,
-      ),
-      _SessionData(
-        'ipad',
-        'iPad Air',
-        'Los Angeles, CA • Safari • Dec 12, 2023',
-        false,
-      ),
+      _SessionData('current', 'This device', 'Active now', true),
     ];
 
     return _SecurityCard(
@@ -493,6 +497,50 @@ class _LoginActivityCard extends StatelessWidget {
               const Divider(height: 1, color: AppColors.eventBorder),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Actionable tips shown from "Improve My Score".
+class _ScoreTipsSheet extends StatelessWidget {
+  const _ScoreTipsSheet();
+
+  static const _tips = [
+    (Icons.verified_user_outlined, 'Enable two-factor authentication'),
+    (Icons.password_rounded, 'Use a strong, unique password'),
+    (Icons.devices_rounded, 'Review and sign out unknown devices'),
+    (Icons.mark_email_read_outlined, 'Verify your recovery email'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Improve your security score',
+              style: AppTextStyles.headlineMd(color: AppColors.eventBlack)
+                  .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
+            ),
+            const SizedBox(height: 12),
+            for (final tip in _tips)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    Icon(tip.$1, color: AppColors.eventPrimary, size: 22),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(tip.$2, style: AppTextStyles.bodyLg(color: AppColors.eventBlack))),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -641,7 +689,11 @@ class _SecurityAuditCard extends StatelessWidget {
             width: double.infinity,
             height: 46,
             child: TextButton(
-              onPressed: () {},
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                showDragHandle: true,
+                builder: (_) => const _ScoreTipsSheet(),
+              ),
               style: TextButton.styleFrom(
                 backgroundColor: AppColors.onPrimary,
                 foregroundColor: AppColors.eventPrimary,
@@ -706,7 +758,32 @@ class _DangerZoneCard extends StatelessWidget {
           ),
           const SizedBox(height: 13),
           OutlinedButton(
-            onPressed: () {},
+            onPressed: () async {
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (dialogContext) => AlertDialog(
+                  title: const Text('Deactivate Account'),
+                  content: const Text(
+                    'Your profile and events will be hidden from the community until you reactivate. Continue?',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                      child: const Text('Cancel'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                      child: Text('Deactivate', style: TextStyle(color: AppColors.error)),
+                    ),
+                  ],
+                ),
+              );
+              if (confirmed == true && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Your account has been deactivated (demo).')),
+                );
+              }
+            },
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFFD34B4B),
               side: const BorderSide(color: Color(0xFFD34B4B)),

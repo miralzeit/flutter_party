@@ -182,7 +182,7 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
                                       child: Text(
                                         'Customers save ${_savings!.toStringAsFixed(0)} ILS',
                                         textAlign: TextAlign.center,
-                                        style: AppTextStyles.labelMd(color: AppColors.tertiary),
+                                        style: AppTextStyles.labelMd(color: AppColors.tertiaryText),
                                       ),
                                     ),
                                   ],

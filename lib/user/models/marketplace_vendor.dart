@@ -10,6 +10,7 @@ class MarketplaceVendor {
     required this.imageUrl,
     required this.phone,
     required this.whatsapp,
+    this.category = '',
   });
 
   final String id;
@@ -22,12 +23,14 @@ class MarketplaceVendor {
   final String imageUrl;
   final String phone;
   final String whatsapp;
+  final String category;
 
   factory MarketplaceVendor.fromJson(Map<String, dynamic> json) {
     return MarketplaceVendor(
       id: _stringValue(json, ['id', '_id', 'vendorId']),
       name: _stringValue(json, ['name', 'businessName', 'vendorName', 'title']),
       description: _stringValue(json, ['description', 'bio', 'summary']),
+      category: _stringValue(json, ['category', 'categoryLabel', 'type']),
       priceLevel: _stringValue(json, ['priceLevel', 'priceRange', 'price']),
       priceAmount: _doubleValue(json, [
         'amount',
@@ -66,6 +69,7 @@ class MarketplaceVendor {
     String? imageUrl,
     String? phone,
     String? whatsapp,
+    String? category,
   }) {
     return MarketplaceVendor(
       id: id ?? this.id,
@@ -78,6 +82,7 @@ class MarketplaceVendor {
       imageUrl: imageUrl ?? this.imageUrl,
       phone: phone ?? this.phone,
       whatsapp: whatsapp ?? this.whatsapp,
+      category: category ?? this.category,
     );
   }
 }

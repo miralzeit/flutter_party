@@ -114,7 +114,7 @@ class PackageCardCustomerView extends StatelessWidget {
                           child: Text(
                             'You Save ${savings.toStringAsFixed(0)} ILS',
                             textAlign: TextAlign.center,
-                            style: AppTextStyles.labelMd(color: AppColors.tertiary),
+                            style: AppTextStyles.labelMd(color: AppColors.tertiaryText),
                           ),
                         ),
                       ],

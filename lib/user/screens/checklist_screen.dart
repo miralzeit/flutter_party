@@ -144,7 +144,26 @@ class _ChecklistHeader extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {},
+                  tooltip: 'More',
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    showDragHandle: true,
+                    builder: (sheetContext) => SafeArea(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ListTile(
+                            leading: const Icon(Icons.help_outline_rounded, color: AppColors.eventPrimary),
+                            title: const Text('Help & Support'),
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              Navigator.of(context).pushNamed('/help-center');
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   icon: const Icon(Icons.more_vert_rounded),
                   color: AppColors.eventBlack,
                 ),

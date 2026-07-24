@@ -62,6 +62,15 @@ class AdminTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AdminColors.background,
       fontFamily: GoogleFonts.inter().fontFamily,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: AdminColors.surfaceContainerLowest,
         surfaceTintColor: Colors.transparent,

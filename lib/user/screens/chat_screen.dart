@@ -236,7 +236,26 @@ class _ChatHeader extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {},
+                  tooltip: 'More',
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    showDragHandle: true,
+                    builder: (sheetContext) => SafeArea(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ListTile(
+                            leading: const Icon(Icons.help_outline_rounded, color: AppColors.eventPrimary),
+                            title: const Text('Help & Support'),
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              Navigator.of(context).pushNamed('/help-center');
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   icon: const Icon(Icons.more_vert_rounded),
                   color: AppColors.eventBlack,
                 ),
@@ -508,7 +527,31 @@ class _MessageInputBar extends StatelessWidget {
             icon: Icons.add_rounded,
             foreground: AppColors.eventDarkIcon,
             background: AppColors.eventMutedBackground,
-            onPressed: () {},
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              showDragHandle: true,
+              builder: (sheetContext) => SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final option in const [
+                      (Icons.photo_outlined, 'Photo'),
+                      (Icons.insert_drive_file_outlined, 'Document'),
+                    ])
+                      ListTile(
+                        leading: Icon(option.$1, color: AppColors.eventPrimary),
+                        title: Text(option.$2),
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Attachments are not available in this demo.')),
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
           const SizedBox(width: 9),
           Expanded(

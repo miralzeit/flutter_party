@@ -32,7 +32,12 @@ class HelpCenterScreen extends ConsumerWidget {
                       child: _HelpCard(
                         onContactSupport: () async {
                           final uri = Uri(scheme: 'tel', path: '+15550123456');
-                          final opened = await launchUrl(uri);
+                          var opened = false;
+                          try {
+                            opened = await launchUrl(uri);
+                          } catch (_) {
+                            opened = false;
+                          }
                           if (!opened && context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(

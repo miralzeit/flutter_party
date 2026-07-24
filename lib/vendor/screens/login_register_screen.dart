@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../widgets/role_toggle.dart';
 import '../widgets/social_buttons.dart';
 import '../widgets/vendor_id_upload.dart';
+import '../../user/screens/customer_onboarding_screen.dart';
 import 'account_under_review_screen.dart';
 
 /// Screen 1 — "login_registration" export.
@@ -43,6 +44,17 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
   }
 
   void _setMode(_AuthMode mode) => setState(() => _mode = mode);
+
+  /// Enter the customer app. Login has no role selector, so it lands on the
+  /// main EventFlow home; registering as a vendor takes the review path
+  /// instead (handled in [_handleRegister]).
+  void _enterUserApp() => Navigator.of(context).pushReplacementNamed('/home');
+
+  void _forgotPassword() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Password reset link sent (demo).')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -167,9 +179,9 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
               child: isLogin ? _buildLoginForm() : _buildRegisterForm(),
             ),
             const OrDivider(),
-            GoogleAuthButton(onPressed: () {}),
+            GoogleAuthButton(onPressed: _enterUserApp),
             const SizedBox(height: 12),
-            AppleAuthButton(onPressed: () {}),
+            AppleAuthButton(onPressed: _enterUserApp),
             const SizedBox(height: 28),
             _SwitchPrompt(
               isLogin: isLogin,
@@ -215,7 +227,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
         Align(
           alignment: Alignment.centerRight,
           child: TextButton(
-            onPressed: () {},
+            onPressed: _forgotPassword,
             child: Text(
               'Forgot Password?',
               style: AppTextStyles.labelMd(color: AppColors.primary),
@@ -224,10 +236,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
         ),
         const SizedBox(height: 24),
         ElevatedButton(
-          onPressed: () {},
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryContainer,
-          ),
+          onPressed: _enterUserApp,
           child: const Text('Log In'),
         ),
       ],
@@ -283,9 +292,6 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
         const SizedBox(height: 24),
         ElevatedButton(
           onPressed: _handleRegister,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryContainer,
-          ),
           child: const Text('Create Account'),
         ),
       ],
@@ -299,9 +305,10 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
       );
       return;
     }
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Account created (demo)')));
+    // New customers see the three-screen walkthrough before entering the app.
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const CustomerOnboardingScreen()),
+    );
   }
 
   Widget _field(

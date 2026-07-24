@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/marketplace_vendor.dart';
@@ -11,6 +12,9 @@ import '../providers/vendor_marketplace_provider.dart';
 import '../providers/wishlist_provider.dart';
 import '../../theme/app_colors.dart';
 import '../utils/currency_formatter.dart';
+import '../widgets/favorite_button.dart';
+import '../widgets/skeleton.dart';
+import 'favorites_screen.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import 'chat_screen.dart';
@@ -18,6 +22,7 @@ import 'checklist_screen.dart';
 import 'create_wishlist_screen.dart';
 import 'plan_your_event_screen.dart';
 import 'profile_screen.dart';
+import 'vendor_detail_screen.dart';
 import 'wedding_registry_screen.dart';
 
 class EventFlowHomeScreen extends StatelessWidget {
@@ -64,6 +69,14 @@ class _HeaderBar extends StatelessWidget {
           ),
         ),
         _HeaderIconButton(
+          icon: Icons.favorite_border_rounded,
+          semanticLabel: 'Favorites',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const FavoritesScreen()),
+          ),
+        ),
+        const SizedBox(width: 8),
+        _HeaderIconButton(
           icon: Icons.notifications_none_rounded,
           semanticLabel: 'Notifications',
           onTap: () => Navigator.of(context).pushNamed('/notifications'),
@@ -72,9 +85,37 @@ class _HeaderBar extends StatelessWidget {
         _HeaderIconButton(
           icon: Icons.menu_rounded,
           semanticLabel: 'Menu',
-          onTap: () {},
+          onTap: () => _openMenu(context),
         ),
       ],
+    );
+  }
+
+  void _openMenu(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final item in const [
+              (Icons.person_outline_rounded, 'Profile', '/profile'),
+              (Icons.notifications_none_rounded, 'Notifications', '/notifications'),
+              (Icons.checklist_rounded, 'Checklist', '/checklist'),
+              (Icons.help_outline_rounded, 'Help Center', '/help-center'),
+            ])
+              ListTile(
+                leading: Icon(item.$1, color: AppColors.eventPrimary),
+                title: Text(item.$2, style: AppTextStyles.labelMd(color: AppColors.eventBlack)),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  Navigator.of(context).pushNamed(item.$3);
+                },
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -99,8 +140,8 @@ class _HeaderIconButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.full),
         child: SizedBox(
-          width: 40,
-          height: 40,
+          width: 44,
+          height: 44,
           child: Icon(icon, color: AppColors.eventDarkIcon, size: 26),
         ),
       ),
@@ -459,61 +500,155 @@ String _formatEventDate(BuildContext context, DateTime date) {
   return DateFormat.yMMMd(localeName).format(date);
 }
 
-class _SearchBar extends StatelessWidget {
+class _SearchBar extends ConsumerWidget {
   const _SearchBar();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      decoration: BoxDecoration(
-        color: AppColors.eventMutedBackground,
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.full),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.search_rounded,
-            color: AppColors.eventMutedForeground,
-            size: 24,
+        onTap: () => showSearch<void>(context: context, delegate: _VendorSearchDelegate(ref)),
+        child: Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: BoxDecoration(
+            color: AppColors.eventMutedBackground,
+            borderRadius: BorderRadius.circular(AppRadius.full),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              context.tr('home.search_placeholder'),
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.bodyMd(
+          child: Row(
+            children: [
+              const Icon(
+                Icons.search_rounded,
                 color: AppColors.eventMutedForeground,
-              ).copyWith(fontSize: 15, letterSpacing: 0),
-            ),
+                size: 24,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  context.tr('home.search_placeholder'),
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodyMd(
+                    color: AppColors.eventMutedForeground,
+                  ).copyWith(fontSize: 15, letterSpacing: 0),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _CategorySection extends StatelessWidget {
+/// Live search over the vendor marketplace. Fetches one page of vendors once,
+/// then filters locally by name/description as the user types.
+class _VendorSearchDelegate extends SearchDelegate<void> {
+  _VendorSearchDelegate(this.ref);
+
+  final WidgetRef ref;
+  Future<List<MarketplaceVendor>>? _future;
+
+  Future<List<MarketplaceVendor>> _load() {
+    return _future ??= ref
+        .read(vendorApiServiceProvider)
+        .getVendors(
+          page: 1,
+          limit: _VendorSection._pageLimit,
+          location: _VendorSection._location,
+          currencyCode: ref.read(currencyProvider),
+        )
+        .then((result) => result.vendors);
+  }
+
+  @override
+  List<Widget> buildActions(BuildContext context) => [
+        if (query.isNotEmpty)
+          IconButton(icon: const Icon(Icons.clear), tooltip: 'Clear', onPressed: () => query = ''),
+      ];
+
+  @override
+  Widget buildLeading(BuildContext context) => IconButton(
+        icon: const Icon(Icons.arrow_back),
+        tooltip: 'Back',
+        onPressed: () => close(context, null),
+      );
+
+  @override
+  Widget buildResults(BuildContext context) => _resultsList();
+
+  @override
+  Widget buildSuggestions(BuildContext context) => _resultsList();
+
+  Widget _resultsList() {
+    return FutureBuilder<List<MarketplaceVendor>>(
+      future: _load(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(
+            child: Padding(padding: EdgeInsets.all(28), child: CircularProgressIndicator()),
+          );
+        }
+        final q = query.trim().toLowerCase();
+        final all = snapshot.data ?? const <MarketplaceVendor>[];
+        final matches = q.isEmpty
+            ? all
+            : all
+                .where((v) =>
+                    v.name.toLowerCase().contains(q) || v.description.toLowerCase().contains(q))
+                .toList();
+        if (matches.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Text('No vendors found.', style: AppTextStyles.bodyMd()),
+            ),
+          );
+        }
+        return ListView(
+          children: [
+            for (final vendor in matches)
+              ListTile(
+                leading: const Icon(Icons.storefront_outlined, color: AppColors.eventPrimary),
+                title: Text(vendor.name, style: AppTextStyles.labelMd(color: AppColors.eventBlack)),
+                subtitle: vendor.rating == null
+                    ? null
+                    : Text('★ ${vendor.rating!.toStringAsFixed(1)}', style: AppTextStyles.labelSm()),
+                onTap: () => close(context, null),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _CategorySection extends ConsumerWidget {
   const _CategorySection();
 
+  // Aligned with the shared marketplace catalog categories so tapping a chip
+  // filters the vendor list to real results.
   static const List<_CategoryItemData> _categories = [
     _CategoryItemData('Halls', Icons.domain_rounded),
-    _CategoryItemData('Makeup', Icons.face_retouching_natural_rounded),
-    _CategoryItemData('Hair', Icons.content_cut_rounded),
     _CategoryItemData('Catering', Icons.restaurant_rounded),
+    _CategoryItemData('Photography', Icons.photo_camera_rounded),
+    _CategoryItemData('Makeup', Icons.face_retouching_natural_rounded),
     _CategoryItemData('Music', Icons.music_note_rounded),
     _CategoryItemData('Decor', Icons.local_florist_rounded),
+    _CategoryItemData('Bakery', Icons.cake_rounded),
+    _CategoryItemData('Planning', Icons.event_note_rounded),
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SectionHeader(
           title: context.tr('home.browse_categories'),
           trailing: context.tr('home.view_all'),
+          onTrailingTap: () => _openCategoryPicker(context, ref),
         ),
         const SizedBox(height: 16),
         SizedBox(
@@ -531,14 +666,68 @@ class _CategorySection extends StatelessWidget {
       ],
     );
   }
+
+  void _openCategoryPicker(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final selected = ref.read(selectedCategoryProvider);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'All categories',
+                  style: AppTextStyles.headlineMd(color: AppColors.eventBlack)
+                      .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    for (final category in _categories)
+                      ChoiceChip(
+                        avatar: Icon(
+                          category.icon,
+                          size: 18,
+                          color: selected == category.label ? AppColors.onPrimary : AppColors.eventPrimary,
+                        ),
+                        label: Text(_categoryLabel(sheetContext, category.label)),
+                        selected: selected == category.label,
+                        selectedColor: AppColors.eventPrimary,
+                        labelStyle: AppTextStyles.labelMd(
+                          color: selected == category.label ? AppColors.onPrimary : AppColors.eventBlack,
+                        ),
+                        backgroundColor: AppColors.eventMutedBackground,
+                        side: BorderSide.none,
+                        onSelected: (_) {
+                          ref.read(selectedCategoryProvider.notifier).state = category.label;
+                          Navigator.of(sheetContext).pop();
+                        },
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, this.trailing, this.trailingIcon});
+  const _SectionHeader({required this.title, this.trailing, this.trailingIcon, this.onTrailingTap});
 
   final String title;
   final String? trailing;
   final IconData? trailingIcon;
+  final VoidCallback? onTrailingTap;
 
   @override
   Widget build(BuildContext context) {
@@ -553,17 +742,18 @@ class _SectionHeader extends StatelessWidget {
           ),
         ),
         if (trailing != null)
-          _SectionTrailing(text: trailing!, icon: trailingIcon),
+          _SectionTrailing(text: trailing!, icon: trailingIcon, onTap: onTrailingTap),
       ],
     );
   }
 }
 
 class _SectionTrailing extends StatelessWidget {
-  const _SectionTrailing({required this.text, this.icon});
+  const _SectionTrailing({required this.text, this.icon, this.onTap});
 
   final String text;
   final IconData? icon;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -583,18 +773,26 @@ class _SectionTrailing extends StatelessWidget {
       ],
     );
 
-    if (icon == null) {
-      return child;
-    }
+    final content = icon == null
+        ? child
+        : Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              color: AppColors.eventMutedBackground,
+              borderRadius: BorderRadius.circular(AppRadius.full),
+              border: Border.all(color: AppColors.eventBorder),
+            ),
+            child: child,
+          );
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: AppColors.eventMutedBackground,
-        borderRadius: BorderRadius.circular(AppRadius.full),
-        border: Border.all(color: AppColors.eventBorder),
+    if (onTap == null) return content;
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.full),
+      onTap: onTap,
+      child: Padding(
+        padding: icon == null ? const EdgeInsets.symmetric(horizontal: 6, vertical: 6) : EdgeInsets.zero,
+        child: content,
       ),
-      child: child,
     );
   }
 }
@@ -606,36 +804,48 @@ class _CategoryItemData {
   final IconData icon;
 }
 
-class _CategoryItem extends StatelessWidget {
+class _CategoryItem extends ConsumerWidget {
   const _CategoryItem({required this.category});
 
   final _CategoryItemData category;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 68,
-      child: Column(
-        children: [
-          Container(
-            width: 60,
-            height: 60,
-            decoration: const BoxDecoration(
-              color: AppColors.eventMutedBackground,
-              shape: BoxShape.circle,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(selectedCategoryProvider) == category.label;
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      onTap: () {
+        final notifier = ref.read(selectedCategoryProvider.notifier);
+        notifier.state = selected ? null : category.label;
+      },
+      child: SizedBox(
+        width: 68,
+        child: Column(
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: selected ? AppColors.eventPrimary : AppColors.eventMutedBackground,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                category.icon,
+                color: selected ? AppColors.onPrimary : AppColors.eventPrimary,
+                size: 27,
+              ),
             ),
-            child: Icon(category.icon, color: AppColors.eventPrimary, size: 27),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            _categoryLabel(context, category.label),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.labelSm(
-              color: AppColors.eventDarkIcon,
-            ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              _categoryLabel(context, category.label),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.labelSm(
+                color: selected ? AppColors.eventPrimary : AppColors.eventDarkIcon,
+              ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -736,17 +946,43 @@ class _VendorSectionState extends ConsumerState<_VendorSection> {
       });
     }
 
+    final selectedCategory = ref.watch(selectedCategoryProvider);
+    final visible = selectedCategory == null
+        ? _vendors
+        : _vendors.where((v) => v.category == selectedCategory).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SectionHeader(
-          title: context.tr('home.nearby_vendors'),
+          title: selectedCategory ?? context.tr('home.nearby_vendors'),
           trailing: context.tr('home.location'),
           trailingIcon: Icons.location_on_rounded,
         ),
+        if (selectedCategory != null) ...[
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ActionChip(
+              avatar: const Icon(Icons.close_rounded, size: 16, color: AppColors.eventPrimary),
+              label: Text('Clear filter', style: AppTextStyles.labelSm(color: AppColors.eventPrimary)),
+              backgroundColor: AppColors.eventMutedBackground,
+              side: BorderSide.none,
+              onPressed: () => ref.read(selectedCategoryProvider.notifier).state = null,
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         if (_isLoading)
-          _VendorStatusCard.loading(context)
+          const Column(
+            children: [
+              VendorCardSkeleton(),
+              SizedBox(height: 18),
+              VendorCardSkeleton(),
+              SizedBox(height: 18),
+              VendorCardSkeleton(),
+            ],
+          )
         else if (_errorMessage != null && _vendors.isEmpty)
           _VendorStatusCard.error(
             context,
@@ -758,10 +994,20 @@ class _VendorSectionState extends ConsumerState<_VendorSection> {
             context,
             onRetry: () => _loadVendors(refresh: true),
           )
+        else if (visible.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: Text(
+                'No vendors in this category yet.',
+                style: AppTextStyles.bodyMd(color: AppColors.eventMutedForeground),
+              ),
+            ),
+          )
         else ...[
-          for (var index = 0; index < _vendors.length; index++) ...[
-            _VendorCard(vendor: _vendors[index]),
-            if (index != _vendors.length - 1) const SizedBox(height: 18),
+          for (var index = 0; index < visible.length; index++) ...[
+            _VendorCard(vendor: visible[index]),
+            if (index != visible.length - 1) const SizedBox(height: 18),
           ],
           if (_errorMessage != null) ...[
             const SizedBox(height: 12),
@@ -803,6 +1049,30 @@ class _VendorCard extends StatelessWidget {
 
   final MarketplaceVendor vendor;
 
+  Future<void> _launch(BuildContext context, Uri uri, String failureMessage) async {
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage)));
+    }
+  }
+
+  void _call(BuildContext context) {
+    final phone = vendor.phone.replaceAll(RegExp(r'[^0-9+]'), '');
+    if (phone.isEmpty) return;
+    _launch(context, Uri(scheme: 'tel', path: phone), 'Could not start a call.');
+  }
+
+  void _whatsApp(BuildContext context) {
+    final number = vendor.whatsapp.replaceAll(RegExp(r'[^0-9]'), '');
+    if (number.isEmpty) return;
+    _launch(context, Uri.parse('https://wa.me/$number'), 'Could not open WhatsApp.');
+  }
+
   @override
   Widget build(BuildContext context) {
     final rating = vendor.rating == null
@@ -813,7 +1083,12 @@ class _VendorCard extends StatelessWidget {
         ? 'Event vendor available for planning and bookings.'
         : vendor.description;
 
-    return Container(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => VendorDetailScreen(vendor: vendor)),
+      ),
+      child: Container(
       decoration: BoxDecoration(
         color: AppColors.eventBackground,
         borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -843,6 +1118,11 @@ class _VendorCard extends StatelessWidget {
                 top: 12,
                 right: 12,
                 child: _RatingBadge(rating: rating),
+              ),
+              Positioned(
+                top: 12,
+                left: 12,
+                child: FavoriteOverlayButton(vendor: vendor),
               ),
             ],
           ),
@@ -895,7 +1175,7 @@ class _VendorCard extends StatelessWidget {
                         label: context.tr('home.call'),
                         icon: const Icon(Icons.phone_rounded, size: 19),
                         filled: true,
-                        onPressed: () {},
+                        onPressed: vendor.phone.isEmpty ? null : () => _call(context),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -904,7 +1184,7 @@ class _VendorCard extends StatelessWidget {
                         label: context.tr('common.whatsapp'),
                         icon: const _WhatsAppGlyph(),
                         filled: false,
-                        onPressed: () {},
+                        onPressed: vendor.whatsapp.isEmpty ? null : () => _whatsApp(context),
                       ),
                     ),
                   ],
@@ -913,6 +1193,7 @@ class _VendorCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -980,13 +1261,6 @@ class _VendorStatusCard extends StatelessWidget {
     this.isLoading = false,
     this.onRetry,
   });
-
-  _VendorStatusCard.loading(BuildContext context)
-    : this._(
-        title: context.tr('home.loading_vendors'),
-        message: context.tr('home.loading_vendors_subtitle'),
-        isLoading: true,
-      );
 
   _VendorStatusCard.error(
     BuildContext context, {
@@ -1198,7 +1472,7 @@ class _VendorActionButton extends StatelessWidget {
   final String label;
   final Widget icon;
   final bool filled;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

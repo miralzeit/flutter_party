@@ -260,11 +260,6 @@ class _NotificationHeader extends StatelessWidget {
             ),
           ),
           IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.search_rounded),
-            color: AppColors.eventDarkIcon,
-          ),
-          IconButton(
             onPressed: () => Navigator.of(context).pushNamed('/notifications'),
             icon: const Icon(Icons.notifications_none_rounded),
             color: AppColors.eventDarkIcon,

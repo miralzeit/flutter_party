@@ -120,28 +120,34 @@ class NotificationsApiService {
       return demoNotifications;
     }
 
-    final response = await _request(
-      () => _httpClient.get(
-        _buildUri(notificationsEndpoint),
-        headers: const {'Accept': 'application/json'},
-      ),
-      'Notifications request',
-    );
-    final decoded = _decode(response.body);
-    final items = decoded is List
-        ? decoded
-        : decoded is Map && decoded['notifications'] is List
-        ? decoded['notifications'] as List
-        : decoded is Map && decoded['data'] is List
-        ? decoded['data'] as List
-        : const [];
-    return items
-        .whereType<Map>()
-        .map(
-          (item) => AppNotification.fromJson(Map<String, dynamic>.from(item)),
-        )
-        .where((item) => item.id.isNotEmpty)
-        .toList();
+    try {
+      final response = await _request(
+        () => _httpClient.get(
+          _buildUri(notificationsEndpoint),
+          headers: const {'Accept': 'application/json'},
+        ),
+        'Notifications request',
+      );
+      final decoded = _decode(response.body);
+      final items = decoded is List
+          ? decoded
+          : decoded is Map && decoded['notifications'] is List
+          ? decoded['notifications'] as List
+          : decoded is Map && decoded['data'] is List
+          ? decoded['data'] as List
+          : const [];
+      final parsed = items
+          .whereType<Map>()
+          .map(
+            (item) => AppNotification.fromJson(Map<String, dynamic>.from(item)),
+          )
+          .where((item) => item.id.isNotEmpty)
+          .toList();
+      // No backend / empty response (demo mode) → sample notifications.
+      return parsed.isEmpty ? demoNotifications : parsed;
+    } on NotificationsApiException {
+      return demoNotifications;
+    }
   }
 
   Future<void> markAllAsRead() async {

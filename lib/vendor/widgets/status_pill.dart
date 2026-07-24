@@ -18,6 +18,8 @@ class StatusPill extends StatelessWidget {
       BusinessStatus.underReview => ('Under Review', AppColors.outline),
       BusinessStatus.paused => ('Paused', AppColors.outline),
     };
+    // The vivid emerald fails AA as small text; darken only the green label.
+    final textColor = color == AppColors.tertiary ? AppColors.tertiaryText : color;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -29,7 +31,7 @@ class StatusPill extends StatelessWidget {
         children: [
           Icon(Icons.circle, size: 8, color: color),
           const SizedBox(width: 6),
-          Text(label, style: AppTextStyles.labelSm(color: color)),
+          Text(label, style: AppTextStyles.labelSm(color: textColor)),
         ],
       ),
     );

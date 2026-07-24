@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/marketplace_vendor.dart';
+import 'marketplace_catalog.dart';
 
 const String defaultApiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
@@ -67,17 +68,18 @@ class VendorApiService {
           ? <String, dynamic>{}
           : jsonDecode(response.body);
       final pageResult = PaginatedVendors.fromJson(decoded);
+      if (pageResult.vendors.isEmpty) return mockVendorPage(page, currencyCode);
       return pageResult.copyWithVendors(
         pageResult.vendors.map(_withAbsoluteImageUrl).toList(),
       );
     } on TimeoutException {
-      throw const VendorApiException('Vendor request timed out.');
+      return mockVendorPage(page, currencyCode);
     } on FormatException {
-      throw const VendorApiException('Vendor response was not valid JSON.');
+      return mockVendorPage(page, currencyCode);
     } on http.ClientException {
-      throw const VendorApiException(
-        'Could not connect to the vendor backend.',
-      );
+      // No backend reachable (demo mode) — serve sample vendors so the
+      // marketplace renders populated instead of empty.
+      return mockVendorPage(page, currencyCode);
     }
   }
 
@@ -109,4 +111,24 @@ class VendorApiService {
 String _trimTrailingSlash(String value) {
   if (value.endsWith('/')) return value.substring(0, value.length - 1);
   return value;
+}
+
+/// Sample marketplace vendors used when no backend is reachable (demo mode),
+/// so the customer app renders with real content and photos. Page 1 returns
+/// the full set; later pages are empty so infinite-scroll terminates cleanly.
+/// Sourced from the shared [marketplaceCatalog] so browse and detail agree.
+PaginatedVendors mockVendorPage(int page, String? currencyCode) {
+  if (page > 1) {
+    return PaginatedVendors(vendors: const [], page: page, limit: 0, hasNextPage: false);
+  }
+  final currency = (currencyCode == null || currencyCode.trim().isEmpty)
+      ? 'ILS'
+      : currencyCode.trim().toUpperCase();
+  final vendors = marketplaceVendors(currency);
+  return PaginatedVendors(
+    vendors: vendors,
+    page: 1,
+    limit: vendors.length,
+    hasNextPage: false,
+  );
 }

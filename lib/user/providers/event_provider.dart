@@ -24,4 +24,15 @@ class ActiveEvent {
   final int totalTasks;
 }
 
-final activeEventProvider = StateProvider<ActiveEvent?>((ref) => null);
+/// Seeded with a sample event (demo mode) so the home hero, profile summary
+/// and checklist render with real content instead of empty states.
+final activeEventProvider = StateProvider<ActiveEvent?>(
+  (ref) => ActiveEvent(
+    eventType: 'Wedding',
+    eventName: "Sarah & Omar's Wedding",
+    eventDate: DateTime(2026, 9, 12),
+    location: 'The Grand Hall, Bethlehem',
+    completedTasks: 4,
+    totalTasks: 6,
+  ),
+);

@@ -17,10 +17,19 @@ import 'status_pill.dart';
 /// Empty sections simply don't render — a bare-bones draft shows only what it
 /// actually has, never empty scaffolding.
 class BusinessListingView extends StatelessWidget {
-  const BusinessListingView({super.key, required this.business, this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 24)});
+  const BusinessListingView({
+    super.key,
+    required this.business,
+    this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 24),
+    this.header,
+  });
 
   final Business business;
   final EdgeInsetsGeometry padding;
+
+  /// Optional widget rendered as the first scrolling item (e.g. a hero photo),
+  /// so it scrolls away with the content instead of being pinned above it.
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +41,10 @@ class BusinessListingView extends StatelessWidget {
     return ListView(
       padding: padding,
       children: [
+        if (header != null) ...[
+          header!,
+          const SizedBox(height: 20),
+        ],
         _Header(business: business),
         if (business.description.isNotEmpty) ...[
           const SizedBox(height: 20),
@@ -237,7 +250,7 @@ class _FeatureChip extends StatelessWidget {
         children: [
           const Icon(Icons.check, size: 14, color: AppColors.tertiary),
           const SizedBox(width: 6),
-          Text(label, style: AppTextStyles.labelSm(color: AppColors.tertiary)),
+          Text(label, style: AppTextStyles.labelSm(color: AppColors.tertiaryText)),
         ],
       ),
     );

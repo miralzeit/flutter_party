@@ -101,20 +101,18 @@ class _NotificationsHeader extends ConsumerWidget {
   }
 }
 
-class _NotificationsList extends StatelessWidget {
+class _NotificationsList extends ConsumerWidget {
   const _NotificationsList({required this.notifications});
 
   final List<AppNotification> notifications;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final groups = _groupNotifications(notifications);
 
     return RefreshIndicator(
       color: AppColors.eventPrimary,
-      onRefresh: () async {
-        // RefreshIndicator requires the caller to rebuild through provider access.
-      },
+      onRefresh: () => ref.read(notificationsProvider.notifier).loadNotifications(),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
         children: [

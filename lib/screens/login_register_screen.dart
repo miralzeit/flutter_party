@@ -8,6 +8,7 @@ import '../vendor/widgets/role_toggle.dart';
 import '../vendor/widgets/social_buttons.dart';
 import '../vendor/widgets/vendor_id_upload.dart';
 import '../vendor/screens/account_under_review_screen.dart';
+import '../user/screens/customer_onboarding_screen.dart';
 import '../user/user.dart';
 
 /// Screen 1 — "login_registration" export.
@@ -210,7 +211,10 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
       );
       return;
     }
-    _goToEventFlow();
+    // New customers see the three-screen walkthrough before entering the app.
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const CustomerOnboardingScreen()),
+    );
   }
 
   void _handleLogin() {

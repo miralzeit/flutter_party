@@ -8,6 +8,7 @@ import '../services/quality_score_service.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_panel.dart';
 import '../widgets/business_switcher_sheet.dart';
 import '../widgets/notifications_timeline.dart';
 import '../widgets/quality_score_card.dart';
@@ -248,16 +249,8 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppPanel(
       padding: const EdgeInsets.all(AppSpacing.margin),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: .3)),
-        boxShadow: [
-          BoxShadow(color: AppColors.onSurface.withValues(alpha: .04), blurRadius: 12, offset: const Offset(0, 4)),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

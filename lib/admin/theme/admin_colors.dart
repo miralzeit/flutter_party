@@ -8,45 +8,39 @@ import 'package:flutter/material.dart';
 class AdminColors {
   AdminColors._();
 
-  static const Color primary = Color(0xFF3E5A6B);
-  static const Color primaryContainer = Color(0xFF4F6F82);
+  static const Color primary = Color(0xFF2C687B);
+  static const Color primaryContainer = Color(0xFF24586B);
   static const Color onPrimary = Color(0xFFFFFFFF);
-  static const Color onPrimaryContainer = Color(0xFFB9D0DD);
+  static const Color onPrimaryContainer = Color(0xFF8CC7C4);
 
-  // Tertiary (success / positive status – emerald). The export's vivid
-  // accent green lives at the "on-tertiary-container" token (#00c071) and is
-  // used directly throughout the reference screens, so it's mapped to both
-  // tertiary and onTertiaryContainer here to match usage 1:1.
-  static const Color tertiary = Color(0xFF00C071);
-  static const Color tertiaryContainer = Color(0xFF004726);
+  // Tertiary (positive / accent) — deep teal for visibility, aqua on dark.
+  static const Color tertiary = Color(0xFF2C687B);
+  static const Color tertiaryContainer = Color(0xFF1E4E5E);
   static const Color onTertiary = Color(0xFFFFFFFF);
-  static const Color onTertiaryContainer = Color(0xFF00C071);
+  static const Color onTertiaryContainer = Color(0xFF8CC7C4);
 
-  /// Accessible green for *text/labels on light fills* — the vivid [tertiary]
-  /// (#00C071) fails WCAG AA as small text on near-white or on its own 12%
-  /// tint, so a darker emerald is used wherever green reads as words.
-  static const Color tertiaryText = Color(0xFF006C43);
+  /// Accent text on light fills — the deep teal, readable as words.
+  static const Color tertiaryText = Color(0xFF2C687B);
 
-  static const Color error = Color(0xFFBA1A1A);
+  static const Color error = Color(0xFFDB1A1A);
   static const Color errorContainer = Color(0xFFFFDAD6);
   static const Color onError = Color(0xFFFFFFFF);
   static const Color onErrorContainer = Color(0xFF93000A);
 
-  /// Warning accent — neither palette defines one, but the "ACTION REQ" /
-  /// pending-review states need something distinct from both tertiary
-  /// (success) and error (destructive).
+  /// Warning accent — for "ACTION REQ" / pending-review states, distinct from
+  /// both tertiary (accent) and error (destructive).
   static const Color warning = Color(0xFFB25E00);
   static const Color warningContainer = Color(0xFFFFDDB3);
 
-  static const Color background = Color(0xFFF9F9F9);
-  static const Color surface = Color(0xFFF9F9F9);
-  static const Color surfaceContainerLow = Color(0xFFF3F4F3);
+  static const Color background = Color(0xFFFFFFFF);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceContainerLow = Color(0xFFF1F6F6);
   static const Color surfaceContainerLowest = Color(0xFFFFFFFF);
-  static const Color surfaceContainerHigh = Color(0xFFE7E8E8);
+  static const Color surfaceContainerHigh = Color(0xFFE1EAEA);
 
-  static const Color outline = Color(0xFF707979);
-  static const Color outlineVariant = Color(0xFFBFC8C8);
+  static const Color outline = Color(0xFF6F7B7B);
+  static const Color outlineVariant = Color(0xFFC6D2D2);
 
-  static const Color onSurface = Color(0xFF191C1C);
-  static const Color onSurfaceVariant = Color(0xFF404849);
+  static const Color onSurface = Color(0xFF171C1C);
+  static const Color onSurfaceVariant = Color(0xFF3F4949);
 }

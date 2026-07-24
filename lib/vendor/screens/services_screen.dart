@@ -457,7 +457,7 @@ class _PackageCard extends StatelessWidget {
                       color: AppColors.tertiaryContainer.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
-                    child: Text('Save ${savings.toStringAsFixed(0)} ILS', style: AppTextStyles.labelSm(color: AppColors.tertiary)),
+                    child: Text('Save ${savings.toStringAsFixed(0)} ILS', style: AppTextStyles.labelSm(color: AppColors.tertiaryText)),
                   ),
                 ),
               ),
