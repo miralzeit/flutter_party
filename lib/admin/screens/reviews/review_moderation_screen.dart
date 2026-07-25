@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/admin_review.dart';
 import '../../providers/admin_providers.dart';
-import '../../theme/admin_colors.dart';
 import '../../theme/admin_text_styles.dart';
 import '../../theme/admin_theme.dart';
 import '../../widgets/admin_empty_state.dart';
@@ -89,6 +88,7 @@ class _ReviewModerationScreenState extends ConsumerState<ReviewModerationScreen>
   @override
   Widget build(BuildContext context) {
     ref.listen<bool>(reviewsShowReportedOnlyProvider, (previous, next) => _applyDeepLink(next));
+    final cs = Theme.of(context).colorScheme;
     var reviews = ref.watch(reviewsProvider).where((r) => r.moderationStatus != ModerationStatus.deleted).toList();
 
     switch (_filter) {
@@ -125,11 +125,11 @@ class _ReviewModerationScreenState extends ConsumerState<ReviewModerationScreen>
                       _filter = filter;
                       _visibleCount = _pageSize;
                     }),
-                    selectedColor: AdminColors.primary.withValues(alpha: 0.15),
-                    labelStyle: AdminTextStyles.labelSm(color: _filter == filter ? AdminColors.primary : AdminColors.onSurfaceVariant),
+                    selectedColor: cs.primary.withValues(alpha: 0.15),
+                    labelStyle: AdminTextStyles.labelSm(color: _filter == filter ? cs.primary : cs.onSurfaceVariant),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AdminRadius.full),
-                      side: BorderSide(color: _filter == filter ? AdminColors.primary : AdminColors.outlineVariant),
+                      side: BorderSide(color: _filter == filter ? cs.primary : cs.outlineVariant),
                     ),
                   ),
               ],
@@ -173,13 +173,14 @@ class _ReviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isHidden = review.moderationStatus == ModerationStatus.hidden;
+    final cs = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AdminColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AdminRadius.sm),
-        border: Border.all(color: review.isReported ? AdminColors.error.withValues(alpha: 0.35) : AdminColors.outlineVariant),
+        border: Border.all(color: review.isReported ? cs.error.withValues(alpha: 0.35) : cs.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,12 +195,12 @@ class _ReviewCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: review.reviewerType == ReviewerType.verifiedGuest ? AdminColors.tertiaryContainer.withValues(alpha: 0.5) : AdminColors.surfaceContainerHigh,
+                        color: review.reviewerType == ReviewerType.verifiedGuest ? cs.tertiaryContainer.withValues(alpha: 0.5) : cs.surfaceContainerHigh,
                         borderRadius: BorderRadius.circular(AdminRadius.full),
                       ),
                       child: Text(
                         review.reviewerType.label,
-                        style: AdminTextStyles.labelSm(color: review.reviewerType == ReviewerType.verifiedGuest ? AdminColors.tertiaryText : AdminColors.onSurfaceVariant),
+                        style: AdminTextStyles.labelSm(color: review.reviewerType == ReviewerType.verifiedGuest ? cs.tertiary : cs.onSurfaceVariant),
                       ),
                     ),
                   ],
@@ -208,7 +209,7 @@ class _ReviewCard extends StatelessWidget {
               if (isHidden)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(color: AdminColors.surfaceContainerHigh, borderRadius: BorderRadius.circular(AdminRadius.full)),
+                  decoration: BoxDecoration(color: cs.surfaceContainerHigh, borderRadius: BorderRadius.circular(AdminRadius.full)),
                   child: Text('Hidden', style: AdminTextStyles.labelSm()),
                 ),
             ],
@@ -218,7 +219,7 @@ class _ReviewCard extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              for (var i = 0; i < 5; i++) Icon(i < review.rating ? Icons.star : Icons.star_border, size: 16, color: AdminColors.tertiary),
+              for (var i = 0; i < 5; i++) Icon(i < review.rating ? Icons.star : Icons.star_border, size: 16, color: cs.tertiary),
               const SizedBox(width: 8),
               Text(_formatDate(review.date), style: AdminTextStyles.labelSm()),
             ],
@@ -239,7 +240,7 @@ class _ReviewCard extends StatelessWidget {
               TextButton(onPressed: onHide, child: const Text('Hide')),
               TextButton(
                 onPressed: onDelete,
-                style: TextButton.styleFrom(foregroundColor: AdminColors.error),
+                style: TextButton.styleFrom(foregroundColor: cs.error),
                 child: const Text('Delete'),
               ),
             ],

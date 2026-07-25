@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 
@@ -53,6 +52,7 @@ class _QuickActionTileState extends State<_QuickActionTile> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     // Avoid attaching a MouseRegion when this tile has no layout size —
     // on web this can trigger "Cannot hit test a render box with no size".
     return LayoutBuilder(builder: (context, constraints) {
@@ -72,13 +72,13 @@ class _QuickActionTileState extends State<_QuickActionTile> {
                 duration: const Duration(milliseconds: 160),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: _hovered ? AppColors.primaryContainer.withValues(alpha: .14) : AppColors.surfaceContainerLowest,
+                  color: _hovered ? cs.primaryContainer.withValues(alpha: .14) : cs.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
-                  border: Border.all(color: _hovered ? AppColors.primary.withValues(alpha: .45) : AppColors.outlineVariant.withValues(alpha: .65)),
+                  border: Border.all(color: _hovered ? cs.primary.withValues(alpha: .45) : cs.outlineVariant.withValues(alpha: .65)),
                 ),
                 child: Row(
                   children: [
-                    Icon(widget.action.icon, color: AppColors.primary, size: 28),
+                    Icon(widget.action.icon, color: cs.primary, size: 28),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -94,7 +94,7 @@ class _QuickActionTileState extends State<_QuickActionTile> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(Icons.chevron_right, color: AppColors.onSurfaceVariant),
+                    Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
                   ],
                 ),
               ),

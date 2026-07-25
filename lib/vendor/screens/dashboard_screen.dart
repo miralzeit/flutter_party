@@ -5,9 +5,9 @@ import '../models/vendor.dart';
 import '../providers/business_providers.dart';
 import '../services/mock_business_stats.dart';
 import '../services/quality_score_service.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_panel.dart';
 import '../widgets/business_switcher_sheet.dart';
 import '../widgets/notifications_timeline.dart';
 import '../widgets/quality_score_card.dart';
@@ -136,6 +136,7 @@ class DashboardScreen extends ConsumerWidget {
     final activeId = ref.watch(activeBusinessIdProvider);
     final business = activeBusinessOf(businesses, activeId);
     final stats = business == null ? null : generateBusinessStats(business);
+    final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -143,20 +144,20 @@ class DashboardScreen extends ConsumerWidget {
         actions: [
           if (stats != null)
             IconButton(
-              icon: const Badge(smallSize: 8, backgroundColor: AppColors.error, child: Icon(Icons.notifications_outlined)),
+              icon: Badge(smallSize: 8, backgroundColor: cs.error, child: const Icon(Icons.notifications_outlined)),
               tooltip: 'Notifications',
-              color: AppColors.primary,
+              color: cs.primary,
               onPressed: () => _showNotifications(context, stats),
             ),
           IconButton(
             icon: const Icon(Icons.add_circle_outline),
             tooltip: 'Add Business',
-            color: AppColors.primary,
+            color: cs.primary,
             onPressed: () => startAddBusinessFlow(context, ref),
           ),
         ],
       ),
-      backgroundColor: AppColors.background,
+      backgroundColor: cs.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -164,7 +165,7 @@ class DashboardScreen extends ConsumerWidget {
             child: business == null || stats == null
                 ? _noBusiness(context, ref)
                 : RefreshIndicator(
-                    color: AppColors.primary,
+                    color: cs.primary,
                     onRefresh: () async => _refresh(ref),
                     child: _content(context, ref, vendor, business),
                   ),
@@ -185,7 +186,7 @@ class DashboardScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             ElevatedButton.icon(
               onPressed: () => startAddBusinessFlow(context, ref),
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+              style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary),
               icon: const Icon(Icons.add),
               label: const Text('Add Business'),
             ),
@@ -248,16 +249,9 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final cs = Theme.of(context).colorScheme;
+    return AppPanel(
       padding: const EdgeInsets.all(AppSpacing.margin),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: .3)),
-        boxShadow: [
-          BoxShadow(color: AppColors.onSurface.withValues(alpha: .04), blurRadius: 12, offset: const Offset(0, 4)),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -269,9 +263,9 @@ class _StatusCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppRadius.dflt),
                   child: Row(
                     children: [
-                      Flexible(child: Text(business.name, style: AppTextStyles.headlineMd(color: AppColors.primary))),
+                      Flexible(child: Text(business.name, style: AppTextStyles.headlineMd(color: cs.primary))),
                       const SizedBox(width: 4),
-                      const Icon(Icons.unfold_more_rounded, size: 20, color: AppColors.onSurfaceVariant),
+                      Icon(Icons.unfold_more_rounded, size: 20, color: cs.onSurfaceVariant),
                     ],
                   ),
                 ),
@@ -294,8 +288,8 @@ class _StatusCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Profile Completion', style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant)),
-              Text('$completionPercent%', style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant)),
+              Text('Profile Completion', style: AppTextStyles.labelSm(color: cs.onSurfaceVariant)),
+              Text('$completionPercent%', style: AppTextStyles.labelSm(color: cs.onSurfaceVariant)),
             ],
           ),
           const SizedBox(height: 6),
@@ -304,8 +298,8 @@ class _StatusCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: completionPercent / 100,
               minHeight: 10,
-              backgroundColor: AppColors.surfaceContainerHigh,
-              valueColor: const AlwaysStoppedAnimation(AppColors.onTertiaryContainer),
+              backgroundColor: cs.surfaceContainerHigh,
+              valueColor: AlwaysStoppedAnimation(cs.onTertiaryContainer),
             ),
           ),
         ],
@@ -322,8 +316,9 @@ class _CompactEditButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Material(
-      color: AppColors.primaryContainer.withValues(alpha: 0.15),
+      color: cs.primaryContainer.withValues(alpha: 0.15),
       borderRadius: BorderRadius.circular(AppRadius.dflt),
       child: InkWell(
         onTap: onPressed,
@@ -335,9 +330,9 @@ class _CompactEditButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.edit_outlined, size: 16, color: AppColors.primary),
+                Icon(Icons.edit_outlined, size: 16, color: cs.primary),
                 const SizedBox(width: 6),
-                Text('Edit Info', style: AppTextStyles.labelSm(color: AppColors.primary)),
+                Text('Edit Info', style: AppTextStyles.labelSm(color: cs.primary)),
               ],
             ),
           ),
@@ -358,8 +353,9 @@ class _CompactIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Material(
-      color: AppColors.primaryContainer.withValues(alpha: 0.15),
+      color: cs.primaryContainer.withValues(alpha: 0.15),
       borderRadius: BorderRadius.circular(AppRadius.dflt),
       child: InkWell(
         onTap: onPressed,
@@ -368,7 +364,7 @@ class _CompactIconButton extends StatelessWidget {
           message: tooltip,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
-            child: Icon(icon, size: 16, color: AppColors.primary),
+            child: Icon(icon, size: 16, color: cs.primary),
           ),
         ),
       ),
@@ -381,19 +377,20 @@ class _PendingBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.full),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: .08)),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: .08)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.hourglass_top, size: 14, color: AppColors.onSurfaceVariant),
+          Icon(Icons.hourglass_top, size: 14, color: cs.onSurfaceVariant),
           const SizedBox(width: 6),
-          Text('Pending Verification', style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant)),
+          Text('Pending Verification', style: AppTextStyles.labelSm(color: cs.onSurfaceVariant)),
         ],
       ),
     );
@@ -409,6 +406,7 @@ class _AddFeaturesCTA extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(28),
@@ -417,14 +415,14 @@ class _AddFeaturesCTA extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            AppColors.primary,
-            AppColors.primaryContainer.withValues(alpha: 0.85),
+            cs.primary,
+            cs.primaryContainer.withValues(alpha: 0.85),
           ],
         ),
         borderRadius: BorderRadius.circular(AppRadius.lg),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.3),
+            color: cs.primary.withValues(alpha: 0.3),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
@@ -450,12 +448,12 @@ class _AddFeaturesCTA extends StatelessWidget {
                   children: [
                     Text(
                       'Add Features',
-                      style: AppTextStyles.headlineMd(color: AppColors.onPrimary),
+                      style: AppTextStyles.headlineMd(color: cs.onPrimary),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Stand out from the competition',
-                      style: AppTextStyles.labelSm(color: AppColors.onPrimary.withValues(alpha: 0.85)),
+                      style: AppTextStyles.labelSm(color: cs.onPrimary.withValues(alpha: 0.85)),
                     ),
                   ],
                 ),
@@ -465,7 +463,7 @@ class _AddFeaturesCTA extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Businesses with complete profiles and detailed features appear higher in searches and get more customer inquiries. Add your unique offerings to improve visibility.',
-            style: AppTextStyles.bodyMd(color: AppColors.onPrimary.withValues(alpha: 0.9)),
+            style: AppTextStyles.bodyMd(color: cs.onPrimary.withValues(alpha: 0.9)),
           ),
           const SizedBox(height: 20),
           SizedBox(
@@ -474,11 +472,11 @@ class _AddFeaturesCTA extends StatelessWidget {
               onPressed: onTap,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
-                foregroundColor: AppColors.primary,
+                foregroundColor: cs.primary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
               icon: const Icon(Icons.arrow_forward_rounded, size: 20),
-              label: Text('Manage Features', style: AppTextStyles.labelMd(color: AppColors.primary)),
+              label: Text('Manage Features', style: AppTextStyles.labelMd(color: cs.primary)),
             ),
           ),
         ],

@@ -1,7 +1,7 @@
 {
   "common": {
-    "app_name": "Evergreen Events",
-    "eventflow": "EventFlow",
+    "app_name": "Hafla",
+    "eventflow": "Hafla",
     "save": "Save",
     "cancel": "Cancel",
     "back": "Back",
@@ -115,10 +115,10 @@
     "task_required": "Enter a task name first."
   },
   "chat": {
-    "assistant_name": "Evergreen Assistant",
+    "assistant_name": "Hafla Assistant",
     "online": "ONLINE",
     "today": "TODAY",
-    "intro": "Hello! I'm your Evergreen Assistant. Need help finding the perfect venue, managing your budget, or choosing a catering package? Ask me anything!",
+    "intro": "Hello! I'm your Hafla Assistant. Need help finding the perfect venue, managing your budget, or choosing a catering package? Ask me anything!",
     "quick_venue": "Suggest a venue in Bethlehem",
     "quick_budget": "Help me plan my budget",
     "quick_catering": "Compare catering packages",
@@ -152,8 +152,8 @@
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
     "logout": "Logout",
-    "version": "Evergreen Events App v2.4.1",
-    "copyright": "© 2024 Evergreen Event Planning Solutions. All Rights Reserved."
+    "version": "Hafla App v2.4.1",
+    "copyright": "© 2024 Hafla. All Rights Reserved."
   },
   "editProfile": {
     "back": "Back to Profile",
@@ -212,7 +212,7 @@
     "quote_submission": "Quote Submission",
     "quote_submission_desc": "Alert when a vendor submits a new proposal",
     "platform_updates": "Platform Updates",
-    "platform_updates_desc": "News about Evergreen feature releases and security updates.",
+    "platform_updates_desc": "News about Hafla feature releases and security updates.",
     "product_features": "Product Features",
     "product_features_desc": "Be the first to know about new tools",
     "saved": "Notification preferences saved.",
@@ -223,5 +223,39 @@
     "subtitle": "Our support team is available 24/7 to assist with your sustainable event needs.",
     "contact": "Contact Support",
     "live_chat": "Live Chat"
+  },
+  "vendor": {
+    "profile_title": "Profile",
+    "your_name": "Your Name",
+    "complete_profile": "Tap to complete your profile",
+    "account": "Account",
+    "edit_profile": "Edit Profile",
+    "notifications": "Notifications",
+    "change_password": "Change Password",
+    "businesses": "Businesses",
+    "manage_businesses": "Manage Businesses",
+    "business_count": "{count} business",
+    "business_count_plural": "{count} businesses",
+    "preferences": "Preferences",
+    "language": "Language",
+    "language_english": "English",
+    "language_arabic": "العربية",
+    "currency": "Currency",
+    "appearance": "Appearance",
+    "appearance_light": "Light",
+    "appearance_dark": "Dark",
+    "appearance_system": "System",
+    "legal": "Legal",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "community_guidelines": "Community Guidelines",
+    "log_out": "Log Out",
+    "delete_account": "Delete Account",
+    "logout_confirm_body": "Are you sure you want to log out?",
+    "delete_confirm_body": "This permanently deletes your account, all businesses, services and packages. This cannot be undone.",
+    "delete_confirm_continue": "Continue",
+    "delete_final_title": "Are you absolutely sure?",
+    "delete_final_body": "Type nothing needed for this demo — confirming here deletes your account immediately.",
+    "delete_final_confirm": "Delete My Account"
   }
 }

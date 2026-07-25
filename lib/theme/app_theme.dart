@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
+import 'app_palette.dart';
 import 'app_text_styles.dart';
 
 /// Shape / radius tokens from DESIGN.md: sm=4, DEFAULT=8, md=12, lg=16, xl=24.
@@ -60,8 +61,20 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
+      extensions: const [AppPalette.light],
       scaffoldBackgroundColor: AppColors.background,
       fontFamily: GoogleFonts.inter().fontFamily,
+      // iOS-style horizontal slide transitions on every platform, so
+      // navigation feels native and consistent (not the Android bottom-fade).
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       textTheme: TextTheme(
         displayLarge: AppTextStyles.displayLg(),
         headlineLarge: AppTextStyles.headlineLg(),
@@ -112,6 +125,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          // Solid teal primary button fill (white label).
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
           elevation: 0,
@@ -231,6 +245,118 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.dflt),
         ),
+      ),
+    );
+  }
+
+  /// Dark counterpart of [light]. Screens that read colors from the theme
+  /// (app bars, dialogs, sheets, inputs, buttons, Material surfaces) adapt to
+  /// this automatically; screens still using the static [AppColors] light
+  /// tokens are being converted to be theme-aware.
+  static ThemeData get dark {
+    // Cool near-black surfaces with the teal / pink / gold accents.
+    const surface = Color(0xFF0E1417);
+    const surfaceLow = Color(0xFF171C1F);
+    const surfaceContainer = Color(0xFF1B2023);
+    const surfaceHigh = Color(0xFF252B2D);
+    const onSurface = Color(0xFFDCE4E7);
+    const onSurfaceVariant = Color(0xFFB4CAD3);
+    const outline = Color(0xFF7F949D);
+    const outlineVariant = Color(0xFF364A51);
+
+    final colorScheme = const ColorScheme.dark().copyWith(
+      primary: const Color(0xFF96CFE4),
+      onPrimary: const Color(0xFF003543),
+      primaryContainer: const Color(0xFF034E60),
+      onPrimaryContainer: const Color(0xFFB5EBFF),
+      secondary: const Color(0xFFFFADE1),
+      onSecondary: const Color(0xFF5D0947),
+      secondaryContainer: const Color(0xFF78275F),
+      onSecondaryContainer: const Color(0xFFFFD7EF),
+      tertiary: const Color(0xFFF2BD6E),
+      onTertiary: const Color(0xFF432C00),
+      tertiaryContainer: const Color(0xFF604100),
+      onTertiaryContainer: const Color(0xFFFFDDB2),
+      error: const Color(0xFFFFB4AB),
+      onError: const Color(0xFF68000F),
+      errorContainer: const Color(0xFF93001A),
+      onErrorContainer: const Color(0xFFFFDAD6),
+      surface: surface,
+      onSurface: onSurface,
+      surfaceDim: surface,
+      surfaceBright: surfaceHigh,
+      surfaceContainerLowest: const Color(0xFF070F12),
+      surfaceContainerLow: surfaceLow,
+      surfaceContainer: surfaceContainer,
+      surfaceContainerHigh: surfaceHigh,
+      surfaceContainerHighest: const Color(0xFF303638),
+      onSurfaceVariant: onSurfaceVariant,
+      outline: outline,
+      outlineVariant: outlineVariant,
+      inverseSurface: const Color(0xFFDCE4E7),
+      onInverseSurface: const Color(0xFF2C3134),
+      inversePrimary: const Color(0xFF296678),
+      surfaceTint: const Color(0xFF96CFE4),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: colorScheme,
+      extensions: const [AppPalette.dark],
+      scaffoldBackgroundColor: surface,
+      fontFamily: GoogleFonts.inter().fontFamily,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        },
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+        titleTextStyle: AppTextStyles.headlineMd(color: onSurface),
+        iconTheme: const IconThemeData(color: onSurfaceVariant),
+      ),
+      cardTheme: CardThemeData(
+        color: surfaceLow,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          side: const BorderSide(color: outlineVariant),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF034E60),
+          foregroundColor: const Color(0xFFB5EBFF),
+          elevation: 0,
+          minimumSize: const Size.fromHeight(52),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+          textStyle: AppTextStyles.labelMd(color: Colors.white),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(color: outlineVariant, thickness: 1, space: 1),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: surfaceLow,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surfaceLow,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: AppTextStyles.headlineMd(color: onSurface),
+        contentTextStyle: AppTextStyles.bodyMd(color: onSurfaceVariant),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
       ),
     );
   }

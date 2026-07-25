@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/event_categories.dart';
+
 /// A single label/value row shown under a service's "Additional Details"
 /// (e.g. Capacity / 500 Guests, Duration / 90 Minutes).
 class ServiceDetail {
@@ -137,31 +139,9 @@ class Business {
   }
 }
 
-const List<String> businessCategories = [
-  'Wedding Hall',
-  'Salon',
-  'Catering',
-  'Photography',
-  'Decoration',
-  'DJ & Music',
-  'Other',
-];
+/// The categories a vendor can register a business under. Sourced from the
+/// single app-wide taxonomy ([kEventCategories]) so a vendor's category always
+/// matches a customer browse filter and the admin category manager.
+List<String> get businessCategories => kEventCategoryLabels;
 
-IconData businessCategoryIcon(String category) {
-  switch (category) {
-    case 'Wedding Hall':
-      return Icons.account_balance;
-    case 'Salon':
-      return Icons.face_retouching_natural;
-    case 'Catering':
-      return Icons.restaurant;
-    case 'Photography':
-      return Icons.camera_alt;
-    case 'Decoration':
-      return Icons.local_florist;
-    case 'DJ & Music':
-      return Icons.music_note;
-    default:
-      return Icons.storefront;
-  }
-}
+IconData businessCategoryIcon(String category) => eventCategoryIcon(category);

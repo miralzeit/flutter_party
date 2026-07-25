@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/admin_colors.dart';
 import '../theme/admin_text_styles.dart';
 
 /// Shared empty-state block for every list/table in the admin panel.
@@ -17,7 +16,7 @@ class AdminEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 40, color: AdminColors.outline),
+            Icon(icon, size: 40, color: Theme.of(context).colorScheme.outline),
             const SizedBox(height: 12),
             Text(message, style: AdminTextStyles.bodyMd(), textAlign: TextAlign.center),
           ],

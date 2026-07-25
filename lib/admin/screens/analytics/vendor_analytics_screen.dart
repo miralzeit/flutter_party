@@ -22,6 +22,7 @@ class VendorAnalyticsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
     final analytics = ref.watch(vendorAnalyticsProvider(vendorId));
     final isWide = MediaQuery.of(context).size.width >= 720;
     final maxCount = analytics.weeklyEngagement.fold(0, (max, p) => p.count > max ? p.count : max);
@@ -35,13 +36,13 @@ class VendorAnalyticsScreen extends ConsumerWidget {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: AdminColors.primaryContainer.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AdminRadius.sm)),
+              decoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AdminRadius.sm)),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.visibility_outlined, size: 16, color: AdminColors.primary),
+                  Icon(Icons.visibility_outlined, size: 16, color: cs.primary),
                   const SizedBox(width: 8),
-                  Text('Read-only admin view — support/reference only', style: AdminTextStyles.labelSm(color: AdminColors.primary)),
+                  Text('Read-only admin view — support/reference only', style: AdminTextStyles.labelSm(color: cs.primary)),
                 ],
               ),
             ),
@@ -68,18 +69,18 @@ class VendorAnalyticsScreen extends ConsumerWidget {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AdminColors.surfaceContainerLowest, borderRadius: BorderRadius.circular(AdminRadius.md), border: Border.all(color: AdminColors.outlineVariant)),
+              decoration: BoxDecoration(color: cs.surfaceContainerLowest, borderRadius: BorderRadius.circular(AdminRadius.md), border: Border.all(color: cs.outlineVariant)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Text('${analytics.profileCompletionPct}%', style: AdminTextStyles.statValue(color: AdminColors.primary)),
+                      Text('${analytics.profileCompletionPct}%', style: AdminTextStyles.statValue(color: cs.primary)),
                       const Spacer(),
                       if (analytics.profileCompletionPct < 100)
                         Text(
                           analytics.profileCompletionPct < 60 ? 'Add Photos Now' : 'Boost Your Visibility',
-                          style: AdminTextStyles.labelMd(color: AdminColors.warning),
+                          style: AdminTextStyles.labelMd(color: AdminColors.warningFor(cs.brightness)),
                         ),
                     ],
                   ),
@@ -89,8 +90,8 @@ class VendorAnalyticsScreen extends ConsumerWidget {
                     child: LinearProgressIndicator(
                       value: analytics.profileCompletionPct / 100,
                       minHeight: 8,
-                      backgroundColor: AdminColors.surfaceContainerHigh,
-                      valueColor: const AlwaysStoppedAnimation(AdminColors.primary),
+                      backgroundColor: cs.surfaceContainerHigh,
+                      valueColor: AlwaysStoppedAnimation(cs.primary),
                     ),
                   ),
                 ],
@@ -102,16 +103,16 @@ class VendorAnalyticsScreen extends ConsumerWidget {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: AdminColors.tertiaryContainer.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(AdminRadius.md)),
+              decoration: BoxDecoration(color: cs.tertiaryContainer.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(AdminRadius.md)),
               child: Row(
                 children: [
-                  const Icon(Icons.local_fire_department, color: AdminColors.tertiary),
+                  Icon(Icons.local_fire_department, color: cs.tertiary),
                   const SizedBox(width: 12),
                   Expanded(child: Text(analytics.topServiceName, style: AdminTextStyles.bodyLg())),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: AdminColors.tertiary, borderRadius: BorderRadius.circular(AdminRadius.full)),
-                    child: Text('Hot Service', style: AdminTextStyles.labelSm(color: AdminColors.tertiaryContainer)),
+                    decoration: BoxDecoration(color: cs.tertiary, borderRadius: BorderRadius.circular(AdminRadius.full)),
+                    child: Text('Hot Service', style: AdminTextStyles.labelSm(color: cs.tertiaryContainer)),
                   ),
                 ],
               ),
@@ -153,7 +154,7 @@ class VendorAnalyticsScreen extends ConsumerWidget {
                         barRods: [
                           BarChartRodData(
                             toY: analytics.weeklyEngagement[i].count.toDouble(),
-                            color: AdminColors.primary,
+                            color: cs.primary,
                             width: 18,
                             borderRadius: BorderRadius.circular(4),
                           ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 
 /// Full-width primary action pinned to the bottom of an onboarding step,
 /// with an optional secondary ghost action above it (e.g. "Skip for now").
@@ -21,6 +20,7 @@ class WizardBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       child: Column(
@@ -32,7 +32,7 @@ class WizardBottomBar extends StatelessWidget {
           ],
           ElevatedButton(
             onPressed: onPrimary,
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+            style: ElevatedButton.styleFrom(backgroundColor: cs.primary),
             child: Text(primaryLabel),
           ),
         ],

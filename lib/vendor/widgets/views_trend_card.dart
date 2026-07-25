@@ -1,7 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../services/mock_business_stats.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 
@@ -25,13 +24,14 @@ class ViewsTrendCard extends StatelessWidget {
         : null;
     final change = previousTotal == null || previousTotal == 0 ? null : (total - previousTotal) / previousTotal;
 
+    final cs = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: .65)),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: .65)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,7 +45,7 @@ class ViewsTrendCard extends StatelessWidget {
                   children: [
                     Text('Views, last $rangeDays days', style: AppTextStyles.labelSm()),
                     const SizedBox(height: 2),
-                    Text('$total', style: AppTextStyles.statValue(color: AppColors.primary)),
+                    Text('$total', style: AppTextStyles.statValue(color: cs.primary)),
                   ],
                 ),
               ),
@@ -68,7 +68,8 @@ class _ChangeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final positive = change >= 0;
-    final color = positive ? AppColors.tertiary : AppColors.error;
+    final cs = Theme.of(context).colorScheme;
+    final color = positive ? cs.tertiary : cs.error;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(AppRadius.full)),
@@ -91,6 +92,7 @@ class _Sparkline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return LineChart(
       LineChartData(
         minY: 0,
@@ -102,10 +104,10 @@ class _Sparkline extends StatelessWidget {
           LineChartBarData(
             spots: [for (var i = 0; i < trend.length; i++) FlSpot(i.toDouble(), trend[i].value.toDouble())],
             isCurved: true,
-            color: AppColors.primary,
+            color: cs.primary,
             barWidth: 2,
             dotData: const FlDotData(show: false),
-            belowBarData: BarAreaData(show: true, color: AppColors.primaryContainer.withValues(alpha: 0.15)),
+            belowBarData: BarAreaData(show: true, color: cs.primaryContainer.withValues(alpha: 0.15)),
           ),
         ],
       ),

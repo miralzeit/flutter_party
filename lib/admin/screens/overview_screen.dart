@@ -25,6 +25,7 @@ class OverviewScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
     final admin = ref.watch(currentAdminProvider);
     final stats = ref.watch(dashboardStatsProvider);
 
@@ -40,7 +41,7 @@ class OverviewScreen extends ConsumerWidget {
               children: [
                 Text('Admin Dashboard', style: AdminTextStyles.headlineLg()),
                 const SizedBox(height: 4),
-                Text('Welcome back, ${admin.name} · ${admin.roleLabel}', style: AdminTextStyles.bodyLg(color: AdminColors.onSurfaceVariant)),
+                Text('Welcome back, ${admin.name} · ${admin.roleLabel}', style: AdminTextStyles.bodyLg(color: cs.onSurfaceVariant)),
                 const SizedBox(height: 24),
                 GridView(
                   shrinkWrap: true,
@@ -72,7 +73,7 @@ class OverviewScreen extends ConsumerWidget {
                       subtitle: 'Awaiting manual review',
                       icon: Icons.hourglass_top,
                       flagLabel: 'ACTION REQ',
-                      flagColor: AdminColors.warning,
+                      flagColor: AdminColors.warningFor(cs.brightness),
                       onTap: () => _goToPendingVendors(ref),
                     ),
                     AdminStatCard(
@@ -81,7 +82,7 @@ class OverviewScreen extends ConsumerWidget {
                       subtitle: 'Policy violations',
                       icon: Icons.flag_outlined,
                       flagLabel: 'URGENT',
-                      flagColor: AdminColors.error,
+                      flagColor: cs.error,
                       onTap: () => _goToReportedReviews(ref),
                     ),
                   ],
@@ -123,24 +124,25 @@ class _QuickLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AdminRadius.sm),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: AdminColors.surfaceContainerLowest,
+          color: cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(AdminRadius.sm),
-          border: Border.all(color: AdminColors.outlineVariant),
+          border: Border.all(color: cs.outlineVariant),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 18, color: AdminColors.primary),
+            Icon(icon, size: 18, color: cs.primary),
             const SizedBox(width: 8),
             Text(label, style: AdminTextStyles.labelMd()),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right, size: 18, color: AdminColors.outline),
+            Icon(Icons.chevron_right, size: 18, color: cs.outline),
           ],
         ),
       ),

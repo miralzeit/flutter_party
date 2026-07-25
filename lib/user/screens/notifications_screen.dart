@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../providers/notifications_provider.dart';
 import '../services/notifications_api_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import 'chat_screen.dart';
@@ -19,7 +20,7 @@ class NotificationsScreen extends ConsumerWidget {
     final notificationsState = ref.watch(notificationsProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.eventPageBackground,
+      backgroundColor: context.palette.eventPageBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -29,9 +30,9 @@ class NotificationsScreen extends ConsumerWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 430),
                   child: notificationsState.when(
-                    loading: () => const Center(
+                    loading: () => Center(
                       child: CircularProgressIndicator(
-                        color: AppColors.eventPrimary,
+                        color: context.palette.eventPrimary,
                       ),
                     ),
                     error: (error, _) => _NotificationsError(
@@ -61,22 +62,22 @@ class _NotificationsHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 8, 14, 8),
-      decoration: const BoxDecoration(
-        color: AppColors.eventBackground,
-        border: Border(bottom: BorderSide(color: AppColors.eventBorder)),
+      decoration: BoxDecoration(
+        color: context.palette.eventBackground,
+        border: Border(bottom: BorderSide(color: context.palette.eventBorder)),
       ),
       child: Row(
         children: [
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.arrow_back_rounded),
-            color: AppColors.eventBlack,
+            color: context.palette.eventBlack,
           ),
           Expanded(
             child: Text(
               'Notifications',
               style: AppTextStyles.headlineMd(
-                color: AppColors.eventBlack,
+                color: context.palette.eventBlack,
               ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
             ),
           ),
@@ -93,7 +94,7 @@ class _NotificationsHeader extends ConsumerWidget {
               }
             },
             icon: const Icon(Icons.done_all_rounded),
-            color: AppColors.eventPrimary,
+            color: context.palette.eventPrimary,
           ),
         ],
       ),
@@ -101,20 +102,18 @@ class _NotificationsHeader extends ConsumerWidget {
   }
 }
 
-class _NotificationsList extends StatelessWidget {
+class _NotificationsList extends ConsumerWidget {
   const _NotificationsList({required this.notifications});
 
   final List<AppNotification> notifications;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final groups = _groupNotifications(notifications);
 
     return RefreshIndicator(
-      color: AppColors.eventPrimary,
-      onRefresh: () async {
-        // RefreshIndicator requires the caller to rebuild through provider access.
-      },
+      color: context.palette.eventPrimary,
+      onRefresh: () => ref.read(notificationsProvider.notifier).loadNotifications(),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
         children: [
@@ -148,7 +147,7 @@ class _DateGroupLabel extends StatelessWidget {
     return Text(
       label,
       style: AppTextStyles.labelSm(
-        color: AppColors.eventMutedForeground,
+        color: context.palette.eventMutedForeground,
       ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0.6),
     );
   }
@@ -185,18 +184,18 @@ class _NotificationCard extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.eventBackground,
+          color: context.palette.eventBackground,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
             color: notification.isRead
-                ? AppColors.eventBorder
-                : AppColors.eventPrimary.withValues(alpha: 0.18),
+                ? context.palette.eventBorder
+                : context.palette.eventPrimary.withValues(alpha: 0.18),
           ),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: AppColors.eventShadow,
+              color: context.palette.eventShadow,
               blurRadius: 14,
-              offset: Offset(0, 7),
+              offset: const Offset(0, 7),
             ),
           ],
         ),
@@ -227,7 +226,7 @@ class _NotificationCard extends ConsumerWidget {
                           overflow: TextOverflow.ellipsis,
                           style:
                               AppTextStyles.labelMd(
-                                color: AppColors.eventBlack,
+                                color: context.palette.eventBlack,
                               ).copyWith(
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 0,
@@ -241,7 +240,7 @@ class _NotificationCard extends ConsumerWidget {
                           Text(
                             _relativeTime(context, notification.createdAt),
                             style: AppTextStyles.labelSm(
-                              color: AppColors.eventMutedForeground,
+                              color: context.palette.eventMutedForeground,
                             ).copyWith(letterSpacing: 0),
                           ),
                           if (!notification.isRead) ...[
@@ -249,8 +248,8 @@ class _NotificationCard extends ConsumerWidget {
                             Container(
                               width: 7,
                               height: 7,
-                              decoration: const BoxDecoration(
-                                color: AppColors.eventAccent,
+                              decoration: BoxDecoration(
+                                color: context.palette.eventAccent,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -265,7 +264,7 @@ class _NotificationCard extends ConsumerWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.labelMd(
-                      color: AppColors.eventMutedForeground,
+                      color: context.palette.eventMutedForeground,
                     ).copyWith(fontWeight: FontWeight.w500, letterSpacing: 0),
                   ),
                 ],
@@ -293,13 +292,13 @@ class _PromoBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: AppColors.eventPrimary,
+          color: context.palette.eventPrimary,
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: AppColors.eventShadow,
+              color: context.palette.eventShadow,
               blurRadius: 18,
-              offset: Offset(0, 8),
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -319,7 +318,7 @@ class _PromoBanner extends StatelessWidget {
                   Text(
                     'Upgrade to Pro for advanced budget tracking.',
                     style: AppTextStyles.labelMd(
-                      color: AppColors.eventSoftText,
+                      color: context.palette.eventSoftText,
                     ).copyWith(fontWeight: FontWeight.w500, letterSpacing: 0),
                   ),
                 ],
@@ -359,9 +358,9 @@ class _NotificationsError extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
+          Icon(
             Icons.notifications_off_rounded,
-            color: AppColors.eventMutedForeground,
+            color: context.palette.eventMutedForeground,
             size: 46,
           ),
           const SizedBox(height: 12),
@@ -369,7 +368,7 @@ class _NotificationsError extends StatelessWidget {
             'Could not load notifications',
             textAlign: TextAlign.center,
             style: AppTextStyles.headlineMd(
-              color: AppColors.eventBlack,
+              color: context.palette.eventBlack,
             ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
           ),
           const SizedBox(height: 6),
@@ -377,7 +376,7 @@ class _NotificationsError extends StatelessWidget {
             message,
             textAlign: TextAlign.center,
             style: AppTextStyles.labelMd(
-              color: AppColors.eventMutedForeground,
+              color: context.palette.eventMutedForeground,
             ).copyWith(letterSpacing: 0),
           ),
           const SizedBox(height: 14),
@@ -398,14 +397,14 @@ class _EmptyNotificationsCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 18),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.eventBackground,
+        color: context.palette.eventBackground,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.eventBorder),
+        border: Border.all(color: context.palette.eventBorder),
       ),
       child: Text(
         'No notifications yet.',
         textAlign: TextAlign.center,
-        style: AppTextStyles.labelMd(color: AppColors.eventMutedForeground),
+        style: AppTextStyles.labelMd(color: context.palette.eventMutedForeground),
       ),
     );
   }
@@ -420,9 +419,9 @@ class _NotificationsBottomNav extends ConsumerWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(28, 8, 28, 10),
-        decoration: const BoxDecoration(
-          color: AppColors.eventBackground,
-          border: Border(top: BorderSide(color: AppColors.eventBorder)),
+        decoration: BoxDecoration(
+          color: context.palette.eventBackground,
+          border: Border(top: BorderSide(color: context.palette.eventBorder)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -476,14 +475,14 @@ class _BottomNavItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: AppColors.eventMutedForeground, size: 23),
+            Icon(icon, color: context.palette.eventMutedForeground, size: 23),
             const SizedBox(height: 4),
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.labelSm(
-                color: AppColors.eventMutedForeground,
+                color: context.palette.eventMutedForeground,
               ).copyWith(fontWeight: FontWeight.w600, letterSpacing: 0),
             ),
           ],

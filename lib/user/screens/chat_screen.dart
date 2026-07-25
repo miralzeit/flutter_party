@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +8,7 @@ import '../providers/chat_provider.dart';
 import '../providers/event_provider.dart';
 import '../services/chat_api_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import 'checklist_screen.dart';
@@ -49,7 +52,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _ChatMessage(
       role: _ChatRole.assistant,
       text:
-          "Hello! I'm your Evergreen Assistant. Need help finding the perfect venue, managing your budget, or choosing a catering package? Ask me anything!",
+          "Hello! I'm your Hafla Assistant. Need help finding the perfect venue, managing your budget, or choosing a catering package? Ask me anything!",
       timestamp: DateTime(2024, 1, 1, 10, 2),
     ),
   ];
@@ -127,7 +130,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.eventPageBackground,
+      backgroundColor: context.palette.eventPageBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -140,8 +143,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
                     children: [
-                      const Center(child: _TodayPill()),
-                      const SizedBox(height: 18),
+                      const _ChatIntroHeader(),
+                      const SizedBox(height: 20),
                       for (final message in _messages) ...[
                         _MessageBubble(message: message),
                         const SizedBox(height: 14),
@@ -175,7 +178,7 @@ class _ChatHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.eventBackground,
+      color: context.palette.eventBackground,
       child: Column(
         children: [
           Container(
@@ -186,7 +189,7 @@ class _ChatHeader extends StatelessWidget {
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.arrow_back_rounded),
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ),
                 const _AssistantAvatar(size: 38),
                 const SizedBox(width: 11),
@@ -201,7 +204,7 @@ class _ChatHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style:
                             AppTextStyles.labelMd(
-                              color: AppColors.eventBlack,
+                              color: context.palette.eventBlack,
                             ).copyWith(
                               fontSize: 17,
                               fontWeight: FontWeight.w900,
@@ -214,8 +217,8 @@ class _ChatHeader extends StatelessWidget {
                           Container(
                             width: 7,
                             height: 7,
-                            decoration: const BoxDecoration(
-                              color: AppColors.eventAccent,
+                            decoration: BoxDecoration(
+                              color: context.palette.eventAccent,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -224,7 +227,7 @@ class _ChatHeader extends StatelessWidget {
                             context.tr('chat.online'),
                             style:
                                 AppTextStyles.labelSm(
-                                  color: AppColors.eventMutedForeground,
+                                  color: context.palette.eventMutedForeground,
                                 ).copyWith(
                                   fontWeight: FontWeight.w900,
                                   letterSpacing: 1.1,
@@ -236,15 +239,34 @@ class _ChatHeader extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {},
+                  tooltip: 'More',
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    showDragHandle: true,
+                    builder: (sheetContext) => SafeArea(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ListTile(
+                            leading: Icon(Icons.help_outline_rounded, color: sheetContext.palette.eventPrimary),
+                            title: const Text('Help & Support'),
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              Navigator.of(context).pushNamed('/help-center');
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   icon: const Icon(Icons.more_vert_rounded),
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ),
                 const SizedBox(width: 8),
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.eventBorder),
+          Divider(height: 1, color: context.palette.eventBorder),
         ],
       ),
     );
@@ -252,24 +274,66 @@ class _ChatHeader extends StatelessWidget {
 }
 
 class _AssistantAvatar extends StatelessWidget {
-  const _AssistantAvatar({this.size = 32});
+  const _AssistantAvatar({this.size = 32, this.glow = false});
 
   final double size;
+  final bool glow;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        color: AppColors.eventPrimary,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [context.palette.eventPrimary, context.palette.eventPrimaryLight],
+        ),
         shape: BoxShape.circle,
+        boxShadow: glow
+            ? [
+                BoxShadow(
+                  color: context.palette.eventPrimary.withValues(alpha: 0.35),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : null,
       ),
       child: Icon(
-        Icons.park_rounded,
+        Icons.auto_awesome_rounded,
         color: AppColors.onPrimary,
-        size: size * 0.58,
+        size: size * 0.52,
       ),
+    );
+  }
+}
+
+class _ChatIntroHeader extends StatelessWidget {
+  const _ChatIntroHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const SizedBox(height: 6),
+        const _AssistantAvatar(size: 66, glow: true),
+        const SizedBox(height: 14),
+        Text(
+          context.tr('chat.assistant_name'),
+          style: AppTextStyles.headlineMd(color: context.palette.eventBlack)
+              .copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          'Your AI event-planning assistant',
+          textAlign: TextAlign.center,
+          style: AppTextStyles.bodyMd(color: context.palette.eventMutedForeground),
+        ),
+        const SizedBox(height: 18),
+        Center(child: _TodayPill()),
+      ],
     );
   }
 }
@@ -282,14 +346,13 @@ class _TodayPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
       decoration: BoxDecoration(
-        color: AppColors.eventBackground,
+        color: context.palette.eventMutedBackground,
         borderRadius: BorderRadius.circular(AppRadius.full),
-        border: Border.all(color: AppColors.eventBorder),
       ),
       child: Text(
         context.tr('chat.today'),
         style: AppTextStyles.labelSm(
-          color: AppColors.eventMutedForeground,
+          color: context.palette.eventMutedForeground,
         ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.1),
       ),
     );
@@ -304,10 +367,6 @@ class _MessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isUser = message.role == _ChatRole.user;
-    final bubbleColor = isUser
-        ? AppColors.eventPrimary
-        : AppColors.eventMutedBackground;
-    final textColor = isUser ? AppColors.onPrimary : AppColors.eventBlack;
 
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
@@ -329,33 +388,56 @@ class _MessageBubble extends StatelessWidget {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
+                      horizontal: 15,
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: bubbleColor,
+                      color: isUser ? null : context.palette.eventBackground,
+                      gradient: isUser
+                          ? LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                context.palette.eventPrimary,
+                                context.palette.eventPrimaryLight,
+                              ],
+                            )
+                          : null,
+                      border: isUser
+                          ? null
+                          : Border.all(color: context.palette.eventBorder),
                       borderRadius: BorderRadius.only(
                         topLeft: const Radius.circular(18),
                         topRight: const Radius.circular(18),
                         bottomLeft: Radius.circular(isUser ? 18 : 6),
                         bottomRight: Radius.circular(isUser ? 6 : 18),
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: context.palette.eventShadow,
+                          blurRadius: 12,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
                     ),
                     child: isUser
                         ? Text(
                             message.text,
                             style: AppTextStyles.bodyMd(
-                              color: textColor,
+                              color: AppColors.onPrimary,
                             ).copyWith(fontSize: 15, letterSpacing: 0),
                           )
                         : _AssistantMessageText(text: message.text),
                   ),
                   const SizedBox(height: 5),
-                  Text(
-                    _formatTime(message.timestamp),
-                    style: AppTextStyles.labelSm(
-                      color: AppColors.eventMutedForeground,
-                    ).copyWith(fontSize: 11, letterSpacing: 0),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      _formatTime(message.timestamp),
+                      style: AppTextStyles.labelSm(
+                        color: context.palette.eventMutedForeground,
+                      ).copyWith(fontSize: 11, letterSpacing: 0),
+                    ),
                   ),
                 ],
               ),
@@ -374,9 +456,9 @@ class _AssistantMessageText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const intro = "Hello! I'm your Evergreen Assistant.";
+    const intro = "Hello! I'm your Hafla Assistant.";
     final baseStyle = AppTextStyles.bodyMd(
-      color: AppColors.eventBlack,
+      color: context.palette.eventBlack,
     ).copyWith(fontSize: 15, letterSpacing: 0);
     if (!text.startsWith(intro)) return Text(text, style: baseStyle);
 
@@ -414,20 +496,78 @@ class _TypingBubble extends StatelessWidget {
   }
 }
 
-class _TypingDots extends StatelessWidget {
+class _TypingDots extends StatefulWidget {
   const _TypingDots();
+
+  @override
+  State<_TypingDots> createState() => _TypingDotsState();
+}
+
+class _TypingDotsState extends State<_TypingDots>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: AppColors.eventMutedBackground,
-        borderRadius: BorderRadius.circular(18),
+        color: context.palette.eventBackground,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(18),
+          topRight: Radius.circular(18),
+          bottomLeft: Radius.circular(6),
+          bottomRight: Radius.circular(18),
+        ),
+        border: Border.all(color: context.palette.eventBorder),
       ),
-      child: Text(
-        context.tr('common.loading'),
-        style: AppTextStyles.labelSm(color: AppColors.eventMutedForeground),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                if (i > 0) const SizedBox(width: 5),
+                _Dot(phase: (_controller.value + i * 0.22) % 1.0,
+                    color: context.palette.eventMutedForeground),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  const _Dot({required this.phase, required this.color});
+
+  final double phase;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    // A gentle bounce: dots rise and brighten out of phase with each other.
+    final wave = math.sin(phase * math.pi);
+    return Transform.translate(
+      offset: Offset(0, -3 * wave),
+      child: Container(
+        width: 7,
+        height: 7,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.4 + 0.6 * wave),
+          shape: BoxShape.circle,
+        ),
       ),
     );
   }
@@ -447,7 +587,7 @@ class _QuickActions extends StatelessWidget {
     ];
 
     return Container(
-      color: AppColors.eventPageBackground,
+      color: context.palette.eventPageBackground,
       height: 52,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
@@ -456,15 +596,15 @@ class _QuickActions extends StatelessWidget {
           final prompt = prompts[index];
           return OutlinedButton.icon(
             onPressed: () => onSend(prompt.text),
-            icon: Icon(prompt.icon, size: 17),
+            icon: Icon(prompt.icon, size: 16, color: context.palette.eventPrimary),
             label: Text(prompt.text),
             style: OutlinedButton.styleFrom(
-              backgroundColor: AppColors.eventBackground,
-              foregroundColor: AppColors.eventDarkIcon,
-              side: const BorderSide(color: AppColors.eventBorder),
+              backgroundColor: context.palette.eventSelectedBackground,
+              foregroundColor: context.palette.eventBlack,
+              side: BorderSide.none,
               shape: const StadiumBorder(),
               textStyle: AppTextStyles.labelSm(
-                color: AppColors.eventDarkIcon,
+                color: context.palette.eventBlack,
               ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
             ),
           );
@@ -498,17 +638,41 @@ class _MessageInputBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 9, 14, 10),
-      decoration: const BoxDecoration(
-        color: AppColors.eventBackground,
-        border: Border(top: BorderSide(color: AppColors.eventBorder)),
+      decoration: BoxDecoration(
+        color: context.palette.eventBackground,
+        border: Border(top: BorderSide(color: context.palette.eventBorder)),
       ),
       child: Row(
         children: [
           _CircleIconButton(
             icon: Icons.add_rounded,
-            foreground: AppColors.eventDarkIcon,
-            background: AppColors.eventMutedBackground,
-            onPressed: () {},
+            foreground: context.palette.eventDarkIcon,
+            background: context.palette.eventMutedBackground,
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              showDragHandle: true,
+              builder: (sheetContext) => SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final option in const [
+                      (Icons.photo_outlined, 'Photo'),
+                      (Icons.insert_drive_file_outlined, 'Document'),
+                    ])
+                      ListTile(
+                        leading: Icon(option.$1, color: sheetContext.palette.eventPrimary),
+                        title: Text(option.$2),
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Attachments are not available in this demo.')),
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
           const SizedBox(width: 9),
           Expanded(
@@ -520,12 +684,12 @@ class _MessageInputBar extends StatelessWidget {
               onSubmitted: (_) => onSend(),
               decoration: InputDecoration(
                 hintText: context.tr('chat.input_hint'),
-                suffixIcon: const Icon(
+                suffixIcon: Icon(
                   Icons.mic_none_rounded,
-                  color: AppColors.eventMutedForeground,
+                  color: context.palette.eventMutedForeground,
                 ),
                 filled: true,
-                fillColor: AppColors.eventMutedBackground,
+                fillColor: context.palette.eventMutedBackground,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 13,
@@ -541,7 +705,7 @@ class _MessageInputBar extends StatelessWidget {
           _CircleIconButton(
             icon: Icons.send_rounded,
             foreground: AppColors.onPrimary,
-            background: AppColors.eventPrimary,
+            background: context.palette.eventPrimary,
             onPressed: isSending ? null : onSend,
             isLoading: isSending,
           ),
@@ -603,9 +767,9 @@ class _ChatBottomNav extends ConsumerWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-        decoration: const BoxDecoration(
-          color: AppColors.eventBackground,
-          border: Border(top: BorderSide(color: AppColors.eventBorder)),
+        decoration: BoxDecoration(
+          color: context.palette.eventBackground,
+          border: Border(top: BorderSide(color: context.palette.eventBorder)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -633,7 +797,7 @@ class _ChatBottomNav extends ConsumerWidget {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
                     builder: (_) => ChecklistScreen(
-                      eventName: activeEvent?.eventName ?? 'Evergreen Events',
+                      eventName: activeEvent?.eventName ?? 'Your Event',
                     ),
                   ),
                 );
@@ -671,8 +835,8 @@ class _BottomNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = active
-        ? AppColors.eventPrimary
-        : AppColors.eventMutedForeground;
+        ? context.palette.eventPrimary
+        : context.palette.eventMutedForeground;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -685,7 +849,7 @@ class _BottomNavItem extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: active
-                    ? AppColors.eventSelectedBackground
+                    ? context.palette.eventSelectedBackground
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),

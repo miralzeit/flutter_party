@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_colors.dart';
 import '../../widgets/field_label.dart';
 
 /// "Change Password" — no auth backend exists yet, so like every other form
@@ -34,9 +33,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Change Password')),
-      backgroundColor: AppColors.background,
+      backgroundColor: cs.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -77,7 +77,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     const SizedBox(height: 24),
                     ElevatedButton(
                       onPressed: _save,
-                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+                      style: ElevatedButton.styleFrom(backgroundColor: cs.primary),
                       child: const Text('Save'),
                     ),
                   ],

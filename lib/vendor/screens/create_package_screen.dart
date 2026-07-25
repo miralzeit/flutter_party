@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/business.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import '../widgets/field_label.dart';
@@ -68,7 +67,7 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
     final services = widget.business.services;
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit Package' : 'Create Package')),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -111,12 +110,12 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
                     if (services.isEmpty)
                       Text(
                         'Add services to this business first before creating a package.',
-                        style: AppTextStyles.bodyMd(color: AppColors.outline).copyWith(fontStyle: FontStyle.italic),
+                        style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.outline).copyWith(fontStyle: FontStyle.italic),
                       )
                     else
                       Container(
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLow,
+                          color: Theme.of(context).colorScheme.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: Column(
@@ -130,11 +129,11 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
                                     children: [
                                       Icon(
                                         _selected.contains(service) ? Icons.check_circle : Icons.circle_outlined,
-                                        color: _selected.contains(service) ? AppColors.tertiary : AppColors.outline,
+                                        color: _selected.contains(service) ? Theme.of(context).colorScheme.tertiary : Theme.of(context).colorScheme.outline,
                                         size: 20,
                                       ),
                                       const SizedBox(width: 12),
-                                      Expanded(child: Text(service.name, style: AppTextStyles.bodyMd(color: AppColors.onSurface))),
+                                      Expanded(child: Text(service.name, style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.onSurface))),
                                       if (service.price != null)
                                         Text('${service.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelSm()),
                                     ],
@@ -150,7 +149,7 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLow,
+                          color: Theme.of(context).colorScheme.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: Column(
@@ -160,7 +159,7 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
                               children: [
                                 Text('Original Price', style: AppTextStyles.bodyMd()),
                                 const Spacer(),
-                                Text('${_originalPrice.toStringAsFixed(0)} ILS', style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
+                                Text('${_originalPrice.toStringAsFixed(0)} ILS', style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.onSurface)),
                               ],
                             ),
                             if (_savings != null) ...[
@@ -169,20 +168,20 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
                                 width: double.infinity,
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                 decoration: BoxDecoration(
-                                  color: AppColors.tertiaryContainer.withValues(alpha: 0.12),
+                                  color: Theme.of(context).colorScheme.tertiaryContainer.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(AppRadius.dflt),
-                                  border: Border.all(color: AppColors.tertiary.withValues(alpha: 0.4)),
+                                  border: Border.all(color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.4)),
                                 ),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(Icons.savings_outlined, size: 16, color: AppColors.tertiary),
+                                    Icon(Icons.savings_outlined, size: 16, color: Theme.of(context).colorScheme.tertiary),
                                     const SizedBox(width: 6),
                                     Flexible(
                                       child: Text(
                                         'Customers save ${_savings!.toStringAsFixed(0)} ILS',
                                         textAlign: TextAlign.center,
-                                        style: AppTextStyles.labelMd(color: AppColors.tertiary),
+                                        style: AppTextStyles.labelMd(color: Theme.of(context).colorScheme.tertiary),
                                       ),
                                     ),
                                   ],
@@ -196,7 +195,7 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
                     const SizedBox(height: 24),
                     ElevatedButton(
                       onPressed: _save,
-                      style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+                      style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary),
                       child: Text(_isEditing ? 'Save Package' : 'Create Package'),
                     ),
                   ],

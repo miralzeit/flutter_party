@@ -110,6 +110,9 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          // Canonical primary-button fill for the whole vendor module. Most
+          // screens historically overrode the old `primary` default to this
+          // container shade, so it's promoted to the single source of truth.
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.onPrimary,
           elevation: 0,

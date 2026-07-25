@@ -7,6 +7,7 @@ import '../providers/currency_provider.dart';
 import '../providers/wishlist_provider.dart';
 import '../services/wishlist_api_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import '../utils/currency_formatter.dart';
@@ -100,7 +101,12 @@ class _WeddingRegistryScreenState extends ConsumerState<WeddingRegistryScreen> {
       return;
     }
 
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
     if (!opened && mounted) {
       _showMessage('Could not open store link.');
     }
@@ -136,7 +142,7 @@ class _WeddingRegistryScreenState extends ConsumerState<WeddingRegistryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.eventPageBackground,
+      backgroundColor: context.palette.eventPageBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -193,7 +199,7 @@ class _RegistryHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.eventBackground,
+      color: context.palette.eventBackground,
       child: Column(
         children: [
           SizedBox(
@@ -204,7 +210,7 @@ class _RegistryHeader extends StatelessWidget {
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.arrow_back_rounded),
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ),
                 Expanded(
                   child: Text(
@@ -212,20 +218,39 @@ class _RegistryHeader extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.headlineMd(
-                      color: AppColors.eventBlack,
+                      color: context.palette.eventBlack,
                     ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
                   ),
                 ),
                 IconButton(
-                  onPressed: () {},
+                  tooltip: 'More',
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    showDragHandle: true,
+                    builder: (sheetContext) => SafeArea(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ListTile(
+                            leading: Icon(Icons.help_outline_rounded, color: context.palette.eventPrimary),
+                            title: const Text('Help & Support'),
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              Navigator.of(context).pushNamed('/help-center');
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   icon: const Icon(Icons.more_vert_rounded),
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ),
                 const SizedBox(width: 8),
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.eventBorder),
+          Divider(height: 1, color: context.palette.eventBorder),
         ],
       ),
     );
@@ -245,14 +270,14 @@ class _SuccessBanner extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.eventPrimary, AppColors.eventPrimaryLight],
+          colors: [context.palette.eventPrimary, context.palette.eventPrimaryLight],
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: AppColors.eventShadow,
+            color: context.palette.eventShadow,
             blurRadius: 18,
             offset: Offset(0, 8),
           ),
@@ -267,9 +292,9 @@ class _SuccessBanner extends StatelessWidget {
               color: AppColors.onPrimary,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.check_rounded,
-              color: AppColors.eventPrimary,
+              color: context.palette.eventPrimary,
               size: 28,
             ),
           ),
@@ -288,7 +313,7 @@ class _SuccessBanner extends StatelessWidget {
                 Text(
                   'Your $itemCount $itemWord now ready for sharing.',
                   style: AppTextStyles.labelSm(
-                    color: AppColors.eventSoftText,
+                    color: context.palette.eventSoftText,
                   ).copyWith(fontWeight: FontWeight.w600, letterSpacing: 0),
                 ),
               ],
@@ -324,12 +349,12 @@ class _RegistryItemCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: AppColors.eventBackground,
+        color: context.palette.eventBackground,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.eventBorder),
-        boxShadow: const [
+        border: Border.all(color: context.palette.eventBorder),
+        boxShadow: [
           BoxShadow(
-            color: AppColors.eventShadow,
+            color: context.palette.eventShadow,
             blurRadius: 18,
             offset: Offset(0, 8),
           ),
@@ -369,11 +394,11 @@ class _RegistryItemCard extends StatelessWidget {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.eventBackground,
+                    color: context.palette.eventBackground,
                     borderRadius: BorderRadius.circular(AppRadius.full),
-                    boxShadow: const [
+                    boxShadow: [
                       BoxShadow(
-                        color: AppColors.eventShadow,
+                        color: context.palette.eventShadow,
                         blurRadius: 10,
                         offset: Offset(0, 4),
                       ),
@@ -382,7 +407,7 @@ class _RegistryItemCard extends StatelessWidget {
                   child: Text(
                     _formatRegistryItemPrice(context, item) ?? 'Price pending',
                     style: AppTextStyles.labelMd(
-                      color: AppColors.eventBlack,
+                      color: context.palette.eventBlack,
                     ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
                   ),
                 ),
@@ -397,14 +422,14 @@ class _RegistryItemCard extends StatelessWidget {
                 Text(
                   item.category.toUpperCase(),
                   style: AppTextStyles.labelSm(
-                    color: AppColors.eventMutedForeground,
+                    color: context.palette.eventMutedForeground,
                   ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.1),
                 ),
                 const SizedBox(height: 7),
                 Text(
                   item.title,
                   style: AppTextStyles.headlineMd(
-                    color: AppColors.eventBlack,
+                    color: context.palette.eventBlack,
                   ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
                 ),
                 const SizedBox(height: 8),
@@ -416,7 +441,7 @@ class _RegistryItemCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.bodyMd(
-                          color: AppColors.eventMutedForeground,
+                          color: context.palette.eventMutedForeground,
                         ).copyWith(letterSpacing: 0),
                       ),
                     ),
@@ -425,11 +450,11 @@ class _RegistryItemCard extends StatelessWidget {
                       icon: const Icon(Icons.open_in_new_rounded, size: 17),
                       label: const Text('View Store'),
                       style: TextButton.styleFrom(
-                        foregroundColor: AppColors.eventPrimary,
+                        foregroundColor: context.palette.eventPrimary,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         textStyle:
                             AppTextStyles.labelMd(
-                              color: AppColors.eventPrimary,
+                              color: context.palette.eventPrimary,
                             ).copyWith(
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0,
@@ -477,10 +502,10 @@ class _RegistryImageFallback extends StatelessWidget {
             child: Icon(
               icon,
               size: 128,
-              color: AppColors.eventPrimaryLight.withValues(alpha: 0.12),
+              color: context.palette.eventPrimaryLight.withValues(alpha: 0.12),
             ),
           ),
-          Center(child: Icon(icon, size: 54, color: AppColors.eventPrimary)),
+          Center(child: Icon(icon, size: 54, color: context.palette.eventPrimary)),
         ],
       ),
     );
@@ -524,7 +549,7 @@ class _AddUrlCard extends StatelessWidget {
                   onPressed: onAdd,
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: AppColors.eventPrimary,
+                    backgroundColor: context.palette.eventPrimary,
                     foregroundColor: AppColors.onPrimary,
                     padding: EdgeInsets.zero,
                     shape: RoundedRectangleBorder(
@@ -590,14 +615,14 @@ class _SharingCard extends StatelessWidget {
                   Text(
                     'Private',
                     style: AppTextStyles.labelMd(
-                      color: AppColors.eventMutedForeground,
+                      color: context.palette.eventMutedForeground,
                     ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0),
                   ),
                   const SizedBox(width: 8),
                   Switch(
                     value: isPrivate,
-                    activeThumbColor: AppColors.eventAccent,
-                    activeTrackColor: AppColors.eventSelectedBackground,
+                    activeThumbColor: context.palette.eventAccent,
+                    activeTrackColor: context.palette.eventSelectedBackground,
                     onChanged: onPrivateChanged,
                   ),
                 ],
@@ -605,7 +630,7 @@ class _SharingCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          const Divider(height: 1, color: AppColors.eventBorder),
+          Divider(height: 1, color: context.palette.eventBorder),
           const SizedBox(height: 16),
           const _CardTitle('Share With Collaborators'),
           const SizedBox(height: 14),
@@ -650,7 +675,7 @@ class _ShareButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = filled ? AppColors.eventAccent : AppColors.eventBlack;
+    final foreground = filled ? context.palette.eventAccent : context.palette.eventBlack;
     return SizedBox(
       height: 44,
       child: OutlinedButton.icon(
@@ -659,13 +684,13 @@ class _ShareButton extends StatelessWidget {
         label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         style: OutlinedButton.styleFrom(
           backgroundColor: filled
-              ? AppColors.eventSelectedBackground
-              : AppColors.eventBackground,
+              ? context.palette.eventSelectedBackground
+              : context.palette.eventBackground,
           foregroundColor: foreground,
           side: BorderSide(
             color: filled
-                ? AppColors.eventSelectedBackground
-                : AppColors.eventBorder,
+                ? context.palette.eventSelectedBackground
+                : context.palette.eventBorder,
           ),
           shape: const StadiumBorder(),
           textStyle: AppTextStyles.labelMd(
@@ -688,12 +713,12 @@ class _RegistryCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.eventBackground,
+        color: context.palette.eventBackground,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.eventBorder),
-        boxShadow: const [
+        border: Border.all(color: context.palette.eventBorder),
+        boxShadow: [
           BoxShadow(
-            color: AppColors.eventShadow,
+            color: context.palette.eventShadow,
             blurRadius: 18,
             offset: Offset(0, 8),
           ),
@@ -724,15 +749,15 @@ class _RegistryInput extends StatelessWidget {
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       style: AppTextStyles.bodyMd(
-        color: AppColors.eventBlack,
+        color: context.palette.eventBlack,
       ).copyWith(fontSize: 15, letterSpacing: 0),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: AppTextStyles.bodyMd(
-          color: AppColors.eventMutedForeground,
+          color: context.palette.eventMutedForeground,
         ).copyWith(fontSize: 14, letterSpacing: 0),
         filled: true,
-        fillColor: AppColors.eventMutedBackground,
+        fillColor: context.palette.eventMutedBackground,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 16,
@@ -747,8 +772,8 @@ class _RegistryInput extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: const BorderSide(
-            color: AppColors.eventPrimary,
+          borderSide: BorderSide(
+            color: context.palette.eventPrimary,
             width: 1.4,
           ),
         ),
@@ -767,7 +792,7 @@ class _CardTitle extends StatelessWidget {
     return Text(
       text,
       style: AppTextStyles.labelMd(
-        color: AppColors.eventBlack,
+        color: context.palette.eventBlack,
       ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
     );
   }
@@ -783,7 +808,7 @@ class _HelperText extends StatelessWidget {
     return Text(
       text,
       style: AppTextStyles.labelSm(
-        color: AppColors.eventMutedForeground,
+        color: context.palette.eventMutedForeground,
       ).copyWith(fontWeight: FontWeight.w500, letterSpacing: 0),
     );
   }

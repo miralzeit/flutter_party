@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 
@@ -19,6 +18,7 @@ class VendorIdUploadSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -33,13 +33,13 @@ class VendorIdUploadSection extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLowest,
+              color: cs.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppColors.outlineVariant, width: 2, style: BorderStyle.solid),
+              border: Border.all(color: cs.outlineVariant, width: 2, style: BorderStyle.solid),
             ),
             child: Column(
               children: [
-                const Icon(Icons.upload_file, color: AppColors.primary, size: 32),
+                Icon(Icons.upload_file, color: cs.primary, size: 32),
                 const SizedBox(height: 12),
                 Text('Upload Work ID Photo', style: AppTextStyles.labelMd()),
                 const SizedBox(height: 4),
@@ -50,18 +50,18 @@ class VendorIdUploadSection extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: AppColors.primaryContainer.withValues(alpha: 0.1),
+                      color: cs.primaryContainer.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.dflt),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.check_circle, color: AppColors.primary, size: 16),
+                        Icon(Icons.check_circle, color: cs.primary, size: 16),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             fileName!,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.labelSm(color: AppColors.primary),
+                            style: AppTextStyles.labelSm(color: cs.primary),
                           ),
                         ),
                       ],

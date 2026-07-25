@@ -141,6 +141,7 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final vendors = ref.watch(vendorsProvider);
     final chips = [_allFilter, VendorStatus.active.label, VendorStatus.suspended.label, VendorStatus.blocked.label];
 
@@ -174,11 +175,11 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
                   label: Text(chip),
                   selected: widget.filter == chip,
                   onSelected: (_) => widget.onFilterChanged(chip),
-                  selectedColor: AdminColors.primary.withValues(alpha: 0.15),
-                  labelStyle: AdminTextStyles.labelSm(color: widget.filter == chip ? AdminColors.primary : AdminColors.onSurfaceVariant),
+                  selectedColor: cs.primary.withValues(alpha: 0.15),
+                  labelStyle: AdminTextStyles.labelSm(color: widget.filter == chip ? cs.primary : cs.onSurfaceVariant),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AdminRadius.full),
-                    side: BorderSide(color: widget.filter == chip ? AdminColors.primary : AdminColors.outlineVariant),
+                    side: BorderSide(color: widget.filter == chip ? cs.primary : cs.outlineVariant),
                   ),
                 ),
             ],
@@ -195,6 +196,14 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
                     child: DataTable(
                       sortColumnIndex: _sortColumnIndex,
                       sortAscending: _sortAscending,
+                      // Explicit row heights so the two-line Business/Category
+                      // cell can't overflow the default 48px row, and a tighter
+                      // column spacing so sortable headers keep their arrow
+                      // within the column (avoids the 1–5px debug overflows).
+                      columnSpacing: 32,
+                      horizontalMargin: 16,
+                      dataRowMinHeight: 56,
+                      dataRowMaxHeight: 64,
                       columns: [
                         DataColumn(
                           label: const Text('Business / Category'),
@@ -223,23 +232,40 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
                             ),
                             cells: [
                               DataCell(
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(vendor.businessName, style: AdminTextStyles.labelMd()),
-                                    Text(vendor.categoryLabel, style: AdminTextStyles.labelSm()),
-                                  ],
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 240),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(vendor.businessName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AdminTextStyles.labelMd()),
+                                      Text(vendor.categoryLabel,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AdminTextStyles.labelSm()),
+                                    ],
+                                  ),
                                 ),
                               ),
-                              DataCell(Text(vendor.location, style: AdminTextStyles.bodyMd())),
+                              DataCell(
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 200),
+                                  child: Text(vendor.location,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AdminTextStyles.bodyMd()),
+                                ),
+                              ),
                               DataCell(
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(Icons.star, size: 14, color: AdminColors.tertiary),
+                                    Icon(Icons.star, size: 14, color: cs.tertiary),
                                     const SizedBox(width: 4),
-                                    Text(vendor.ratingAvg.toStringAsFixed(1), style: AdminTextStyles.bodyMd(color: AdminColors.onSurface)),
+                                    Text(vendor.ratingAvg.toStringAsFixed(1), style: AdminTextStyles.bodyMd(color: cs.onSurface)),
                                   ],
                                 ),
                               ),
@@ -259,21 +285,21 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
                                       _ActionIconButton(
                                         tooltip: 'Reinstate',
                                         icon: Icons.play_circle_outline,
-                                        color: AdminColors.tertiary,
+                                        color: cs.tertiary,
                                         onPressed: () => _reinstate(vendor),
                                       )
                                     else if (vendor.status == VendorStatus.active)
                                       _ActionIconButton(
                                         tooltip: 'Suspend',
                                         icon: Icons.pause_circle_outline,
-                                        color: AdminColors.warning,
+                                        color: AdminColors.warningFor(cs.brightness),
                                         onPressed: () => _suspend(vendor),
                                       ),
                                     if (vendor.status != VendorStatus.blocked)
                                       _ActionIconButton(
                                         tooltip: 'Block',
                                         icon: Icons.block,
-                                        color: AdminColors.error,
+                                        color: cs.error,
                                         onPressed: () => _block(vendor),
                                       ),
                                   ],
@@ -304,6 +330,7 @@ class _PendingVendorsTabState extends ConsumerState<_PendingVendorsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final applications = ref.watch(applicationsProvider).where((a) => a.stage.isOpen).toList();
     final categories = {for (final a in applications) a.category}.toList()..sort();
 
@@ -337,13 +364,13 @@ class _PendingVendorsTabState extends ConsumerState<_PendingVendorsTab> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                   decoration: BoxDecoration(
-                    border: Border.all(color: AdminColors.outlineVariant),
+                    border: Border.all(color: cs.outlineVariant),
                     borderRadius: BorderRadius.circular(AdminRadius.sm),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.filter_list, size: 18, color: AdminColors.onSurfaceVariant),
+                      Icon(Icons.filter_list, size: 18, color: cs.onSurfaceVariant),
                       const SizedBox(width: 6),
                       Text(_categoryFilter ?? 'Filters', style: AdminTextStyles.labelMd()),
                     ],
@@ -375,6 +402,7 @@ class _PendingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return InkWell(
       borderRadius: BorderRadius.circular(AdminRadius.sm),
       onTap: () => Navigator.of(context).push(
@@ -383,9 +411,9 @@ class _PendingCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AdminColors.surfaceContainerLowest,
+          color: cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(AdminRadius.sm),
-          border: Border.all(color: AdminColors.outlineVariant),
+          border: Border.all(color: cs.outlineVariant),
         ),
         child: Row(
           children: [
@@ -403,7 +431,7 @@ class _PendingCard extends StatelessWidget {
             ),
             Text(relativeAdminTime(application.submittedAt), style: AdminTextStyles.labelSm()),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_right, color: AdminColors.outline),
+            Icon(Icons.chevron_right, color: cs.outline),
           ],
         ),
       ),

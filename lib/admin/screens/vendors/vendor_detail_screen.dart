@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/admin_vendor.dart';
 import '../../providers/admin_providers.dart';
-import '../../theme/admin_colors.dart';
 import '../../theme/admin_text_styles.dart';
 import '../../theme/admin_theme.dart';
 import '../../widgets/confirm_dialog.dart';
@@ -55,6 +54,7 @@ class VendorDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
     final vendors = ref.watch(vendorsProvider);
     AdminVendor? vendor;
     for (final v in vendors) {
@@ -86,9 +86,9 @@ class VendorDetailScreen extends ConsumerWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AdminColors.surfaceContainerLowest,
+              color: cs.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(AdminRadius.md),
-              border: Border.all(color: AdminColors.outlineVariant),
+              border: Border.all(color: cs.outlineVariant),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,7 +126,7 @@ class VendorDetailScreen extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(foregroundColor: AdminColors.error, side: const BorderSide(color: AdminColors.error)),
+                    style: OutlinedButton.styleFrom(foregroundColor: cs.error, side: BorderSide(color: cs.error)),
                     onPressed: () => _block(context, ref, vendor!),
                     child: const Text('Block'),
                   ),

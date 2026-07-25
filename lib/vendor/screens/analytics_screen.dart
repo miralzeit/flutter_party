@@ -4,10 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/business.dart';
 import '../providers/business_providers.dart';
 import '../services/mock_business_stats.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
-import '../theme/app_theme.dart';
 import '../utils/date_format.dart';
+import '../widgets/app_panel.dart';
 import '../widgets/metric_card.dart';
 import 'report_review_screen.dart';
 
@@ -42,7 +41,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Analytics')),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -66,6 +65,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
   Widget _sectionTitle(String text) => Text(text, style: AppTextStyles.headlineMd());
 
   Widget _content(Business business) {
+    final cs = Theme.of(context).colorScheme;
     final stats = generateBusinessStats(business);
     final popular = stats.popular.take(5).toList();
     final totalPopularViews = stats.popular.fold<int>(0, (s, p) => s + p.views);
@@ -96,12 +96,9 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
         if (popular.isEmpty)
           Text('Add services or packages to see what customers view most.', style: AppTextStyles.bodyMd())
         else
-          Container(
+          AppPanel(
+            emphasis: AppPanelEmphasis.tonal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
             child: Column(
               children: [
                 for (var i = 0; i < popular.length; i++)
@@ -109,9 +106,9 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(
                       children: [
-                        Text('${i + 1}', style: AppTextStyles.labelMd(color: AppColors.primary)),
+                        Text('${i + 1}', style: AppTextStyles.labelMd(color: cs.primary)),
                         const SizedBox(width: 12),
-                        Expanded(child: Text(popular[i].name, style: AppTextStyles.bodyMd(color: AppColors.onSurface))),
+                        Expanded(child: Text(popular[i].name, style: AppTextStyles.bodyMd(color: cs.onSurface))),
                         Text('${popular[i].views} views', style: AppTextStyles.labelSm()),
                       ],
                     ),
@@ -168,6 +165,7 @@ class _MonthlyViewsChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final maxValue = monthly.fold(0, (max, point) => point.value > max ? point.value : max);
     final rawInterval = (maxValue / 4).ceilToDouble();
     final interval = rawInterval < 1 ? 1.0 : rawInterval;
@@ -181,7 +179,7 @@ class _MonthlyViewsChart extends StatelessWidget {
             show: true,
             drawVerticalLine: false,
             horizontalInterval: interval,
-            getDrawingHorizontalLine: (_) => const FlLine(color: AppColors.outlineVariant, strokeWidth: 1),
+            getDrawingHorizontalLine: (_) => FlLine(color: cs.outlineVariant, strokeWidth: 1),
           ),
           titlesData: FlTitlesData(
             show: true,
@@ -214,9 +212,9 @@ class _MonthlyViewsChart extends StatelessWidget {
           borderData: FlBorderData(show: false),
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(
-              getTooltipColor: (_) => AppColors.onSurface,
+              getTooltipColor: (_) => cs.onSurface,
               getTooltipItems: (spots) => [
-                for (final spot in spots) LineTooltipItem('${spot.y.toInt()}', AppTextStyles.labelSm(color: AppColors.onPrimary)),
+                for (final spot in spots) LineTooltipItem('${spot.y.toInt()}', AppTextStyles.labelSm(color: cs.onPrimary)),
               ],
             ),
           ),
@@ -224,10 +222,10 @@ class _MonthlyViewsChart extends StatelessWidget {
             LineChartBarData(
               spots: [for (var i = 0; i < monthly.length; i++) FlSpot(i.toDouble(), monthly[i].value.toDouble())],
               isCurved: true,
-              color: AppColors.primary,
+              color: cs.primary,
               barWidth: 3,
               dotData: const FlDotData(show: true),
-              belowBarData: BarAreaData(show: true, color: AppColors.primaryContainer.withValues(alpha: 0.15)),
+              belowBarData: BarAreaData(show: true, color: cs.primaryContainer.withValues(alpha: 0.15)),
             ),
           ],
         ),
@@ -247,13 +245,8 @@ class _ReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.outlineVariant),
-      ),
+    final cs = Theme.of(context).colorScheme;
+    return AppPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -261,8 +254,8 @@ class _ReviewCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 18,
-                backgroundColor: AppColors.primaryContainer.withValues(alpha: 0.2),
-                child: Text(review.initials, style: AppTextStyles.labelMd(color: AppColors.primary)),
+                backgroundColor: cs.primary.withValues(alpha: 0.2),
+                child: Text(review.initials, style: AppTextStyles.labelMd(color: cs.primary)),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -274,7 +267,7 @@ class _ReviewCard extends StatelessWidget {
                     Row(
                       children: [
                         for (var i = 0; i < 5; i++)
-                          Icon(i < review.rating ? Icons.star : Icons.star_border, color: AppColors.tertiary, size: 14),
+                          Icon(i < review.rating ? Icons.star : Icons.star_border, color: cs.tertiary, size: 14),
                         const SizedBox(width: 6),
                         Text(formatLongDate(review.date), style: AppTextStyles.labelSm()),
                       ],
@@ -285,7 +278,7 @@ class _ReviewCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text(review.text, style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
+          Text(review.text, style: AppTextStyles.bodyMd(color: cs.onSurface)),
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerRight,
@@ -293,7 +286,7 @@ class _ReviewCard extends StatelessWidget {
               onPressed: reported ? null : onReport,
               icon: Icon(reported ? Icons.flag : Icons.flag_outlined, size: 16),
               label: Text(reported ? 'Reported' : 'Report Review'),
-              style: TextButton.styleFrom(foregroundColor: reported ? AppColors.outline : AppColors.error),
+              style: TextButton.styleFrom(foregroundColor: reported ? cs.outline : cs.error),
             ),
           ),
         ],

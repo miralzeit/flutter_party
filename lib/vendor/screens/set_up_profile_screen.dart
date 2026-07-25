@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/vendor.dart';
 import '../providers/business_providers.dart';
-import '../theme/app_colors.dart';
 import '../widgets/field_label.dart';
 import '../widgets/photo_upload.dart';
 
@@ -62,7 +61,7 @@ class _SetUpProfileScreenState extends ConsumerState<SetUpProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Edit Personal Information')),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -122,7 +121,7 @@ class _SetUpProfileScreenState extends ConsumerState<SetUpProfileScreen> {
                   const SizedBox(height: 32),
                   ElevatedButton(
                     onPressed: _save,
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+                    style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary),
                     child: const Text('Save'),
                   ),
                 ],

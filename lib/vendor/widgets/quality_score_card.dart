@@ -13,6 +13,7 @@ class QualityScoreHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final percentage = result.percentage;
 
     return Container(
@@ -22,11 +23,11 @@ class QualityScoreHeaderCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primaryContainer],
+          colors: [const Color(0xFF296678), const Color(0xFF17505F)],
         ),
         borderRadius: BorderRadius.circular(AppRadius.lg),
         boxShadow: [
-          BoxShadow(color: AppColors.primary.withValues(alpha: .22), blurRadius: 24, offset: const Offset(0, 12)),
+          BoxShadow(color: cs.primary.withValues(alpha: .22), blurRadius: 24, offset: const Offset(0, 12)),
         ],
       ),
       child: Column(
@@ -34,9 +35,9 @@ class QualityScoreHeaderCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.auto_awesome_rounded, color: AppColors.onPrimary, size: 18),
+              Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 18),
               const SizedBox(width: 8),
-              Text('Business Quality Score', style: AppTextStyles.labelMd(color: AppColors.onPrimary)),
+              Text('Business Quality Score', style: AppTextStyles.labelMd(color: Colors.white)),
             ],
           ),
           const SizedBox(height: 14),
@@ -44,8 +45,8 @@ class QualityScoreHeaderCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text('$percentage', style: AppTextStyles.displayLg(color: AppColors.onPrimary)),
-              Text(' / 100', style: AppTextStyles.headlineMd(color: AppColors.onPrimary.withValues(alpha: .7))),
+              Text('$percentage', style: AppTextStyles.displayLg(color: Colors.white)),
+              Text(' / 100', style: AppTextStyles.headlineMd(color: Colors.white.withValues(alpha: .7))),
             ],
           ),
           const SizedBox(height: 8),
@@ -54,13 +55,13 @@ class QualityScoreHeaderCard extends StatelessWidget {
               for (var i = 0; i < 5; i++)
                 Icon(i < result.starCount ? Icons.star : Icons.star_border, color: AppColors.ratingGold, size: 16),
               const SizedBox(width: 8),
-              Text(result.tierLabel, style: AppTextStyles.labelMd(color: AppColors.onPrimary)),
+              Text(result.tierLabel, style: AppTextStyles.labelMd(color: Colors.white)),
             ],
           ),
           const SizedBox(height: 10),
           Text(
             'More complete than ${result.percentileBeatsVendors}% of vendors.',
-            style: AppTextStyles.bodyMd(color: AppColors.onPrimary.withValues(alpha: .85)),
+            style: AppTextStyles.bodyMd(color: Colors.white.withValues(alpha: .85)),
           ),
           const SizedBox(height: 12),
           ClipRRect(
@@ -90,6 +91,7 @@ class QualityChecklist extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final missing = result.missing;
     final done = result.done;
 
@@ -98,14 +100,14 @@ class QualityChecklist extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.tertiaryContainer.withValues(alpha: 0.10),
+          color: cs.tertiaryContainer.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Row(
           children: [
-            const Icon(Icons.check_circle, color: AppColors.tertiary, size: 18),
+            Icon(Icons.check_circle, color: cs.tertiary, size: 18),
             const SizedBox(width: 10),
-            Expanded(child: Text('Your profile is fully complete!', style: AppTextStyles.labelMd(color: AppColors.tertiary))),
+            Expanded(child: Text('Your profile is fully complete!', style: AppTextStyles.labelMd(color: cs.tertiary))),
           ],
         ),
       );
@@ -113,20 +115,21 @@ class QualityChecklist extends StatelessWidget {
 
     return Column(
       children: [
-        for (final item in missing) _missingRow(item),
-        if (done.isNotEmpty) _completedSummary(done),
+        for (final item in missing) _missingRow(context, item),
+        if (done.isNotEmpty) _completedSummary(context, done),
       ],
     );
   }
 
-  Widget _missingRow(ChecklistItem item) {
+  Widget _missingRow(BuildContext context, ChecklistItem item) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
       ),
       child: InkWell(
         onTap: () => onComplete(item),
@@ -150,7 +153,7 @@ class QualityChecklist extends StatelessWidget {
                             Row(
                               children: [
                                 Expanded(child: Text(item.label, style: AppTextStyles.labelMd())),
-                                Text('+${item.points}', style: AppTextStyles.labelSm(color: AppColors.tertiary)),
+                                Text('+${item.points}', style: AppTextStyles.labelSm(color: cs.tertiary)),
                               ],
                             ),
                             const SizedBox(height: 2),
@@ -159,7 +162,7 @@ class QualityChecklist extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(Icons.chevron_right, size: 18, color: AppColors.outline),
+                      Icon(Icons.chevron_right, size: 18, color: cs.outline),
                     ],
                   ),
                 ),
@@ -171,19 +174,20 @@ class QualityChecklist extends StatelessWidget {
     );
   }
 
-  Widget _completedSummary(List<ChecklistItem> done) {
+  Widget _completedSummary(BuildContext context, List<ChecklistItem> done) {
+    final cs = Theme.of(context).colorScheme;
     return Theme(
-      data: ThemeData(dividerColor: Colors.transparent),
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
         tilePadding: EdgeInsets.zero,
         childrenPadding: const EdgeInsets.only(bottom: 4),
-        iconColor: AppColors.tertiary,
-        collapsedIconColor: AppColors.tertiary,
+        iconColor: cs.tertiary,
+        collapsedIconColor: cs.tertiary,
         title: Row(
           children: [
-            const Icon(Icons.check_circle, color: AppColors.tertiary, size: 16),
+            Icon(Icons.check_circle, color: cs.tertiary, size: 16),
             const SizedBox(width: 8),
-            Text('${done.length} completed', style: AppTextStyles.labelMd(color: AppColors.tertiary)),
+            Text('${done.length} completed', style: AppTextStyles.labelMd(color: cs.tertiary)),
           ],
         ),
         children: [
@@ -192,9 +196,9 @@ class QualityChecklist extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
-                  const Icon(Icons.check, size: 16, color: AppColors.tertiary),
+                  Icon(Icons.check, size: 16, color: cs.tertiary),
                   const SizedBox(width: 8),
-                  Text(item.label, style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
+                  Text(item.label, style: AppTextStyles.bodyMd(color: cs.onSurface)),
                 ],
               ),
             ),

@@ -1,4 +1,5 @@
 import 'dart:math';
+import '../../shared/event_categories.dart';
 import '../models/admin_category.dart';
 import '../models/admin_review.dart';
 import '../models/admin_user.dart';
@@ -16,20 +17,48 @@ class AdminMockData {
 
   static const int totalUsers = 8420;
 
-  static AdminUser admin() => AdminUser(id: 'admin_001', name: 'Jamie Rivera', email: 'jamie.rivera@eventpro.com');
+  static AdminUser admin() => AdminUser(id: 'admin_001', name: 'Jamie Rivera', email: 'jamie.rivera@eventflow.com');
 
-  static List<AdminCategory> categories() => [
-        AdminCategory(id: 'cat_venue', name: 'Venues', description: 'Wedding halls, banquet spaces, and event venues.', icon: 'apartment', displayOrder: 1),
-        AdminCategory(id: 'cat_catering', name: 'Catering', description: 'Full-service catering, buffets, and food stations.', icon: 'restaurant', displayOrder: 2),
-        AdminCategory(id: 'cat_photo', name: 'Photography', description: 'Event photography and videography services.', icon: 'camera', displayOrder: 3),
-        AdminCategory(id: 'cat_entertainment', name: 'Entertainment', description: 'DJs, live bands, and performers.', icon: 'celebration', displayOrder: 4),
-        AdminCategory(id: 'cat_decor', name: 'Decor', description: 'Styling, decor, and floral design.', icon: 'brush', displayOrder: 5),
-        AdminCategory(id: 'cat_flowers', name: 'Flowers', description: 'Bouquets, centerpieces, and floral installations.', icon: 'redeem', displayOrder: 6),
-        AdminCategory(id: 'cat_bakery', name: 'Bakery', description: 'Cakes, desserts, and sweet tables.', icon: 'cake', displayOrder: 7),
-        AdminCategory(id: 'cat_transport', name: 'Transport', description: 'Guest shuttles and luxury transport.', icon: 'sync', displayOrder: 8, isActive: false),
-        AdminCategory(id: 'cat_apparel', name: 'Apparel', description: 'Formalwear and bridal attire.', icon: 'sort', displayOrder: 9),
-        AdminCategory(id: 'cat_other', name: 'Other', description: 'Miscellaneous event services.', icon: 'info', displayOrder: 10),
-      ];
+  /// The category manager is seeded from the single app-wide taxonomy
+  /// ([kEventCategories]) so admin, vendor and customer never disagree on the
+  /// list of categories.
+  static List<AdminCategory> categories() {
+    const iconKeys = {
+      'Halls': 'apartment',
+      'Catering': 'restaurant',
+      'Photography': 'camera',
+      'Makeup': 'face',
+      'Salon': 'salon',
+      'Music': 'music',
+      'Decor': 'brush',
+      'Bakery': 'cake',
+      'Planning': 'event',
+      'Other': 'storefront',
+    };
+    const descriptions = {
+      'Halls': 'Wedding halls, banquet spaces, and event venues.',
+      'Catering': 'Full-service catering, buffets, and food stations.',
+      'Photography': 'Event photography and videography services.',
+      'Makeup': 'Bridal makeup, hair, and beauty styling.',
+      'Salon': 'Hair, beauty, and grooming services.',
+      'Music': 'DJs, live bands, and performers.',
+      'Decor': 'Styling, florals, and event decoration.',
+      'Bakery': 'Cakes, desserts, and sweet tables.',
+      'Planning': 'Full planning and day-of coordination.',
+      'Other': 'Miscellaneous event services.',
+    };
+    var order = 0;
+    return [
+      for (final category in kEventCategories)
+        AdminCategory(
+          id: 'cat_${category.label.toLowerCase()}',
+          name: category.label,
+          description: descriptions[category.label] ?? '',
+          icon: iconKeys[category.label] ?? 'storefront',
+          displayOrder: ++order,
+        ),
+    ];
+  }
 
   static List<AdminVendor> vendors() => [
         AdminVendor(
@@ -46,7 +75,7 @@ class AdminMockData {
         AdminVendor(
           id: 'v_002',
           businessName: 'Midnight Soundscapes',
-          category: 'Entertainment',
+          category: 'Music',
           subcategory: 'DJ',
           city: 'Seattle',
           state: 'WA',
@@ -57,7 +86,7 @@ class AdminMockData {
         AdminVendor(
           id: 'v_003',
           businessName: 'Sonic Horizon Audio',
-          category: 'Entertainment',
+          category: 'Music',
           subcategory: 'DJ',
           city: 'Seattle',
           state: 'WA',
@@ -83,7 +112,7 @@ class AdminMockData {
           id: 'app_101',
           vendorId: 'pending_v_101',
           businessName: 'Aura Floral Design',
-          category: 'Flowers',
+          category: 'Decor',
           city: 'Bethlehem',
           neighborhood: 'Heritage Mile',
           stage: ApplicationStage.systemVerified,
@@ -110,7 +139,7 @@ class AdminMockData {
           id: 'app_102',
           vendorId: 'pending_v_102',
           businessName: 'Grand Hall Bethlehem',
-          category: 'Venues',
+          category: 'Halls',
           city: 'Bethlehem',
           neighborhood: 'Heritage Mile',
           stage: ApplicationStage.submitted,
@@ -120,7 +149,7 @@ class AdminMockData {
           id: 'app_103',
           vendorId: 'pending_v_103',
           businessName: 'Modern Beats DJ',
-          category: 'Entertainment',
+          category: 'Music',
           city: 'New York',
           neighborhood: 'Brooklyn Heights',
           stage: ApplicationStage.submitted,
@@ -130,7 +159,7 @@ class AdminMockData {
           id: 'app_104',
           vendorId: 'pending_v_104',
           businessName: 'Premium Event Venue',
-          category: 'Venues',
+          category: 'Halls',
           city: 'London',
           neighborhood: 'Chelsea District',
           stage: ApplicationStage.systemVerified,
@@ -140,7 +169,7 @@ class AdminMockData {
           id: 'app_105',
           vendorId: 'pending_v_105',
           businessName: 'Skyline Terrace Events',
-          category: 'Venues',
+          category: 'Halls',
           city: 'San Francisco',
           neighborhood: 'SoMa',
           stage: ApplicationStage.submitted,

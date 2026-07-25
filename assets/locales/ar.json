@@ -1,7 +1,7 @@
 {
   "common": {
-    "app_name": "إيفرغرين إيفنتس",
-    "eventflow": "إيفنت فلو",
+    "app_name": "حفلة",
+    "eventflow": "حفلة",
     "save": "حفظ",
     "cancel": "إلغاء",
     "back": "رجوع",
@@ -115,10 +115,10 @@
     "task_required": "أدخل اسم المهمة أولاً."
   },
   "chat": {
-    "assistant_name": "مساعد إيفرغرين",
+    "assistant_name": "مساعد حفلة",
     "online": "متصل",
     "today": "اليوم",
-    "intro": "مرحباً! أنا مساعد إيفرغرين. هل تحتاج مساعدة في العثور على القاعة المناسبة أو إدارة الميزانية أو اختيار باقة الضيافة؟ اسألني أي شيء!",
+    "intro": "مرحباً! أنا مساعد حفلة. هل تحتاج مساعدة في العثور على القاعة المناسبة أو إدارة الميزانية أو اختيار باقة الضيافة؟ اسألني أي شيء!",
     "quick_venue": "اقترح قاعة في بيت لحم",
     "quick_budget": "ساعدني في تخطيط الميزانية",
     "quick_catering": "قارن باقات الضيافة",
@@ -152,8 +152,8 @@
     "terms": "شروط الخدمة",
     "privacy": "سياسة الخصوصية",
     "logout": "تسجيل الخروج",
-    "version": "تطبيق إيفرغرين إيفنتس v2.4.1",
-    "copyright": "© 2024 حلول إيفرغرين لتخطيط المناسبات. جميع الحقوق محفوظة."
+    "version": "تطبيق حفلة v2.4.1",
+    "copyright": "© 2024 حفلة. جميع الحقوق محفوظة."
   },
   "editProfile": {
     "back": "العودة إلى الملف",
@@ -212,7 +212,7 @@
     "quote_submission": "تقديم عرض",
     "quote_submission_desc": "تنبيه عند إرسال مزود لاقتراح جديد",
     "platform_updates": "تحديثات المنصة",
-    "platform_updates_desc": "أخبار عن ميزات إيفرغرين وتحديثات الأمان.",
+    "platform_updates_desc": "أخبار عن ميزات حفلة وتحديثات الأمان.",
     "product_features": "ميزات المنتج",
     "product_features_desc": "كن أول من يعرف عن الأدوات الجديدة",
     "saved": "تم حفظ تفضيلات الإشعارات.",
@@ -223,5 +223,39 @@
     "subtitle": "فريق الدعم متاح 24/7 لمساعدتك في احتياجات مناسبتك المستدامة.",
     "contact": "اتصل بالدعم",
     "live_chat": "الدردشة المباشرة"
+  },
+  "vendor": {
+    "profile_title": "الملف الشخصي",
+    "your_name": "اسمك",
+    "complete_profile": "اضغط لإكمال ملفك الشخصي",
+    "account": "الحساب",
+    "edit_profile": "تعديل الملف",
+    "notifications": "الإشعارات",
+    "change_password": "تغيير كلمة المرور",
+    "businesses": "الأنشطة التجارية",
+    "manage_businesses": "إدارة الأنشطة التجارية",
+    "business_count": "نشاط تجاري واحد",
+    "business_count_plural": "{count} أنشطة تجارية",
+    "preferences": "التفضيلات",
+    "language": "اللغة",
+    "language_english": "English",
+    "language_arabic": "العربية",
+    "currency": "العملة",
+    "appearance": "المظهر",
+    "appearance_light": "فاتح",
+    "appearance_dark": "داكن",
+    "appearance_system": "تلقائي",
+    "legal": "قانوني",
+    "terms": "شروط الخدمة",
+    "privacy": "سياسة الخصوصية",
+    "community_guidelines": "إرشادات المجتمع",
+    "log_out": "تسجيل الخروج",
+    "delete_account": "حذف الحساب",
+    "logout_confirm_body": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+    "delete_confirm_body": "هذا يحذف حسابك وجميع الأنشطة التجارية والخدمات والباقات نهائياً. لا يمكن التراجع عن هذا.",
+    "delete_confirm_continue": "متابعة",
+    "delete_final_title": "هل أنت متأكد تماماً؟",
+    "delete_final_body": "لا حاجة لكتابة أي شيء في هذا العرض التوضيحي — التأكيد هنا يحذف حسابك فوراً.",
+    "delete_final_confirm": "احذف حسابي"
   }
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/admin_colors.dart';
 import '../theme/admin_text_styles.dart';
 
 /// Confirmation modal required before any destructive/high-impact action
@@ -21,7 +20,7 @@ Future<bool> showAdminConfirmDialog(
       actions: [
         TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: destructive ? AdminColors.error : AdminColors.primary),
+          style: FilledButton.styleFrom(backgroundColor: destructive ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary),
           onPressed: () => Navigator.of(dialogContext).pop(true),
           child: Text(confirmLabel),
         ),
@@ -70,7 +69,7 @@ Future<String?> showAdminReasonDialog(
         actions: [
           TextButton(onPressed: () => Navigator.of(dialogContext).pop(null), child: const Text('Cancel')),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: destructive ? AdminColors.error : AdminColors.primary),
+            style: FilledButton.styleFrom(backgroundColor: destructive ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary),
             onPressed: () {
               if (reasonRequired && controller.text.trim().isEmpty) {
                 setState(() => error = 'Please provide a reason.');

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/business.dart';
 import '../../providers/business_providers.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/status_pill.dart';
@@ -50,7 +49,7 @@ class ManageBusinessesScreen extends ConsumerWidget {
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('Delete', style: TextStyle(color: AppColors.error)),
+            child: Text('Delete', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),
@@ -67,6 +66,7 @@ class ManageBusinessesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
     final businesses = ref.watch(businessesProvider);
 
     return Scaffold(
@@ -80,7 +80,7 @@ class ManageBusinessesScreen extends ConsumerWidget {
           ),
         ],
       ),
-      backgroundColor: AppColors.background,
+      backgroundColor: cs.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -101,13 +101,13 @@ class ManageBusinessesScreen extends ConsumerWidget {
                       return Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLowest,
+                          color: cs.surfaceContainerLowest,
                           borderRadius: BorderRadius.circular(AppRadius.md),
-                          border: Border.all(color: AppColors.outlineVariant),
+                          border: Border.all(color: cs.outlineVariant),
                         ),
                         child: Row(
                           children: [
-                            Icon(businessCategoryIcon(business.category), color: AppColors.primary),
+                            Icon(businessCategoryIcon(business.category), color: cs.primary),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -120,7 +120,7 @@ class ManageBusinessesScreen extends ConsumerWidget {
                               ),
                             ),
                             PopupMenuButton<_BusinessAction>(
-                              icon: const Icon(Icons.more_vert, color: AppColors.outline),
+                              icon: Icon(Icons.more_vert, color: cs.outline),
                               onSelected: (action) {
                                 switch (action) {
                                   case _BusinessAction.rename:
@@ -143,8 +143,8 @@ class ManageBusinessesScreen extends ConsumerWidget {
                                 PopupMenuItem(
                                   value: _BusinessAction.delete,
                                   child: ListTile(
-                                    leading: Icon(Icons.delete_outline, color: AppColors.error),
-                                    title: Text('Delete', style: TextStyle(color: AppColors.error)),
+                                    leading: Icon(Icons.delete_outline, color: cs.error),
+                                    title: Text('Delete', style: TextStyle(color: cs.error)),
                                   ),
                                 ),
                               ],

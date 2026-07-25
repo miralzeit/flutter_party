@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/business.dart';
 import '../providers/business_providers.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import 'add_edit_service_screen.dart';
@@ -40,6 +39,7 @@ class _ServicesPackagesScreenState extends ConsumerState<ServicesPackagesScreen>
   }
 
   void _openAddSheet(Business business) {
+    final cs = Theme.of(context).colorScheme;
     showModalBottomSheet<void>(
       context: context,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
@@ -48,7 +48,7 @@ class _ServicesPackagesScreenState extends ConsumerState<ServicesPackagesScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.room_service_outlined, color: AppColors.primary),
+              leading: Icon(Icons.room_service_outlined, color: cs.primary),
               title: const Text('Add Service'),
               onTap: () {
                 Navigator.of(sheetContext).pop();
@@ -56,7 +56,7 @@ class _ServicesPackagesScreenState extends ConsumerState<ServicesPackagesScreen>
               },
             ),
             ListTile(
-              leading: const Icon(Icons.card_giftcard_outlined, color: AppColors.primary),
+              leading: Icon(Icons.card_giftcard_outlined, color: cs.primary),
               title: const Text('Create Package'),
               onTap: () {
                 Navigator.of(sheetContext).pop();
@@ -144,7 +144,7 @@ class _ServicesPackagesScreenState extends ConsumerState<ServicesPackagesScreen>
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('Delete', style: TextStyle(color: AppColors.error)),
+            child: Text('Delete', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),
@@ -168,7 +168,7 @@ class _ServicesPackagesScreenState extends ConsumerState<ServicesPackagesScreen>
             ),
         ],
       ),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -188,6 +188,7 @@ class _ServicesPackagesScreenState extends ConsumerState<ServicesPackagesScreen>
       );
 
   Widget _content(Business business) {
+    final cs = Theme.of(context).colorScheme;
     final categories = {for (final s in business.services) if (s.category.isNotEmpty) s.category}.toList()..sort();
     final chips = [_allFilter, ...categories, if (business.packages.isNotEmpty) _packagesFilter];
 
@@ -217,11 +218,11 @@ class _ServicesPackagesScreenState extends ConsumerState<ServicesPackagesScreen>
                   label: Text(chip),
                   selected: selected,
                   onSelected: (_) => setState(() => _filter = chip),
-                  selectedColor: AppColors.primaryContainer.withValues(alpha: 0.2),
-                  labelStyle: AppTextStyles.labelSm(color: selected ? AppColors.primary : AppColors.onSurfaceVariant),
+                  selectedColor: cs.primaryContainer.withValues(alpha: 0.2),
+                  labelStyle: AppTextStyles.labelSm(color: selected ? cs.primary : cs.onSurfaceVariant),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.full),
-                    side: BorderSide(color: selected ? AppColors.primary : AppColors.outlineVariant),
+                    side: BorderSide(color: selected ? cs.primary : cs.outlineVariant),
                   ),
                 );
               },
@@ -264,7 +265,7 @@ class _ServicesPackagesScreenState extends ConsumerState<ServicesPackagesScreen>
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: ElevatedButton(
               onPressed: widget.onFinish,
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+              style: ElevatedButton.styleFrom(backgroundColor: cs.primary),
               child: const Text('Finish'),
             ),
           ),
@@ -287,7 +288,7 @@ class _ServicesPackagesScreenState extends ConsumerState<ServicesPackagesScreen>
             const SizedBox(height: 20),
             ElevatedButton.icon(
               onPressed: () => _addService(business),
-              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+              style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary),
               icon: const Icon(Icons.add),
               label: const Text('Add Service'),
             ),
@@ -298,9 +299,9 @@ class _ServicesPackagesScreenState extends ConsumerState<ServicesPackagesScreen>
   }
 }
 
-Widget _mutedItalic(String text) => Text(
+Widget _mutedItalic(String text, ColorScheme cs) => Text(
       text,
-      style: AppTextStyles.labelSm(color: AppColors.outline).copyWith(fontStyle: FontStyle.italic),
+      style: AppTextStyles.labelSm(color: cs.outline).copyWith(fontStyle: FontStyle.italic),
     );
 
 class _ServiceCard extends StatelessWidget {
@@ -313,15 +314,16 @@ class _ServiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onEdit,
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLowest,
+          color: cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: AppColors.outlineVariant),
+          border: Border.all(color: cs.outlineVariant),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,10 +332,10 @@ class _ServiceCard extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: AppColors.primaryContainer.withValues(alpha: 0.12),
+                color: cs.primaryContainer.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(AppRadius.dflt),
               ),
-              child: const Icon(Icons.room_service_outlined, color: AppColors.primary),
+              child: Icon(Icons.room_service_outlined, color: cs.primary),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -344,8 +346,8 @@ class _ServiceCard extends StatelessWidget {
                     children: [
                       Expanded(child: Text(service.name, style: AppTextStyles.labelMd())),
                       service.price != null
-                          ? Text('${service.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelMd(color: AppColors.onSurface))
-                          : _mutedItalic('Tap to set a base price'),
+                          ? Text('${service.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelMd(color: cs.onSurface))
+                          : _mutedItalic('Tap to set a base price', cs),
                     ],
                   ),
                   if (service.category.isNotEmpty) ...[
@@ -355,13 +357,13 @@ class _ServiceCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   service.description.isNotEmpty
                       ? Text(service.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.labelSm())
-                      : _mutedItalic('Tap to add a description'),
+                      : _mutedItalic('Tap to add a description', cs),
                 ],
               ),
             ),
             PopupMenuButton<_CardAction>(
               padding: EdgeInsets.zero,
-              icon: const Icon(Icons.more_vert, size: 20, color: AppColors.outline),
+              icon: Icon(Icons.more_vert, size: 20, color: cs.outline),
               onSelected: (action) {
                 switch (action) {
                   case _CardAction.edit:
@@ -372,12 +374,12 @@ class _ServiceCard extends StatelessWidget {
                     onDelete();
                 }
               },
-              itemBuilder: (context) => const [
-                PopupMenuItem(value: _CardAction.edit, child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
-                PopupMenuItem(value: _CardAction.preview, child: ListTile(leading: Icon(Icons.visibility_outlined), title: Text('Preview'))),
+              itemBuilder: (context) => [
+                const PopupMenuItem(value: _CardAction.edit, child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
+                const PopupMenuItem(value: _CardAction.preview, child: ListTile(leading: Icon(Icons.visibility_outlined), title: Text('Preview'))),
                 PopupMenuItem(
                   value: _CardAction.delete,
-                  child: ListTile(leading: Icon(Icons.delete_outline, color: AppColors.error), title: Text('Delete', style: TextStyle(color: AppColors.error))),
+                  child: ListTile(leading: Icon(Icons.delete_outline, color: cs.error), title: Text('Delete', style: TextStyle(color: cs.error))),
                 ),
               ],
             ),
@@ -402,6 +404,7 @@ class _PackageCard extends StatelessWidget {
     final shown = package.includedServices.take(maxShown).toList();
     final remaining = package.includedServices.length - shown.length;
     final savings = package.savings;
+    final cs = Theme.of(context).colorScheme;
 
     return InkWell(
       onTap: onEdit,
@@ -409,9 +412,9 @@ class _PackageCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLowest,
+          color: cs.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: AppColors.outlineVariant),
+          border: Border.all(color: cs.outlineVariant),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,11 +423,11 @@ class _PackageCard extends StatelessWidget {
               children: [
                 Expanded(child: Text(package.name, style: AppTextStyles.labelMd())),
                 package.price != null
-                    ? Text('${package.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelMd(color: AppColors.onSurface))
-                    : _mutedItalic('Tap to set a price'),
+                    ? Text('${package.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelMd(color: cs.onSurface))
+                    : _mutedItalic('Tap to set a price', cs),
                 PopupMenuButton<_CardAction>(
                   padding: EdgeInsets.zero,
-                  icon: const Icon(Icons.more_vert, size: 20, color: AppColors.outline),
+                  icon: Icon(Icons.more_vert, size: 20, color: cs.outline),
                   onSelected: (action) {
                     switch (action) {
                       case _CardAction.edit:
@@ -435,12 +438,12 @@ class _PackageCard extends StatelessWidget {
                         onDelete();
                     }
                   },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(value: _CardAction.edit, child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
-                    PopupMenuItem(value: _CardAction.preview, child: ListTile(leading: Icon(Icons.visibility_outlined), title: Text('Preview'))),
+                  itemBuilder: (context) => [
+                    const PopupMenuItem(value: _CardAction.edit, child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Edit'))),
+                    const PopupMenuItem(value: _CardAction.preview, child: ListTile(leading: Icon(Icons.visibility_outlined), title: Text('Preview'))),
                     PopupMenuItem(
                       value: _CardAction.delete,
-                      child: ListTile(leading: Icon(Icons.delete_outline, color: AppColors.error), title: Text('Delete', style: TextStyle(color: AppColors.error))),
+                      child: ListTile(leading: Icon(Icons.delete_outline, color: cs.error), title: Text('Delete', style: TextStyle(color: cs.error))),
                     ),
                   ],
                 ),
@@ -454,15 +457,15 @@ class _PackageCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: AppColors.tertiaryContainer.withValues(alpha: 0.12),
+                      color: cs.tertiaryContainer.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
-                    child: Text('Save ${savings.toStringAsFixed(0)} ILS', style: AppTextStyles.labelSm(color: AppColors.tertiary)),
+                    child: Text('Save ${savings.toStringAsFixed(0)} ILS', style: AppTextStyles.labelSm(color: cs.tertiary)),
                   ),
                 ),
               ),
             if (shown.isEmpty)
-              _mutedItalic('No services attached yet.')
+              _mutedItalic('No services attached yet.', cs)
             else
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -476,9 +479,9 @@ class _PackageCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 2),
                         child: Row(
                           children: [
-                            const Icon(Icons.check_circle, color: AppColors.tertiary, size: 16),
+                            Icon(Icons.check_circle, color: cs.tertiary, size: 16),
                             const SizedBox(width: 6),
-                            Text(service.name, style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
+                            Text(service.name, style: AppTextStyles.bodyMd(color: cs.onSurface)),
                           ],
                         ),
                       ),

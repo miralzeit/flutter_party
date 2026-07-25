@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../legal/legal_document_screen.dart';
+import '../../../legal/legal_documents.dart';
 import '../../models/vendor.dart';
 import '../../providers/business_providers.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-import '../../theme/app_theme.dart';
+import '../../../theme/theme_mode_provider.dart';
+import '../../../user/l10n/app_localizations.dart';
+import '../../../user/providers/locale_provider.dart';
 import '../login_register_screen.dart';
 import '../set_up_profile_screen.dart';
 import 'change_password_screen.dart';
@@ -23,17 +26,19 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _notificationsEnabled = true;
-  String _language = 'English';
+  String _currency = 'ILS';
+
+  static const _currencyOptions = ['ILS', 'USD', 'EUR', 'JOD'];
 
   void _logout() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Log Out'),
-        content: const Text('Are you sure you want to log out?'),
+        title: Text(context.tr('vendor.log_out')),
+        content: Text(context.tr('vendor.logout_confirm_body')),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Log Out')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.tr('common.cancel'))),
+          TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(context.tr('vendor.log_out'))),
         ],
       ),
     );
@@ -44,15 +49,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final firstConfirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete Account', style: TextStyle(color: AppColors.error)),
-        content: const Text(
-          'This permanently deletes your account, all businesses, services and packages. This cannot be undone.',
-        ),
+        title: Text(context.tr('vendor.delete_account'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        content: Text(context.tr('vendor.delete_confirm_body')),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.tr('common.cancel'))),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('Continue', style: TextStyle(color: AppColors.error)),
+            child: Text(context.tr('vendor.delete_confirm_continue'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),
@@ -62,13 +65,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final secondConfirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Are you absolutely sure?', style: TextStyle(color: AppColors.error)),
-        content: const Text('Type nothing needed for this demo — confirming here deletes your account immediately.'),
+        title: Text(context.tr('vendor.delete_final_title'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        content: Text(context.tr('vendor.delete_final_body')),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.tr('common.cancel'))),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('Delete My Account', style: TextStyle(color: AppColors.error)),
+            child: Text(context.tr('vendor.delete_final_confirm'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),
@@ -94,85 +97,173 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => SetUpProfileScreen(initial: vendor)));
   }
 
+  void _openLegal(LegalDocument document) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => LegalDocumentScreen(document: document)));
+  }
+
+  String _appearanceLabel(ThemeMode mode) => switch (mode) {
+        ThemeMode.dark => context.tr('vendor.appearance_dark'),
+        ThemeMode.light => context.tr('vendor.appearance_light'),
+        ThemeMode.system => context.tr('vendor.appearance_system'),
+      };
+
+  void _pickCurrency() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final code in _currencyOptions)
+              ListTile(
+                title: Text(code, style: AppTextStyles.labelMd()),
+                trailing: _currency == code ? Icon(Icons.check_rounded, color: Theme.of(context).colorScheme.primary) : null,
+                onTap: () {
+                  setState(() => _currency = code);
+                  Navigator.of(sheetContext).pop();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _pickAppearance() {
+    final current = ref.read(appThemeModeProvider);
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final option in [
+              (ThemeMode.light, context.tr('vendor.appearance_light')),
+              (ThemeMode.dark, context.tr('vendor.appearance_dark')),
+              (ThemeMode.system, context.tr('vendor.appearance_system')),
+            ])
+              ListTile(
+                title: Text(option.$2, style: AppTextStyles.labelMd()),
+                trailing: current == option.$1 ? Icon(Icons.check_rounded, color: Theme.of(context).colorScheme.primary) : null,
+                onTap: () {
+                  ref.read(appThemeModeProvider.notifier).setThemeMode(option.$1);
+                  Navigator.of(sheetContext).pop();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final vendor = ref.watch(vendorProvider);
     final businesses = ref.watch(businessesProvider);
+    final locale = ref.watch(appLocaleProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
-      backgroundColor: AppColors.background,
+      appBar: AppBar(title: Text(context.tr('vendor.profile_title'))),
+      backgroundColor: cs.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
+            constraints: const BoxConstraints(maxWidth: 480),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
-                _profileHeader(vendor),
-                const SizedBox(height: 20),
-                _sectionLabel('Personal Information'),
-                _infoCard(vendor),
-                const SizedBox(height: 12),
-                _sectionLabel('Businesses'),
-                _card([
-                  ListTile(
-                    leading: const Icon(Icons.storefront_outlined, color: AppColors.primary),
-                    title: Text('Manage Businesses', style: AppTextStyles.labelMd()),
-                    subtitle: Text('${businesses.length} business${businesses.length == 1 ? '' : 'es'}', style: AppTextStyles.bodyMd()),
-                    trailing: const Icon(Icons.chevron_right, color: AppColors.outline),
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ManageBusinessesScreen())),
+                _topCard(vendor),
+                _label(context.tr('vendor.account')),
+                _groupCard([
+                  _navRow(
+                    icon: Icons.person_outline_rounded,
+                    title: context.tr('vendor.edit_profile'),
+                    onTap: vendor == null ? null : () => _editProfile(vendor),
                   ),
-                ]),
-                const SizedBox(height: 12),
-                _sectionLabel('App Settings'),
-                _card([
-                  SwitchListTile(
-                    secondary: const Icon(Icons.notifications_outlined, color: AppColors.primary),
-                    title: Text('Notifications', style: AppTextStyles.labelMd()),
+                  _insetDivider(cs),
+                  _switchRow(
+                    icon: Icons.notifications_none_rounded,
+                    title: context.tr('vendor.notifications'),
                     value: _notificationsEnabled,
                     onChanged: (value) => setState(() => _notificationsEnabled = value),
                   ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.language_outlined, color: AppColors.primary),
-                    title: Text('Language', style: AppTextStyles.labelMd()),
-                    subtitle: Text(_language, style: AppTextStyles.bodyMd()),
-                    trailing: const Icon(Icons.chevron_right, color: AppColors.outline),
+                  _insetDivider(cs),
+                  _navRow(
+                    icon: Icons.lock_outline_rounded,
+                    title: context.tr('vendor.change_password'),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
+                    ),
+                  ),
+                ]),
+                _label(context.tr('vendor.businesses')),
+                _groupCard([
+                  _navRow(
+                    icon: Icons.storefront_outlined,
+                    title: context.tr('vendor.manage_businesses'),
+                    subtitle: context.tr(
+                      businesses.length == 1
+                          ? 'vendor.business_count'
+                          : 'vendor.business_count_plural',
+                      {'count': businesses.length},
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const ManageBusinessesScreen()),
+                    ),
+                  ),
+                ]),
+                _label(context.tr('vendor.preferences')),
+                _groupCard([
+                  _navRow(
+                    icon: Icons.language_rounded,
+                    title: context.tr('vendor.language'),
+                    trailing: _valueTrailing(context.tr(locale.languageCode == 'ar'
+                        ? 'vendor.language_arabic'
+                        : 'vendor.language_english')),
                     onTap: () async {
-                      final selected = await Navigator.of(context).push<String>(
-                        MaterialPageRoute(builder: (_) => LanguageSettingsScreen(current: _language)),
+                      final code = await Navigator.of(context).push<String>(
+                        MaterialPageRoute(
+                          builder: (_) => LanguageSettingsScreen(
+                              current: locale.languageCode),
+                        ),
                       );
-                      if (selected != null) setState(() => _language = selected);
+                      if (code != null && mounted) {
+                        await ref
+                            .read(appLocaleProvider.notifier)
+                            .setLocale(Locale(code));
+                      }
                     },
                   ),
-                ]),
-                const SizedBox(height: 12),
-                _sectionLabel('Security'),
-                _card([
-                  ListTile(
-                    leading: const Icon(Icons.lock_outline, color: AppColors.primary),
-                    title: Text('Change Password', style: AppTextStyles.labelMd()),
-                    trailing: const Icon(Icons.chevron_right, color: AppColors.outline),
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChangePasswordScreen())),
+                  _insetDivider(cs),
+                  _navRow(
+                    icon: Icons.credit_card_rounded,
+                    title: context.tr('vendor.currency'),
+                    trailing: _valueTrailing(_currency),
+                    onTap: _pickCurrency,
+                  ),
+                  _insetDivider(cs),
+                  _navRow(
+                    icon: Icons.brightness_6_rounded,
+                    title: context.tr('vendor.appearance'),
+                    trailing: _valueTrailing(_appearanceLabel(ref.watch(appThemeModeProvider))),
+                    onTap: _pickAppearance,
                   ),
                 ]),
-                const SizedBox(height: 12),
-                _sectionLabel('Account Actions'),
-                _card([
-                  ListTile(
-                    leading: const Icon(Icons.logout, color: AppColors.onSurface),
-                    title: Text('Log Out', style: AppTextStyles.labelMd()),
-                    onTap: _logout,
-                  ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: Icon(Icons.delete_forever_outlined, color: AppColors.error),
-                    title: Text('Delete Account', style: AppTextStyles.labelMd(color: AppColors.error)),
-                    onTap: _deleteAccount,
-                  ),
+                _label(context.tr('vendor.legal')),
+                _groupCard([
+                  _navRow(icon: Icons.description_outlined, title: context.tr('vendor.terms'), onTap: () => _openLegal(termsOfService)),
+                  _insetDivider(cs),
+                  _navRow(icon: Icons.shield_outlined, title: context.tr('vendor.privacy'), onTap: () => _openLegal(privacyPolicy)),
+                  _insetDivider(cs),
+                  _navRow(icon: Icons.groups_outlined, title: context.tr('vendor.community_guidelines'), onTap: () => _openLegal(communityGuidelines)),
                 ]),
                 const SizedBox(height: 24),
+                _groupCard([
+                  _centerActionRow(context.tr('vendor.log_out'), _logout),
+                  Divider(height: 1, thickness: 1, color: cs.outlineVariant),
+                  _centerActionRow(context.tr('vendor.delete_account'), _deleteAccount),
+                ]),
               ],
             ),
           ),
@@ -181,127 +272,162 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _profileHeader(Vendor? vendor) {
-    final name = vendor?.fullName.isNotEmpty == true ? vendor!.fullName : 'Your Name';
-    final bio = vendor?.bio.trim() ?? '';
+  // ---- Minimal / iOS-style building blocks (matching the customer profile) ----
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: const BoxDecoration(color: AppColors.surfaceContainerLowest, shape: BoxShape.circle),
-            child: Icon(
-              vendor?.hasPhoto == true ? Icons.check_circle : Icons.person,
-              color: vendor?.hasPhoto == true ? AppColors.tertiary : AppColors.outline,
-              size: 30,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: AppTextStyles.headlineMd()),
-                const SizedBox(height: 4),
-                Text(
-                  bio.isNotEmpty ? bio : 'No bio added yet.',
-                  style: AppTextStyles.bodyMd(color: bio.isNotEmpty ? AppColors.onSurfaceVariant : AppColors.outline),
+  Widget _topCard(Vendor? vendor) {
+    final cs = Theme.of(context).colorScheme;
+    final name = vendor?.fullName.isNotEmpty == true ? vendor!.fullName : context.tr('vendor.your_name');
+    final email = vendor?.email.trim() ?? '';
+    return _groupCard([
+      InkWell(
+        onTap: vendor == null ? null : () => _editProfile(vendor),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(color: cs.surfaceContainerHighest, shape: BoxShape.circle),
+                child: Icon(
+                  vendor?.hasPhoto == true ? Icons.check_circle : Icons.person_rounded,
+                  color: vendor?.hasPhoto == true ? cs.tertiary : cs.primary,
+                  size: 30,
                 ),
-                if (vendor?.city.isNotEmpty == true) ...[
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      const Icon(Icons.location_on_outlined, size: 14, color: AppColors.outline),
-                      const SizedBox(width: 4),
-                      Text(vendor!.city, style: AppTextStyles.labelSm()),
-                    ],
-                  ),
-                ],
-              ],
-            ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: AppTextStyles.labelMd(color: cs.onSurface).copyWith(fontSize: 17, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      email.isEmpty ? context.tr('vendor.complete_profile') : email,
+                      style: AppTextStyles.bodyMd(color: cs.onSurfaceVariant).copyWith(fontSize: 14),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: cs.outline),
+            ],
           ),
-          IconButton(
-            onPressed: vendor == null ? null : () => _editProfile(vendor),
-            icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
-            tooltip: 'Edit Profile',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _infoCard(Vendor? vendor) {
-    return _card([
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Column(
-          children: [
-            _infoRow(Icons.badge_outlined, 'Full Name', vendor?.fullName ?? ''),
-            _infoRow(Icons.email_outlined, 'Email', vendor?.email ?? ''),
-            _infoRow(Icons.call_outlined, 'Phone', vendor?.phone ?? ''),
-            _infoRow(Icons.chat_outlined, 'WhatsApp', vendor?.whatsapp ?? ''),
-            _infoRow(Icons.location_city_outlined, 'City', vendor?.city ?? ''),
-            _infoRow(Icons.info_outline, 'Bio', vendor?.bio ?? '', isLast: true),
-          ],
         ),
       ),
     ]);
   }
 
-  Widget _infoRow(IconData icon, String label, String value, {bool isLast = false}) {
-    final hasValue = value.trim().isNotEmpty;
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 18, color: AppColors.primary),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: AppTextStyles.labelSm()),
+  Widget _label(String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(10, 26, 10, 8),
+        child: Text(
+          text.toUpperCase(),
+          style: AppTextStyles.labelSm(color: Theme.of(context).colorScheme.onSurfaceVariant).copyWith(letterSpacing: 0.5),
+        ),
+      );
+
+  Widget _groupCard(List<Widget> children) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.7)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: children),
+      );
+  }
+
+  static Widget _insetDivider(ColorScheme cs) =>
+      Divider(height: 1, thickness: 1, indent: 52, color: cs.outlineVariant);
+
+  Widget _navRow({
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    Widget? trailing,
+    VoidCallback? onTap,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, color: cs.primary, size: 22),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTextStyles.labelMd(color: cs.onSurface).copyWith(fontSize: 16, fontWeight: FontWeight.w500),
+                  ),
+                  if (subtitle != null) ...[
                     const SizedBox(height: 2),
-                    Text(
-                      hasValue ? value : 'Not added',
-                      style: AppTextStyles.bodyMd(color: hasValue ? AppColors.onSurface : AppColors.outline),
-                    ),
+                    Text(subtitle, style: AppTextStyles.bodyMd(color: cs.onSurfaceVariant).copyWith(fontSize: 13)),
                   ],
-                ),
+                ],
               ),
-            ],
+            ),
+            trailing ?? Icon(Icons.chevron_right_rounded, color: cs.outline),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _switchRow({
+    required IconData icon,
+    required String title,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+      child: Row(
+        children: [
+          Icon(icon, color: cs.primary, size: 22),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              title,
+              style: AppTextStyles.labelMd(color: cs.onSurface).copyWith(fontSize: 16, fontWeight: FontWeight.w500),
+            ),
+          ),
+          Switch(value: value, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+
+  Widget _valueTrailing(String text) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(text, style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.onSurfaceVariant).copyWith(fontSize: 15)),
+          const SizedBox(width: 2),
+          Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.outline),
+        ],
+      );
+
+  Widget _centerActionRow(String text, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Center(
+          child: Text(
+            text,
+            style: AppTextStyles.labelMd(color: Theme.of(context).colorScheme.error).copyWith(fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ),
-        if (!isLast) const Divider(height: 1),
-      ],
-    );
-  }
-
-  Widget _card(List<Widget> children) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(children: children),
     );
   }
-
-  Widget _sectionLabel(String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-        child: Text(text, style: AppTextStyles.labelSm(color: AppColors.primary)),
-      );
 }

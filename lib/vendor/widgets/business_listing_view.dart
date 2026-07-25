@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/business.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import 'package_card_customer_view.dart';
@@ -17,10 +16,25 @@ import 'status_pill.dart';
 /// Empty sections simply don't render — a bare-bones draft shows only what it
 /// actually has, never empty scaffolding.
 class BusinessListingView extends StatelessWidget {
-  const BusinessListingView({super.key, required this.business, this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 24)});
+  const BusinessListingView({
+    super.key,
+    required this.business,
+    this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 24),
+    this.header,
+    this.footer,
+  });
 
   final Business business;
   final EdgeInsetsGeometry padding;
+
+  /// Optional widget rendered as the first scrolling item (e.g. a hero photo),
+  /// so it scrolls away with the content instead of being pinned above it.
+  final Widget? header;
+
+  /// Optional widget rendered as the last scrolling item (e.g. the customer
+  /// reviews section on the marketplace detail screen), so it scrolls with the
+  /// listing instead of needing a second scroll view.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +46,10 @@ class BusinessListingView extends StatelessWidget {
     return ListView(
       padding: padding,
       children: [
+        if (header != null) ...[
+          header!,
+          const SizedBox(height: 20),
+        ],
         _Header(business: business),
         if (business.description.isNotEmpty) ...[
           const SizedBox(height: 20),
@@ -78,6 +96,10 @@ class BusinessListingView extends StatelessWidget {
             const SizedBox(height: 8),
           ],
         ],
+        if (footer != null) ...[
+          const SizedBox(height: 8),
+          footer!,
+        ],
       ],
     );
   }
@@ -91,6 +113,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -98,10 +121,10 @@ class _Header extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            color: AppColors.primaryContainer.withValues(alpha: 0.12),
+            color: cs.primaryContainer.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
-          child: Icon(businessCategoryIcon(business.category), color: AppColors.primary, size: 28),
+          child: Icon(businessCategoryIcon(business.category), color: cs.primary, size: 28),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -110,7 +133,7 @@ class _Header extends StatelessWidget {
             children: [
               Text(business.name.isEmpty ? 'Your Business' : business.name, style: AppTextStyles.headlineMd()),
               const SizedBox(height: 4),
-              Text(business.category, style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+              Text(business.category, style: AppTextStyles.bodyMd(color: cs.onSurfaceVariant)),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -121,12 +144,12 @@ class _Header extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.place_outlined, size: 14, color: AppColors.onSurfaceVariant),
+                          Icon(Icons.place_outlined, size: 14, color: cs.onSurfaceVariant),
                           const SizedBox(width: 2),
                           Flexible(
                             child: Text(
                               business.location,
-                              style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant),
+                              style: AppTextStyles.labelSm(color: cs.onSurfaceVariant),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -166,10 +189,11 @@ class _KeyFacts extends StatelessWidget {
 
     if (rows.isEmpty) return const SizedBox.shrink();
 
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
@@ -179,9 +203,9 @@ class _KeyFacts extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(rows[i].$1, size: 18, color: AppColors.primary),
+                Icon(rows[i].$1, size: 18, color: cs.primary),
                 const SizedBox(width: 12),
-                Expanded(child: Text(rows[i].$2, style: AppTextStyles.bodyMd(color: AppColors.onSurface))),
+                Expanded(child: Text(rows[i].$2, style: AppTextStyles.bodyMd(color: cs.onSurface))),
               ],
             ),
           ],
@@ -199,6 +223,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Row(
       children: [
         Text(title, style: AppTextStyles.headlineMd()),
@@ -207,10 +232,10 @@ class _SectionTitle extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
+              color: cs.surfaceContainerLow,
               borderRadius: BorderRadius.circular(AppRadius.full),
             ),
-            child: Text('$count', style: AppTextStyles.labelSm(color: AppColors.onSurfaceVariant)),
+            child: Text('$count', style: AppTextStyles.labelSm(color: cs.onSurfaceVariant)),
           ),
         ],
       ],
@@ -225,19 +250,20 @@ class _FeatureChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.tertiaryContainer.withValues(alpha: 0.12),
+        color: cs.tertiaryContainer.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppRadius.full),
-        border: Border.all(color: AppColors.tertiary.withValues(alpha: 0.3)),
+        border: Border.all(color: cs.tertiary.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check, size: 14, color: AppColors.tertiary),
+          Icon(Icons.check, size: 14, color: cs.tertiary),
           const SizedBox(width: 6),
-          Text(label, style: AppTextStyles.labelSm(color: AppColors.tertiary)),
+          Text(label, style: AppTextStyles.labelSm(color: cs.tertiary)),
         ],
       ),
     );
@@ -251,10 +277,11 @@ class _FaqTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: cs.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Column(
@@ -262,7 +289,7 @@ class _FaqTile extends StatelessWidget {
         children: [
           Text(faq.question, style: AppTextStyles.labelMd()),
           const SizedBox(height: 6),
-          Text(faq.answer, style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant)),
+          Text(faq.answer, style: AppTextStyles.bodyMd(color: cs.onSurfaceVariant)),
         ],
       ),
     );
@@ -276,5 +303,5 @@ class _EmptyLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: AppTextStyles.bodyMd(color: AppColors.onSurfaceVariant));
+      Text(text, style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.onSurfaceVariant));
 }

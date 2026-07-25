@@ -23,23 +23,25 @@ extension VendorStatusX on VendorStatus {
     }
   }
 
-  Color get color {
+  /// Status accent, resolved against the active [ColorScheme] so it tracks
+  /// brightness (the gold/red/amber all need to lift on the dark scaffold).
+  Color color(ColorScheme cs) {
     switch (this) {
       case VendorStatus.active:
-        return AdminColors.tertiary;
+        return cs.tertiary;
       case VendorStatus.pending:
-        return AdminColors.warning;
       case VendorStatus.suspended:
-        return AdminColors.warning;
+        return AdminColors.warningFor(cs.brightness);
       case VendorStatus.blocked:
       case VendorStatus.rejected:
-        return AdminColors.error;
+        return cs.error;
     }
   }
 
-  /// Accessible text color for the status label on a light-tinted chip. Only
-  /// the vivid green "Active" needs darkening; warning/error already pass AA.
-  Color get textColor => this == VendorStatus.active ? AdminColors.tertiaryText : color;
+  /// Accessible text color for the status label on a tinted chip. [cs.tertiary]
+  /// is already AA-safe in both themes, so it doubles as the label colour.
+  Color textColor(ColorScheme cs) =>
+      this == VendorStatus.active ? cs.tertiary : color(cs);
 
   IconData get icon {
     switch (this) {

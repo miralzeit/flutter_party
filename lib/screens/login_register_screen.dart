@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
+import '../theme/hafla_logo.dart';
 import '../vendor/widgets/app_top_bar.dart';
 import '../vendor/widgets/role_toggle.dart';
 import '../vendor/widgets/social_buttons.dart';
 import '../vendor/widgets/vendor_id_upload.dart';
 import '../vendor/screens/account_under_review_screen.dart';
+import '../user/screens/customer_onboarding_screen.dart';
 import '../user/user.dart';
 
 /// Screen 1 — "login_registration" export.
@@ -144,7 +146,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
         ElevatedButton(
           onPressed: _handleLogin,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryContainer,
+            backgroundColor: AppColors.primary,
           ),
           child: const Text('Log In'),
         ),
@@ -195,7 +197,7 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
         ElevatedButton(
           onPressed: _handleRegister,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryContainer,
+            backgroundColor: AppColors.primary,
           ),
           child: const Text('Create Account'),
         ),
@@ -210,14 +212,17 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
       );
       return;
     }
-    _goToEventFlow();
+    // New customers see the three-screen walkthrough before entering the app.
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const CustomerOnboardingScreen()),
+    );
   }
 
   void _handleLogin() {
-    _goToEventFlow();
+    _goToHafla();
   }
 
-  void _goToEventFlow() {
+  void _goToHafla() {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => const EventFlowHomeScreen()),
     );
@@ -257,27 +262,12 @@ class _BrandMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Container(
-          width: 80,
-          height: 80,
-          decoration: BoxDecoration(
-            color: AppColors.primaryContainer,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: const Icon(Icons.forest, color: Colors.white, size: 36),
-        ),
-        const SizedBox(height: 16),
-        Text('Evergreen Events', style: AppTextStyles.headlineLgMobile()),
+        const HaflaLogo(size: 76),
+        const SizedBox(height: 18),
+        Text('Hafla', style: AppTextStyles.headlineLgMobile()),
         const SizedBox(height: 8),
         Text(
-          'Professional planning for sustainable experiences.',
+          'Plan your celebration and find the perfect vendors.',
           textAlign: TextAlign.center,
           style: AppTextStyles.bodyMd(),
         ),
@@ -326,7 +316,7 @@ class _TabSwitcher extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: active ? AppColors.primaryContainer : Colors.transparent,
+          color: active ? AppColors.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.dflt),
           boxShadow: active
               ? [
@@ -342,7 +332,7 @@ class _TabSwitcher extends StatelessWidget {
           label,
           style: AppTextStyles.labelMd(
             color: active
-                ? AppColors.onPrimaryContainer
+                ? AppColors.onPrimary
                 : AppColors.onSurfaceVariant,
           ),
         ),

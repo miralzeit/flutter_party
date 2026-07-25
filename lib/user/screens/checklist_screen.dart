@@ -4,8 +4,10 @@ import 'package:intl/intl.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers/checklist_provider.dart';
+import '../providers/event_provider.dart';
 import '../services/checklist_api_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import 'chat_screen.dart';
@@ -22,7 +24,7 @@ const bool _skipCreateEventBackend = bool.fromEnvironment(
 );
 
 class ChecklistScreen extends ConsumerWidget {
-  const ChecklistScreen({super.key, this.eventName = 'Evergreen Events'});
+  const ChecklistScreen({super.key, this.eventName = 'Your Event'});
 
   final String eventName;
 
@@ -30,12 +32,19 @@ class ChecklistScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tasks = ref.watch(checklistTasksProvider);
     final completed = tasks.where((task) => task.isCompleted).length;
-    final upcoming = tasks.length - completed;
     final total = tasks.length;
     final percent = total == 0 ? 0.0 : completed / total;
+    final eventDate = ref.watch(activeEventProvider)?.eventDate;
+
+    final pending = tasks.where((t) => !t.isCompleted).toList();
+    final done = tasks.where((t) => t.isCompleted).toList();
+    final groups = _groupByCategory(pending);
+
+    void toggle(ChecklistTask task, bool value) => _toggleTask(ref, task, value);
+    void remove(ChecklistTask task) => _deleteTask(ref, task);
 
     return Scaffold(
-      backgroundColor: AppColors.eventPageBackground,
+      backgroundColor: context.palette.eventPageBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -43,32 +52,44 @@ class ChecklistScreen extends ConsumerWidget {
             Expanded(
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 430),
+                  constraints: const BoxConstraints(maxWidth: 480),
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
                     children: [
-                      _MilestoneCard(
+                      _ProgressHero(
                         completed: completed,
                         total: total,
                         percent: percent,
+                        eventDate: eventDate,
                       ),
-                      const SizedBox(height: 24),
-                      _ActiveChecklistHeader(upcoming: upcoming),
-                      const SizedBox(height: 14),
-                      for (final task in tasks) ...[
-                        _TaskCard(
-                          task: task,
-                          onChanged: (value) {
-                            _toggleTask(ref, task, value ?? false);
-                          },
-                          onDelete: () => _deleteTask(ref, task),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
+                      const SizedBox(height: 22),
+                      if (total == 0)
+                        const _EmptyChecklistCard()
+                      else if (pending.isEmpty)
+                        _AllDoneCard(count: done.length)
+                      else
+                        for (final group in groups) ...[
+                          _CategorySection(
+                            categoryKey: group.key,
+                            tasks: group.tasks,
+                            onToggle: toggle,
+                            onDelete: remove,
+                          ),
+                          const SizedBox(height: 18),
+                        ],
+                      const SizedBox(height: 4),
                       _AddTaskButton(
                         onPressed: () => _showAddTaskSheet(context, ref),
                       ),
-                      const SizedBox(height: 180),
+                      if (done.isNotEmpty) ...[
+                        const SizedBox(height: 22),
+                        _CompletedSection(
+                          tasks: done,
+                          onToggle: toggle,
+                          onDelete: remove,
+                        ),
+                      ],
+                      const SizedBox(height: 120),
                     ],
                   ),
                 ),
@@ -120,7 +141,7 @@ class _ChecklistHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.eventBackground,
+      color: context.palette.eventBackground,
       child: Column(
         children: [
           SizedBox(
@@ -131,7 +152,7 @@ class _ChecklistHeader extends StatelessWidget {
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.arrow_back_rounded),
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ),
                 Expanded(
                   child: Text(
@@ -139,120 +160,232 @@ class _ChecklistHeader extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.headlineMd(
-                      color: AppColors.eventBlack,
+                      color: context.palette.eventBlack,
                     ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
                   ),
                 ),
                 IconButton(
-                  onPressed: () {},
+                  tooltip: 'More',
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    showDragHandle: true,
+                    builder: (sheetContext) => SafeArea(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ListTile(
+                            leading: Icon(Icons.help_outline_rounded, color: sheetContext.palette.eventPrimary),
+                            title: const Text('Help & Support'),
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              Navigator.of(context).pushNamed('/help-center');
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   icon: const Icon(Icons.more_vert_rounded),
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ),
                 const SizedBox(width: 8),
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.eventBorder),
+          Divider(height: 1, color: context.palette.eventBorder),
         ],
       ),
     );
   }
 }
 
-class _MilestoneCard extends StatelessWidget {
-  const _MilestoneCard({
+// ── Checklist categories ────────────────────────────────────────────────────
+
+/// A planning category with its icon and a decorative accent colour (readable
+/// on both light and dark surfaces). Tasks are grouped by these.
+class _ChecklistCategory {
+  const _ChecklistCategory(this.label, this.icon, this.color);
+  final String label;
+  final IconData icon;
+  final Color color;
+}
+
+const List<_ChecklistCategory> _checklistCategories = [
+  _ChecklistCategory('Venue', Icons.domain_rounded, Color(0xFF2C86A0)),
+  _ChecklistCategory('Food', Icons.restaurant_rounded, Color(0xFFDE7F3C)),
+  _ChecklistCategory('Photo', Icons.photo_camera_rounded, Color(0xFF7C79D6)),
+  _ChecklistCategory('Style', Icons.local_florist_rounded, Color(0xFFD46A9A)),
+  _ChecklistCategory('Guests', Icons.groups_rounded, Color(0xFF3D9BCD)),
+  _ChecklistCategory('Details', Icons.event_note_rounded, Color(0xFF6F8B84)),
+];
+
+_ChecklistCategory _categoryFor(String label) => _checklistCategories
+    .firstWhere((c) => c.label == label, orElse: () => _checklistCategories.last);
+
+class _CategoryGroup {
+  _CategoryGroup(this.key, this.tasks);
+  final String key;
+  final List<ChecklistTask> tasks;
+}
+
+/// Groups pending tasks by category (in canonical order), each sorted by due
+/// date; anything with an unknown category falls into Details.
+List<_CategoryGroup> _groupByCategory(List<ChecklistTask> tasks) {
+  final known = _checklistCategories.map((c) => c.label).toSet();
+  final result = <_CategoryGroup>[];
+  for (final cat in _checklistCategories) {
+    final group = tasks.where((t) => t.category == cat.label).toList()
+      ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
+    if (group.isNotEmpty) result.add(_CategoryGroup(cat.label, group));
+  }
+  final other = tasks.where((t) => !known.contains(t.category)).toList();
+  if (other.isNotEmpty) {
+    final details = result.where((g) => g.key == 'Details');
+    if (details.isNotEmpty) {
+      details.first.tasks.addAll(other);
+    } else {
+      result.add(_CategoryGroup('Details', other));
+    }
+  }
+  return result;
+}
+
+String _countdownLabel(DateTime date) {
+  final days = DateUtils.dateOnly(
+    date,
+  ).difference(DateUtils.dateOnly(DateTime.now())).inDays;
+  if (days > 1) return '$days days to go';
+  if (days == 1) return 'Tomorrow';
+  if (days == 0) return 'Event day!';
+  return 'Event has passed';
+}
+
+// ── Progress hero ────────────────────────────────────────────────────────────
+
+class _ProgressHero extends StatelessWidget {
+  const _ProgressHero({
     required this.completed,
     required this.total,
     required this.percent,
+    this.eventDate,
   });
 
   final int completed;
   final int total;
   final double percent;
+  final DateTime? eventDate;
 
   @override
   Widget build(BuildContext context) {
-    final percentText = context.tr('checklist.percent', {
-      'percent': (percent * 100).round(),
-    });
-
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        gradient: const LinearGradient(
+        borderRadius: BorderRadius.circular(22),
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.eventPrimary, AppColors.eventPrimaryLight],
+          colors: [context.palette.eventPrimary, context.palette.eventPrimaryLight],
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: AppColors.eventShadow,
-            blurRadius: 18,
-            offset: Offset(0, 8),
+            color: context.palette.eventShadow,
+            blurRadius: 22,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(
-            context.tr('checklist.event_milestone'),
-            style: AppTextStyles.labelSm(
-              color: AppColors.eventSoftText,
-            ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.2),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  '$completed / $total Tasks\nCompleted',
-                  style:
-                      AppTextStyles.headlineLgMobile(
-                        color: AppColors.onPrimary,
-                      ).copyWith(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0,
-                        height: 1.08,
-                      ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'YOUR CHECKLIST',
+                  style: AppTextStyles.labelSm(color: context.palette.eventSoftText)
+                      .copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.4),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.onPrimary.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                  border: Border.all(
-                    color: AppColors.onPrimary.withValues(alpha: 0.20),
+                const SizedBox(height: 8),
+                Text(
+                  total == 0 ? 'No tasks yet' : '$completed of $total done',
+                  style: AppTextStyles.headlineLg(color: AppColors.onPrimary).copyWith(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0,
                   ),
                 ),
-                child: Text(
-                  percentText,
-                  style: AppTextStyles.labelMd(
-                    color: AppColors.onPrimary,
-                  ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
-                ),
-              ),
-            ],
+                if (eventDate != null) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: AppColors.onPrimary.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.event_rounded, size: 15, color: AppColors.onPrimary),
+                        const SizedBox(width: 6),
+                        Text(
+                          _countdownLabel(eventDate!),
+                          style: AppTextStyles.labelSm(color: AppColors.onPrimary)
+                              .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
-          const SizedBox(height: 20),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.full),
-            child: LinearProgressIndicator(
-              minHeight: 7,
-              value: percent.clamp(0, 1),
-              backgroundColor: AppColors.onPrimary.withValues(alpha: 0.18),
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                AppColors.eventSelectedBackground,
+          const SizedBox(width: 16),
+          _ProgressRing(percent: percent),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProgressRing extends StatelessWidget {
+  const _ProgressRing({required this.percent});
+
+  final double percent;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 78,
+      height: 78,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          SizedBox(
+            width: 78,
+            height: 78,
+            child: CircularProgressIndicator(
+              value: 1,
+              strokeWidth: 7,
+              valueColor: AlwaysStoppedAnimation(
+                AppColors.onPrimary.withValues(alpha: 0.22),
               ),
             ),
+          ),
+          SizedBox(
+            width: 78,
+            height: 78,
+            child: CircularProgressIndicator(
+              value: percent.clamp(0, 1),
+              strokeWidth: 7,
+              strokeCap: StrokeCap.round,
+              backgroundColor: Colors.transparent,
+              valueColor: const AlwaysStoppedAnimation(AppColors.onPrimary),
+            ),
+          ),
+          Text(
+            '${(percent * 100).round()}%',
+            style: AppTextStyles.labelMd(color: AppColors.onPrimary)
+                .copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
           ),
         ],
       ),
@@ -260,99 +393,457 @@ class _MilestoneCard extends StatelessWidget {
   }
 }
 
-class _ActiveChecklistHeader extends StatelessWidget {
-  const _ActiveChecklistHeader({required this.upcoming});
+// ── Category section + task tile ─────────────────────────────────────────────
 
-  final int upcoming;
+class _CategorySection extends StatelessWidget {
+  const _CategorySection({
+    required this.categoryKey,
+    required this.tasks,
+    required this.onToggle,
+    required this.onDelete,
+  });
+
+  final String categoryKey;
+  final List<ChecklistTask> tasks;
+  final void Function(ChecklistTask, bool) onToggle;
+  final void Function(ChecklistTask) onDelete;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final cat = _categoryFor(categoryKey);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Text(
-            context.tr('checklist.active_checklist'),
-            style: AppTextStyles.labelSm(
-              color: AppColors.eventDarkIcon,
-            ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.15),
+        Row(
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: cat.color.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(AppRadius.dflt),
+              ),
+              child: Icon(cat.icon, size: 17, color: cat.color),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              cat.label.toUpperCase(),
+              style: AppTextStyles.labelSm(color: context.palette.eventBlack)
+                  .copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.1),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: context.palette.eventMutedBackground,
+                borderRadius: BorderRadius.circular(AppRadius.full),
+              ),
+              child: Text(
+                '${tasks.length}',
+                style: AppTextStyles.labelSm(color: context.palette.eventMutedForeground)
+                    .copyWith(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        for (final task in tasks) ...[
+          _TaskTile(
+            task: task,
+            onToggle: (v) => onToggle(task, v),
+            onDelete: () => onDelete(task),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ],
+    );
+  }
+}
+
+class _TaskTile extends StatelessWidget {
+  const _TaskTile({
+    required this.task,
+    required this.onToggle,
+    required this.onDelete,
+  });
+
+  final ChecklistTask task;
+  final void Function(bool) onToggle;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final cat = _categoryFor(task.category);
+    final done = task.isCompleted;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+      decoration: BoxDecoration(
+        color: done
+            ? context.palette.eventMutedBackground
+            : context.palette.eventBackground,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: context.palette.eventBorder),
+        boxShadow: done
+            ? null
+            : [
+                BoxShadow(
+                  color: context.palette.eventShadow,
+                  blurRadius: 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              _CheckDot(done: done, color: cat.color, icon: cat.icon, onTap: () => onToggle(!done)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      task.name,
+                      style: AppTextStyles.labelMd(
+                        color: done
+                            ? context.palette.eventMutedForeground
+                            : context.palette.eventBlack,
+                      ).copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0,
+                        decoration: done ? TextDecoration.lineThrough : null,
+                        decorationColor: context.palette.eventMutedForeground,
+                      ),
+                    ),
+                    if (!done) ...[
+                      const SizedBox(height: 5),
+                      _UrgencyChip(due: task.dueDate),
+                    ],
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Delete task',
+                visualDensity: VisualDensity.compact,
+                onPressed: onDelete,
+                icon: const Icon(Icons.close_rounded, size: 18),
+                color: context.palette.eventMutedForeground,
+              ),
+            ],
+          ),
+          if (!done) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              height: 38,
+              child: FilledButton.icon(
+                onPressed: () => onToggle(true),
+                icon: const Icon(Icons.check_rounded, size: 18),
+                label: const Text('Complete'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: cat.color.withValues(alpha: 0.14),
+                  foregroundColor: cat.color,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  textStyle: AppTextStyles.labelMd(color: cat.color)
+                      .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
+                ),
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 6),
+            SizedBox(
+              width: double.infinity,
+              height: 34,
+              child: TextButton.icon(
+                onPressed: () => onToggle(false),
+                icon: const Icon(Icons.undo_rounded, size: 16),
+                label: const Text('Undo'),
+                style: TextButton.styleFrom(
+                  foregroundColor: context.palette.eventMutedForeground,
+                  textStyle: AppTextStyles.labelSm(
+                    color: context.palette.eventMutedForeground,
+                  ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CheckDot extends StatelessWidget {
+  const _CheckDot({
+    required this.done,
+    required this.color,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final bool done;
+  final Color color;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      checked: done,
+      label: done ? 'Mark task not done' : 'Mark task done',
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: done ? color : color.withValues(alpha: 0.14),
+            shape: BoxShape.circle,
+            border: done ? null : Border.all(color: color.withValues(alpha: 0.5), width: 1.5),
+          ),
+          child: Icon(
+            done ? Icons.check_rounded : icon,
+            size: 20,
+            color: done ? Colors.white : color,
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _UrgencyChip extends StatelessWidget {
+  const _UrgencyChip({required this.due});
+
+  final DateTime due;
+
+  @override
+  Widget build(BuildContext context) {
+    final days = DateUtils.dateOnly(
+      due,
+    ).difference(DateUtils.dateOnly(DateTime.now())).inDays;
+
+    late final String label;
+    late final Color color;
+    late final IconData icon;
+    if (days < 0) {
+      label = '${-days}d overdue';
+      color = const Color(0xFFE5484D);
+      icon = Icons.error_outline_rounded;
+    } else if (days == 0) {
+      label = 'Due today';
+      color = const Color(0xFFE08A2E);
+      icon = Icons.today_rounded;
+    } else if (days <= 7) {
+      label = 'Due in ${days}d';
+      color = const Color(0xFFE08A2E);
+      icon = Icons.schedule_rounded;
+    } else {
+      label = 'Due ${DateFormat.MMMd().format(due)}';
+      color = context.palette.eventMutedForeground;
+      icon = Icons.event_outlined;
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 13, color: color),
+        const SizedBox(width: 4),
         Text(
-          context.tr('checklist.upcoming', {'count': upcoming}),
-          style: AppTextStyles.labelMd(
-            color: AppColors.eventBlack,
-          ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
+          label,
+          style: AppTextStyles.labelSm(color: color)
+              .copyWith(fontWeight: FontWeight.w700, letterSpacing: 0),
         ),
       ],
     );
   }
 }
 
-class _TaskCard extends StatelessWidget {
-  const _TaskCard({
-    required this.task,
-    required this.onChanged,
+// ── Completed / empty / celebration ──────────────────────────────────────────
+
+class _CompletedSection extends StatefulWidget {
+  const _CompletedSection({
+    required this.tasks,
+    required this.onToggle,
     required this.onDelete,
   });
 
-  final ChecklistTask task;
-  final ValueChanged<bool?> onChanged;
-  final VoidCallback onDelete;
+  final List<ChecklistTask> tasks;
+  final void Function(ChecklistTask, bool) onToggle;
+  final void Function(ChecklistTask) onDelete;
+
+  @override
+  State<_CompletedSection> createState() => _CompletedSectionState();
+}
+
+class _CompletedSectionState extends State<_CompletedSection> {
+  bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: AppColors.eventBackground,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.eventBorder),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.eventShadow,
-            blurRadius: 14,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Checkbox(
-            value: task.isCompleted,
-            onChanged: onChanged,
-            activeColor: AppColors.eventAccent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(5),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: () => setState(() => _expanded = !_expanded),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
               children: [
+                Icon(Icons.check_circle_rounded, size: 18, color: context.palette.eventPrimary),
+                const SizedBox(width: 8),
                 Text(
-                  task.name,
-                  style: AppTextStyles.labelMd(
-                    color: AppColors.eventBlack,
-                  ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
+                  'Completed (${widget.tasks.length})',
+                  style: AppTextStyles.labelSm(color: context.palette.eventBlack)
+                      .copyWith(fontWeight: FontWeight.w900, letterSpacing: 1.1),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Due ${_formatDate(context, task.dueDate)}',
-                  style: AppTextStyles.labelSm(
-                    color: AppColors.eventMutedForeground,
-                  ).copyWith(letterSpacing: 0),
+                const Spacer(),
+                AnimatedRotation(
+                  turns: _expanded ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 180),
+                  child: Icon(Icons.keyboard_arrow_down_rounded,
+                      color: context.palette.eventMutedForeground),
                 ),
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'Delete task',
-            onPressed: onDelete,
-            icon: const Icon(Icons.delete_outline_rounded),
-            color: AppColors.eventMutedForeground,
+        ),
+        if (_expanded) ...[
+          const SizedBox(height: 8),
+          for (final task in widget.tasks) ...[
+            _TaskTile(
+              task: task,
+              onToggle: (v) => widget.onToggle(task, v),
+              onDelete: () => widget.onDelete(task),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+class _AllDoneCard extends StatelessWidget {
+  const _AllDoneCard({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 20),
+      decoration: BoxDecoration(
+        color: context.palette.eventSelectedBackground,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: context.palette.eventBorder),
+      ),
+      child: Column(
+        children: [
+          const Text('🎉', style: TextStyle(fontSize: 40)),
+          const SizedBox(height: 10),
+          Text(
+            'All caught up!',
+            style: AppTextStyles.headlineMd(color: context.palette.eventBlack)
+                .copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'All $count tasks are done. Add another if something comes up.',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMd(color: context.palette.eventMutedForeground),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _EmptyChecklistCard extends StatelessWidget {
+  const _EmptyChecklistCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 20),
+      decoration: BoxDecoration(
+        color: context.palette.eventMutedBackground,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.checklist_rounded, size: 36, color: context.palette.eventMutedForeground),
+          const SizedBox(height: 10),
+          Text(
+            'No tasks yet',
+            style: AppTextStyles.labelMd(color: context.palette.eventBlack)
+                .copyWith(fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Add your first task to start planning.',
+            style: AppTextStyles.bodyMd(color: context.palette.eventMutedForeground),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryPickChip extends StatelessWidget {
+  const _CategoryPickChip({
+    required this.category,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _ChecklistCategory category;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppRadius.full),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected
+              ? category.color.withValues(alpha: 0.16)
+              : context.palette.eventMutedBackground,
+          borderRadius: BorderRadius.circular(AppRadius.full),
+          border: Border.all(
+            color: selected ? category.color : Colors.transparent,
+            width: 1.4,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(category.icon, size: 15, color: category.color),
+            const SizedBox(width: 6),
+            Text(
+              category.label,
+              style: AppTextStyles.labelSm(
+                color: selected ? category.color : context.palette.eventBlack,
+              ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -384,21 +875,21 @@ class _AddTaskButton extends StatelessWidget {
                 Container(
                   width: 28,
                   height: 28,
-                  decoration: const BoxDecoration(
-                    color: AppColors.eventMutedBackground,
+                  decoration: BoxDecoration(
+                    color: context.palette.eventMutedBackground,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.add_rounded,
                     size: 21,
-                    color: AppColors.eventBlack,
+                    color: context.palette.eventBlack,
                   ),
                 ),
                 const SizedBox(width: 10),
                 Text(
                   context.tr('checklist.add_task'),
                   style: AppTextStyles.labelMd(
-                    color: AppColors.eventBlack,
+                    color: context.palette.eventBlack,
                   ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
                 ),
               ],
@@ -422,6 +913,7 @@ class _AddTaskSheet extends ConsumerStatefulWidget {
 class _AddTaskSheetState extends ConsumerState<_AddTaskSheet> {
   final _taskController = TextEditingController();
   DateTime _dueDate = DateTime.now().add(const Duration(days: 7));
+  String _category = 'Details';
   var _isSubmitting = false;
 
   bool get _useLocalChecklistData =>
@@ -453,8 +945,8 @@ class _AddTaskSheetState extends ConsumerState<_AddTaskSheet> {
     setState(() => _isSubmitting = true);
 
     try {
-      final task = _useLocalChecklistData
-          ? ChecklistTask.local(name: name, dueDate: _dueDate)
+      final created = _useLocalChecklistData
+          ? ChecklistTask.local(name: name, dueDate: _dueDate, category: _category)
           : await ref
                 .read(checklistApiServiceProvider)
                 .createTask(
@@ -464,6 +956,9 @@ class _AddTaskSheetState extends ConsumerState<_AddTaskSheet> {
                     dueDate: _dueDate,
                   ),
                 );
+      // Keep the category the user picked even when the backend echoes a task
+      // without one.
+      final task = created.copyWith(category: _category);
 
       final existingTasks = ref.read(checklistTasksProvider);
       ref.read(checklistTasksProvider.notifier).state = [
@@ -496,9 +991,9 @@ class _AddTaskSheetState extends ConsumerState<_AddTaskSheet> {
       padding: EdgeInsets.only(bottom: bottomInset),
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-        decoration: const BoxDecoration(
-          color: AppColors.eventBackground,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        decoration: BoxDecoration(
+          color: context.palette.eventBackground,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: SafeArea(
           top: false,
@@ -511,7 +1006,7 @@ class _AddTaskSheetState extends ConsumerState<_AddTaskSheet> {
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.eventBorder,
+                    color: context.palette.eventBorder,
                     borderRadius: BorderRadius.circular(AppRadius.full),
                   ),
                 ),
@@ -520,7 +1015,7 @@ class _AddTaskSheetState extends ConsumerState<_AddTaskSheet> {
               Text(
                 context.tr('checklist.add_task'),
                 style: AppTextStyles.headlineMd(
-                  color: AppColors.eventBlack,
+                  color: context.palette.eventBlack,
                 ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
               ),
               const SizedBox(height: 14),
@@ -530,21 +1025,43 @@ class _AddTaskSheetState extends ConsumerState<_AddTaskSheet> {
                 decoration: InputDecoration(
                   hintText: context.tr('checklist.task_name_hint'),
                   filled: true,
-                  fillColor: AppColors.eventMutedBackground,
+                  fillColor: context.palette.eventMutedBackground,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     borderSide: BorderSide.none,
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  'Category',
+                  style: AppTextStyles.labelSm(color: context.palette.eventMutedForeground)
+                      .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final cat in _checklistCategories)
+                    _CategoryPickChip(
+                      category: cat,
+                      selected: _category == cat.label,
+                      onTap: () => setState(() => _category = cat.label),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
               OutlinedButton.icon(
                 onPressed: _pickDate,
                 icon: const Icon(Icons.calendar_today_rounded, size: 18),
                 label: Text(_formatDate(context, _dueDate)),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.eventBlack,
-                  side: const BorderSide(color: AppColors.eventBorder),
+                  foregroundColor: context.palette.eventBlack,
+                  side: BorderSide(color: context.palette.eventBorder),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
@@ -573,7 +1090,7 @@ class _AddTaskSheetState extends ConsumerState<_AddTaskSheet> {
                   ),
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: AppColors.eventPrimary,
+                    backgroundColor: context.palette.eventPrimary,
                     foregroundColor: AppColors.onPrimary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -601,9 +1118,9 @@ class _ChecklistBottomNav extends StatelessWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-        decoration: const BoxDecoration(
-          color: AppColors.eventBackground,
-          border: Border(top: BorderSide(color: AppColors.eventBorder)),
+        decoration: BoxDecoration(
+          color: context.palette.eventBackground,
+          border: Border(top: BorderSide(color: context.palette.eventBorder)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -665,8 +1182,8 @@ class _BottomNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = active
-        ? AppColors.eventPrimary
-        : AppColors.eventMutedForeground;
+        ? context.palette.eventPrimary
+        : context.palette.eventMutedForeground;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -679,7 +1196,7 @@ class _BottomNavItem extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: active
-                    ? AppColors.eventSelectedBackground
+                    ? context.palette.eventSelectedBackground
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),

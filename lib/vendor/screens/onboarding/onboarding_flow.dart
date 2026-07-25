@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/business_providers.dart';
 import '../../providers/onboarding_provider.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import 'onboarding_business_step.dart';
 import 'onboarding_package_step.dart';
@@ -78,7 +77,7 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
                 onPressed: () => Navigator.of(context).pop(),
               ),
       ),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -129,7 +128,7 @@ class _ProgressBar extends StatelessWidget {
                   child: Container(
                     height: 4,
                     decoration: BoxDecoration(
-                      color: i <= step ? AppColors.primary : AppColors.outlineVariant,
+                      color: i <= step ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.outlineVariant,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),

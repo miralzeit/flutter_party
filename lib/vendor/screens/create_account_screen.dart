@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/app_top_bar.dart';
 import '../widgets/app_bottom_nav.dart';
@@ -81,7 +80,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   Text('Create Account', style: AppTextStyles.headlineLgMobile()),
                   const SizedBox(height: 8),
                   Text(
-                    'Join Evergreen Events to start planning your next professional gathering.',
+                    'Join Your Event to start planning your next professional gathering.',
                     style: AppTextStyles.bodyMd(),
                   ),
                   const SizedBox(height: 32),
@@ -117,7 +116,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     controller: _passwordCtrl,
                     obscureText: _obscurePassword,
                     trailing: IconButton(
-                      icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, color: AppColors.outlineVariant, size: 20),
+                      icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility, color: Theme.of(context).colorScheme.outlineVariant, size: 20),
                       onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                     ),
                   ),
@@ -155,9 +154,9 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                               style: AppTextStyles.labelSm(),
                               children: [
                                 const TextSpan(text: 'I agree to the '),
-                                TextSpan(text: 'Terms of Service', style: AppTextStyles.labelSm(color: AppColors.primary).copyWith(fontWeight: FontWeight.w700)),
+                                TextSpan(text: 'Terms of Service', style: AppTextStyles.labelSm(color: Theme.of(context).colorScheme.primary).copyWith(fontWeight: FontWeight.w700)),
                                 const TextSpan(text: ' and '),
-                                TextSpan(text: 'Privacy Policy', style: AppTextStyles.labelSm(color: AppColors.primary).copyWith(fontWeight: FontWeight.w700)),
+                                TextSpan(text: 'Privacy Policy', style: AppTextStyles.labelSm(color: Theme.of(context).colorScheme.primary).copyWith(fontWeight: FontWeight.w700)),
                                 const TextSpan(text: '.'),
                               ],
                             ),

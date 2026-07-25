@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/business.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 
@@ -37,7 +36,7 @@ class _ManageFeaturesScreenState extends State<ManageFeaturesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Manage Features')),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -60,7 +59,7 @@ class _ManageFeaturesScreenState extends State<ManageFeaturesScreen> {
                       Flexible(
                         child: ElevatedButton(
                           onPressed: _addFeature,
-                          style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryContainer),
+                          style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.primary, foregroundColor: Theme.of(context).colorScheme.onPrimary),
                           child: const Text('Add'),
                         ),
                       ),
@@ -77,10 +76,10 @@ class _ManageFeaturesScreenState extends State<ManageFeaturesScreen> {
                         for (final feature in widget.business.features)
                           Chip(
                             label: Text(feature, style: AppTextStyles.labelMd()),
-                            backgroundColor: AppColors.surfaceContainerLow,
+                            backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(AppRadius.dflt),
-                              side: BorderSide(color: AppColors.outlineVariant),
+                              side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
                             ),
                             onDeleted: () => _removeFeature(feature),
                           ),

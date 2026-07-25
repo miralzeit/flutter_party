@@ -6,12 +6,12 @@ import '../providers/event_provider.dart';
 import '../providers/user_profile_provider.dart';
 import '../services/user_profile_api_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import 'chat_screen.dart';
 import 'checklist_screen.dart';
 import 'event_flow_home_screen.dart';
-import 'profile_screen.dart';
 
 const bool _skipProfileBackend = bool.fromEnvironment(
   'SKIP_PROFILE_BACKEND',
@@ -84,9 +84,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 .updateProfile(updated);
       ref.read(userProfileProvider.notifier).state = saved;
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const ProfileScreen()),
-      );
+      // Return to the existing Profile screen instead of stacking a new one
+      // (which grew the stack Profile→Edit→Profile→Edit and lost scroll state).
+      Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) return;
       _showMessage(error.toString());
@@ -128,7 +128,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.eventPageBackground,
+      backgroundColor: context.palette.eventPageBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -147,7 +147,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           icon: const Icon(Icons.arrow_back_rounded, size: 18),
                           label: const Text('Back to Profile'),
                           style: TextButton.styleFrom(
-                            foregroundColor: AppColors.eventMutedForeground,
+                            foregroundColor: context.palette.eventMutedForeground,
                             padding: EdgeInsets.zero,
                           ),
                         ),
@@ -157,7 +157,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         'Edit Profile',
                         style:
                             AppTextStyles.headlineLgMobile(
-                              color: AppColors.eventBlack,
+                              color: context.palette.eventBlack,
                             ).copyWith(
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0,
@@ -167,7 +167,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       Text(
                         'Update your personal details and account settings.',
                         style: AppTextStyles.bodyMd(
-                          color: AppColors.eventMutedForeground,
+                          color: context.palette.eventMutedForeground,
                         ).copyWith(letterSpacing: 0),
                       ),
                       const SizedBox(height: 18),
@@ -203,17 +203,17 @@ class _EditProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      decoration: const BoxDecoration(
-        color: AppColors.eventBackground,
-        border: Border(bottom: BorderSide(color: AppColors.eventBorder)),
+      decoration: BoxDecoration(
+        color: context.palette.eventBackground,
+        border: Border(bottom: BorderSide(color: context.palette.eventBorder)),
       ),
       child: Row(
         children: [
           Container(
             width: 30,
             height: 30,
-            decoration: const BoxDecoration(
-              color: AppColors.eventPrimary,
+            decoration: BoxDecoration(
+              color: context.palette.eventPrimary,
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -225,16 +225,16 @@ class _EditProfileHeader extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Evergreen Events',
+              'Your Event',
               style: AppTextStyles.headlineMd(
-                color: AppColors.eventBlack,
+                color: context.palette.eventBlack,
               ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
             ),
           ),
           IconButton(
             onPressed: () => Navigator.of(context).pushNamed('/notifications'),
             icon: const Icon(Icons.notifications_none_rounded),
-            color: AppColors.eventDarkIcon,
+            color: context.palette.eventDarkIcon,
           ),
           const SizedBox(width: 4),
           const _UserAvatar(size: 38),
@@ -256,8 +256,8 @@ class _PhotoCard extends StatelessWidget {
             width: 112,
             height: 112,
             padding: const EdgeInsets.all(5),
-            decoration: const BoxDecoration(
-              color: AppColors.eventMapGreen,
+            decoration: BoxDecoration(
+              color: context.palette.eventMapGreen,
               shape: BoxShape.circle,
             ),
             child: const _UserAvatar(size: 102),
@@ -272,14 +272,14 @@ class _PhotoCard extends StatelessWidget {
             child: Text(
               'Change Profile Photo',
               style: AppTextStyles.labelMd(
-                color: AppColors.eventBlack,
+                color: context.palette.eventBlack,
               ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
             ),
           ),
           Text(
             'JPG, GIF or PNG. Max size 2MB.',
             style: AppTextStyles.labelSm(
-              color: AppColors.eventMutedForeground,
+              color: context.palette.eventMutedForeground,
             ).copyWith(letterSpacing: 0),
           ),
         ],
@@ -344,7 +344,7 @@ class _FormCard extends StatelessWidget {
             maxLines: 5,
           ),
           const SizedBox(height: 18),
-          const Divider(height: 1, color: AppColors.eventBorder),
+          Divider(height: 1, color: context.palette.eventBorder),
           const SizedBox(height: 12),
           Center(
             child: TextButton(
@@ -365,7 +365,7 @@ class _FormCard extends StatelessWidget {
               onPressed: isSaving ? null : onSave,
               style: ElevatedButton.styleFrom(
                 elevation: 0,
-                backgroundColor: AppColors.eventPrimary,
+                backgroundColor: context.palette.eventPrimary,
                 foregroundColor: AppColors.onPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -421,7 +421,7 @@ class _ProfileField extends StatelessWidget {
         Text(
           label,
           style: AppTextStyles.labelMd(
-            color: AppColors.eventBlack,
+            color: context.palette.eventBlack,
           ).copyWith(fontWeight: FontWeight.w900, letterSpacing: 0),
         ),
         const SizedBox(height: 8),
@@ -430,30 +430,30 @@ class _ProfileField extends StatelessWidget {
           keyboardType: keyboardType,
           maxLines: maxLines,
           style: AppTextStyles.bodyMd(
-            color: AppColors.eventBlack,
+            color: context.palette.eventBlack,
           ).copyWith(fontSize: 15, letterSpacing: 0),
           decoration: InputDecoration(
             suffixIcon: suffixIcon == null
                 ? null
-                : Icon(suffixIcon, color: AppColors.eventMutedForeground),
+                : Icon(suffixIcon, color: context.palette.eventMutedForeground),
             filled: true,
-            fillColor: AppColors.eventMutedBackground,
+            fillColor: context.palette.eventMutedBackground,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 14,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: const BorderSide(color: AppColors.eventBorder),
+              borderSide: BorderSide(color: context.palette.eventBorder),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: const BorderSide(color: AppColors.eventBorder),
+              borderSide: BorderSide(color: context.palette.eventBorder),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              borderSide: const BorderSide(
-                color: AppColors.eventPrimary,
+              borderSide: BorderSide(
+                color: context.palette.eventPrimary,
                 width: 1.4,
               ),
             ),
@@ -463,7 +463,7 @@ class _ProfileField extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             helperText!,
-            style: AppTextStyles.labelSm(color: AppColors.eventMutedForeground)
+            style: AppTextStyles.labelSm(color: context.palette.eventMutedForeground)
                 .copyWith(
                   fontStyle: helperItalic ? FontStyle.italic : FontStyle.normal,
                   letterSpacing: 0,
@@ -513,12 +513,12 @@ class _WhiteCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.eventBackground,
+        color: context.palette.eventBackground,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.eventBorder),
-        boxShadow: const [
+        border: Border.all(color: context.palette.eventBorder),
+        boxShadow: [
           BoxShadow(
-            color: AppColors.eventShadow,
+            color: context.palette.eventShadow,
             blurRadius: 16,
             offset: Offset(0, 7),
           ),
@@ -539,9 +539,9 @@ class _EditProfileBottomNav extends ConsumerWidget {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-        decoration: const BoxDecoration(
-          color: AppColors.eventBackground,
-          border: Border(top: BorderSide(color: AppColors.eventBorder)),
+        decoration: BoxDecoration(
+          color: context.palette.eventBackground,
+          border: Border(top: BorderSide(color: context.palette.eventBorder)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -573,7 +573,7 @@ class _EditProfileBottomNav extends ConsumerWidget {
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
                     builder: (_) => ChecklistScreen(
-                      eventName: activeEvent?.eventName ?? 'Evergreen Events',
+                      eventName: activeEvent?.eventName ?? 'Your Event',
                     ),
                   ),
                 );
@@ -607,8 +607,8 @@ class _BottomNavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = active
-        ? AppColors.eventPrimary
-        : AppColors.eventMutedForeground;
+        ? context.palette.eventPrimary
+        : context.palette.eventMutedForeground;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.lg),
@@ -621,7 +621,7 @@ class _BottomNavItem extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: active
-                    ? AppColors.eventSelectedBackground
+                    ? context.palette.eventSelectedBackground
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),

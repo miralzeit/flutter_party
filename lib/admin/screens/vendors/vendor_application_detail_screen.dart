@@ -65,6 +65,7 @@ class VendorApplicationDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
     final applications = ref.watch(applicationsProvider);
     VendorApplication? application;
     for (final a in applications) {
@@ -123,7 +124,7 @@ class VendorApplicationDetailScreen extends ConsumerWidget {
                         Icon(
                           app.systemVerificationStatus == VerificationStatus.verified ? Icons.check_circle : Icons.error_outline,
                           size: 18,
-                          color: app.systemVerificationStatus == VerificationStatus.verified ? AdminColors.tertiary : AdminColors.warning,
+                          color: app.systemVerificationStatus == VerificationStatus.verified ? cs.tertiary : AdminColors.warningFor(cs.brightness),
                         ),
                         const SizedBox(width: 8),
                         Text(app.systemVerificationStatus.label, style: AdminTextStyles.bodyLg()),
@@ -140,10 +141,10 @@ class VendorApplicationDetailScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AdminColors.errorContainer.withValues(alpha: 0.4),
+                      color: cs.errorContainer.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(AdminRadius.sm),
                     ),
-                    child: Text('Rejection reason: ${app.rejectionReason}', style: AdminTextStyles.bodyMd(color: AdminColors.error)),
+                    child: Text('Rejection reason: ${app.rejectionReason}', style: AdminTextStyles.bodyMd(color: cs.error)),
                   ),
                 ],
                 const SizedBox(height: 80),
@@ -153,9 +154,9 @@ class VendorApplicationDetailScreen extends ConsumerWidget {
           if (isOpen)
             Container(
               padding: const EdgeInsets.all(AdminSpacing.gutter),
-              decoration: const BoxDecoration(
-                color: AdminColors.surfaceContainerLowest,
-                border: Border(top: BorderSide(color: AdminColors.outlineVariant)),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerLowest,
+                border: Border(top: BorderSide(color: cs.outlineVariant)),
               ),
               child: Row(
                 children: [
@@ -168,7 +169,7 @@ class VendorApplicationDetailScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(foregroundColor: AdminColors.error, side: const BorderSide(color: AdminColors.error)),
+                      style: OutlinedButton.styleFrom(foregroundColor: cs.error, side: BorderSide(color: cs.error)),
                       onPressed: () => _reject(context, ref, app),
                       child: const Text('Reject'),
                     ),
@@ -197,13 +198,14 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AdminColors.surfaceContainerLowest,
+        color: cs.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AdminRadius.md),
-        border: Border.all(color: AdminColors.outlineVariant),
+        border: Border.all(color: cs.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,27 +246,28 @@ class _StageChip extends StatelessWidget {
 
   final ApplicationStage stage;
 
-  Color get _color {
+  Color _color(ColorScheme cs) {
     switch (stage) {
       case ApplicationStage.approved:
-        return AdminColors.tertiary;
+        return cs.tertiary;
       case ApplicationStage.rejected:
-        return AdminColors.error;
+        return cs.error;
       case ApplicationStage.infoRequested:
-        return AdminColors.warning;
+        return AdminColors.warningFor(cs.brightness);
       case ApplicationStage.submitted:
       case ApplicationStage.systemVerified:
       case ApplicationStage.adminReview:
-        return AdminColors.primary;
+        return cs.primary;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: _color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AdminRadius.full)),
-      child: Text(stage.label, style: AdminTextStyles.labelSm(color: _color)),
+      decoration: BoxDecoration(color: _color(cs).withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AdminRadius.full)),
+      child: Text(stage.label, style: AdminTextStyles.labelSm(color: _color(cs))),
     );
   }
 }
@@ -276,14 +279,15 @@ class _TimelineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 4),
-            child: Icon(Icons.circle, size: 8, color: AdminColors.primary),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Icon(Icons.circle, size: 8, color: cs.primary),
           ),
           const SizedBox(width: 12),
           Expanded(

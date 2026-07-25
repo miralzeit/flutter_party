@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/business.dart';
-import '../theme/app_colors.dart';
 import '../widgets/photo_upload.dart';
 
 /// "Manage Photos" — reuses [UploadPhotosBox] to add photos to a [Business].
@@ -20,7 +19,7 @@ class _ManagePhotosScreenState extends State<ManagePhotosScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Manage Photos')),
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
