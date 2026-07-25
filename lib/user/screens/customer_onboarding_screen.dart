@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
+import 'event_prompt_screen.dart';
 
 /// Shown once, right after a customer completes registration and before the
 /// app opens — three "how to use the app" pages, each with its own brand
@@ -92,7 +93,11 @@ class _CustomerOnboardingScreenState extends State<CustomerOnboardingScreen> {
   bool get _isLast => _index == _pages.length - 1;
   Color get _accent => _pages[_index].accent;
 
-  void _enterApp() => Navigator.of(context).pushReplacementNamed('/home');
+  // After the walkthrough (whether finished or skipped) ask whether the
+  // customer already has an event to plan, before dropping them on Home.
+  void _enterApp() => Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const EventPromptScreen()),
+      );
 
   void _next() {
     if (_isLast) {
