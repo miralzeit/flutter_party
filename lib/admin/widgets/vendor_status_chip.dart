@@ -11,18 +11,19 @@ class VendorStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: status.color.withValues(alpha: 0.12),
+        color: status.color(cs).withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AdminRadius.full),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(status.icon, size: 14, color: status.color),
+          Icon(status.icon, size: 14, color: status.color(cs)),
           const SizedBox(width: 6),
-          Text(status.label, style: AdminTextStyles.labelSm(color: status.textColor)),
+          Text(status.label, style: AdminTextStyles.labelSm(color: status.textColor(cs))),
         ],
       ),
     );

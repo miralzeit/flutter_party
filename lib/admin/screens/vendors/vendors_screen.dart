@@ -196,6 +196,14 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
                     child: DataTable(
                       sortColumnIndex: _sortColumnIndex,
                       sortAscending: _sortAscending,
+                      // Explicit row heights so the two-line Business/Category
+                      // cell can't overflow the default 48px row, and a tighter
+                      // column spacing so sortable headers keep their arrow
+                      // within the column (avoids the 1–5px debug overflows).
+                      columnSpacing: 32,
+                      horizontalMargin: 16,
+                      dataRowMinHeight: 56,
+                      dataRowMaxHeight: 64,
                       columns: [
                         DataColumn(
                           label: const Text('Business / Category'),
@@ -224,16 +232,33 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
                             ),
                             cells: [
                               DataCell(
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(vendor.businessName, style: AdminTextStyles.labelMd()),
-                                    Text(vendor.categoryLabel, style: AdminTextStyles.labelSm()),
-                                  ],
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 240),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(vendor.businessName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AdminTextStyles.labelMd()),
+                                      Text(vendor.categoryLabel,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AdminTextStyles.labelSm()),
+                                    ],
+                                  ),
                                 ),
                               ),
-                              DataCell(Text(vendor.location, style: AdminTextStyles.bodyMd())),
+                              DataCell(
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 200),
+                                  child: Text(vendor.location,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AdminTextStyles.bodyMd()),
+                                ),
+                              ),
                               DataCell(
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -267,7 +292,7 @@ class _AllVendorsTabState extends ConsumerState<_AllVendorsTab> {
                                       _ActionIconButton(
                                         tooltip: 'Suspend',
                                         icon: Icons.pause_circle_outline,
-                                        color: AdminColors.warning,
+                                        color: AdminColors.warningFor(cs.brightness),
                                         onPressed: () => _suspend(vendor),
                                       ),
                                     if (vendor.status != VendorStatus.blocked)

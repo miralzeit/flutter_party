@@ -162,7 +162,7 @@ class _StarSelector extends StatelessWidget {
               icon: Icon(
                 rating >= star ? Icons.star_rounded : Icons.star_outline_rounded,
                 color: rating >= star
-                    ? AppColors.ratingGold
+                    ? context.palette.ratingGold
                     : context.palette.eventMutedForeground,
               ),
             ),

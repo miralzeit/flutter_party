@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/business.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 
@@ -115,7 +114,7 @@ class PackageCardCustomerView extends StatelessWidget {
                           child: Text(
                             'You Save ${savings.toStringAsFixed(0)} ILS',
                             textAlign: TextAlign.center,
-                            style: AppTextStyles.labelMd(color: AppColors.tertiaryText),
+                            style: AppTextStyles.labelMd(color: cs.tertiary),
                           ),
                         ),
                       ],

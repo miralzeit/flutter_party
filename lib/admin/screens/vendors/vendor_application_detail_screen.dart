@@ -124,7 +124,7 @@ class VendorApplicationDetailScreen extends ConsumerWidget {
                         Icon(
                           app.systemVerificationStatus == VerificationStatus.verified ? Icons.check_circle : Icons.error_outline,
                           size: 18,
-                          color: app.systemVerificationStatus == VerificationStatus.verified ? cs.tertiary : AdminColors.warning,
+                          color: app.systemVerificationStatus == VerificationStatus.verified ? cs.tertiary : AdminColors.warningFor(cs.brightness),
                         ),
                         const SizedBox(width: 8),
                         Text(app.systemVerificationStatus.label, style: AdminTextStyles.bodyLg()),
@@ -246,27 +246,28 @@ class _StageChip extends StatelessWidget {
 
   final ApplicationStage stage;
 
-  Color get _color {
+  Color _color(ColorScheme cs) {
     switch (stage) {
       case ApplicationStage.approved:
-        return AdminColors.tertiary;
+        return cs.tertiary;
       case ApplicationStage.rejected:
-        return AdminColors.error;
+        return cs.error;
       case ApplicationStage.infoRequested:
-        return AdminColors.warning;
+        return AdminColors.warningFor(cs.brightness);
       case ApplicationStage.submitted:
       case ApplicationStage.systemVerified:
       case ApplicationStage.adminReview:
-        return AdminColors.primary;
+        return cs.primary;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: _color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AdminRadius.full)),
-      child: Text(stage.label, style: AdminTextStyles.labelSm(color: _color)),
+      decoration: BoxDecoration(color: _color(cs).withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AdminRadius.full)),
+      child: Text(stage.label, style: AdminTextStyles.labelSm(color: _color(cs))),
     );
   }
 }

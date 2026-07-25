@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/business.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import 'package_card_customer_view.dart';
@@ -264,7 +263,7 @@ class _FeatureChip extends StatelessWidget {
         children: [
           Icon(Icons.check, size: 14, color: cs.tertiary),
           const SizedBox(width: 6),
-          Text(label, style: AppTextStyles.labelSm(color: AppColors.tertiaryText)),
+          Text(label, style: AppTextStyles.labelSm(color: cs.tertiary)),
         ],
       ),
     );

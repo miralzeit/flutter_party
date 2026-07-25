@@ -4,9 +4,10 @@ import '../../../legal/legal_document_screen.dart';
 import '../../../legal/legal_documents.dart';
 import '../../models/vendor.dart';
 import '../../providers/business_providers.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../../theme/theme_mode_provider.dart';
+import '../../../user/l10n/app_localizations.dart';
+import '../../../user/providers/locale_provider.dart';
 import '../login_register_screen.dart';
 import '../set_up_profile_screen.dart';
 import 'change_password_screen.dart';
@@ -25,7 +26,6 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _notificationsEnabled = true;
-  String _language = 'English';
   String _currency = 'ILS';
 
   static const _currencyOptions = ['ILS', 'USD', 'EUR', 'JOD'];
@@ -34,11 +34,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Log Out'),
-        content: const Text('Are you sure you want to log out?'),
+        title: Text(context.tr('vendor.log_out')),
+        content: Text(context.tr('vendor.logout_confirm_body')),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Log Out')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.tr('common.cancel'))),
+          TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(context.tr('vendor.log_out'))),
         ],
       ),
     );
@@ -49,15 +49,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final firstConfirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete Account', style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        content: const Text(
-          'This permanently deletes your account, all businesses, services and packages. This cannot be undone.',
-        ),
+        title: Text(context.tr('vendor.delete_account'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        content: Text(context.tr('vendor.delete_confirm_body')),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.tr('common.cancel'))),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('Continue', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            child: Text(context.tr('vendor.delete_confirm_continue'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),
@@ -67,13 +65,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final secondConfirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Are you absolutely sure?', style: TextStyle(color: Theme.of(context).colorScheme.error)),
-        content: const Text('Type nothing needed for this demo — confirming here deletes your account immediately.'),
+        title: Text(context.tr('vendor.delete_final_title'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        content: Text(context.tr('vendor.delete_final_body')),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.tr('common.cancel'))),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('Delete My Account', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            child: Text(context.tr('vendor.delete_final_confirm'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),
@@ -104,9 +102,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 
   String _appearanceLabel(ThemeMode mode) => switch (mode) {
-        ThemeMode.dark => 'Dark',
-        ThemeMode.light => 'Light',
-        ThemeMode.system => 'System',
+        ThemeMode.dark => context.tr('vendor.appearance_dark'),
+        ThemeMode.light => context.tr('vendor.appearance_light'),
+        ThemeMode.system => context.tr('vendor.appearance_system'),
       };
 
   void _pickCurrency() {
@@ -139,10 +137,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final option in const [
-              (ThemeMode.light, 'Light'),
-              (ThemeMode.dark, 'Dark'),
-              (ThemeMode.system, 'System'),
+            for (final option in [
+              (ThemeMode.light, context.tr('vendor.appearance_light')),
+              (ThemeMode.dark, context.tr('vendor.appearance_dark')),
+              (ThemeMode.system, context.tr('vendor.appearance_system')),
             ])
               ListTile(
                 title: Text(option.$2, style: AppTextStyles.labelMd()),
@@ -163,9 +161,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final cs = Theme.of(context).colorScheme;
     final vendor = ref.watch(vendorProvider);
     final businesses = ref.watch(businessesProvider);
+    final locale = ref.watch(appLocaleProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(context.tr('vendor.profile_title'))),
       backgroundColor: cs.surface,
       body: SafeArea(
         child: Center(
@@ -175,81 +174,95 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
                 _topCard(vendor),
-                _label('Account'),
+                _label(context.tr('vendor.account')),
                 _groupCard([
                   _navRow(
                     icon: Icons.person_outline_rounded,
-                    title: 'Edit Profile',
+                    title: context.tr('vendor.edit_profile'),
                     onTap: vendor == null ? null : () => _editProfile(vendor),
                   ),
-                  _insetDivider,
+                  _insetDivider(cs),
                   _switchRow(
                     icon: Icons.notifications_none_rounded,
-                    title: 'Notifications',
+                    title: context.tr('vendor.notifications'),
                     value: _notificationsEnabled,
                     onChanged: (value) => setState(() => _notificationsEnabled = value),
                   ),
-                  _insetDivider,
+                  _insetDivider(cs),
                   _navRow(
                     icon: Icons.lock_outline_rounded,
-                    title: 'Change Password',
+                    title: context.tr('vendor.change_password'),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
                     ),
                   ),
                 ]),
-                _label('Businesses'),
+                _label(context.tr('vendor.businesses')),
                 _groupCard([
                   _navRow(
                     icon: Icons.storefront_outlined,
-                    title: 'Manage Businesses',
-                    subtitle: '${businesses.length} business${businesses.length == 1 ? '' : 'es'}',
+                    title: context.tr('vendor.manage_businesses'),
+                    subtitle: context.tr(
+                      businesses.length == 1
+                          ? 'vendor.business_count'
+                          : 'vendor.business_count_plural',
+                      {'count': businesses.length},
+                    ),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const ManageBusinessesScreen()),
                     ),
                   ),
                 ]),
-                _label('Preferences'),
+                _label(context.tr('vendor.preferences')),
                 _groupCard([
                   _navRow(
                     icon: Icons.language_rounded,
-                    title: 'Language',
-                    trailing: _valueTrailing(_language),
+                    title: context.tr('vendor.language'),
+                    trailing: _valueTrailing(context.tr(locale.languageCode == 'ar'
+                        ? 'vendor.language_arabic'
+                        : 'vendor.language_english')),
                     onTap: () async {
-                      final selected = await Navigator.of(context).push<String>(
-                        MaterialPageRoute(builder: (_) => LanguageSettingsScreen(current: _language)),
+                      final code = await Navigator.of(context).push<String>(
+                        MaterialPageRoute(
+                          builder: (_) => LanguageSettingsScreen(
+                              current: locale.languageCode),
+                        ),
                       );
-                      if (selected != null) setState(() => _language = selected);
+                      if (code != null && mounted) {
+                        await ref
+                            .read(appLocaleProvider.notifier)
+                            .setLocale(Locale(code));
+                      }
                     },
                   ),
-                  _insetDivider,
+                  _insetDivider(cs),
                   _navRow(
                     icon: Icons.credit_card_rounded,
-                    title: 'Currency',
+                    title: context.tr('vendor.currency'),
                     trailing: _valueTrailing(_currency),
                     onTap: _pickCurrency,
                   ),
-                  _insetDivider,
+                  _insetDivider(cs),
                   _navRow(
                     icon: Icons.brightness_6_rounded,
-                    title: 'Appearance',
+                    title: context.tr('vendor.appearance'),
                     trailing: _valueTrailing(_appearanceLabel(ref.watch(appThemeModeProvider))),
                     onTap: _pickAppearance,
                   ),
                 ]),
-                _label('Legal'),
+                _label(context.tr('vendor.legal')),
                 _groupCard([
-                  _navRow(icon: Icons.description_outlined, title: 'Terms of Service', onTap: () => _openLegal(termsOfService)),
-                  _insetDivider,
-                  _navRow(icon: Icons.shield_outlined, title: 'Privacy Policy', onTap: () => _openLegal(privacyPolicy)),
-                  _insetDivider,
-                  _navRow(icon: Icons.groups_outlined, title: 'Community Guidelines', onTap: () => _openLegal(communityGuidelines)),
+                  _navRow(icon: Icons.description_outlined, title: context.tr('vendor.terms'), onTap: () => _openLegal(termsOfService)),
+                  _insetDivider(cs),
+                  _navRow(icon: Icons.shield_outlined, title: context.tr('vendor.privacy'), onTap: () => _openLegal(privacyPolicy)),
+                  _insetDivider(cs),
+                  _navRow(icon: Icons.groups_outlined, title: context.tr('vendor.community_guidelines'), onTap: () => _openLegal(communityGuidelines)),
                 ]),
                 const SizedBox(height: 24),
                 _groupCard([
-                  _centerActionRow('Log Out', _logout),
+                  _centerActionRow(context.tr('vendor.log_out'), _logout),
                   Divider(height: 1, thickness: 1, color: cs.outlineVariant),
-                  _centerActionRow('Delete Account', _deleteAccount),
+                  _centerActionRow(context.tr('vendor.delete_account'), _deleteAccount),
                 ]),
               ],
             ),
@@ -263,7 +276,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Widget _topCard(Vendor? vendor) {
     final cs = Theme.of(context).colorScheme;
-    final name = vendor?.fullName.isNotEmpty == true ? vendor!.fullName : 'Your Name';
+    final name = vendor?.fullName.isNotEmpty == true ? vendor!.fullName : context.tr('vendor.your_name');
     final email = vendor?.email.trim() ?? '';
     return _groupCard([
       InkWell(
@@ -293,7 +306,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      email.isEmpty ? 'Tap to complete your profile' : email,
+                      email.isEmpty ? context.tr('vendor.complete_profile') : email,
                       style: AppTextStyles.bodyMd(color: cs.onSurfaceVariant).copyWith(fontSize: 14),
                     ),
                   ],
@@ -328,8 +341,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       );
   }
 
-  static const Widget _insetDivider =
-      Divider(height: 1, thickness: 1, indent: 52, color: AppColors.outlineVariant);
+  static Widget _insetDivider(ColorScheme cs) =>
+      Divider(height: 1, thickness: 1, indent: 52, color: cs.outlineVariant);
 
   Widget _navRow({
     required IconData icon,

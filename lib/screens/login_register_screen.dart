@@ -316,7 +316,7 @@ class _TabSwitcher extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: active ? AppColors.primaryContainer : Colors.transparent,
+          color: active ? AppColors.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.dflt),
           boxShadow: active
               ? [
@@ -332,7 +332,7 @@ class _TabSwitcher extends StatelessWidget {
           label,
           style: AppTextStyles.labelMd(
             color: active
-                ? AppColors.onPrimaryContainer
+                ? AppColors.onPrimary
                 : AppColors.onSurfaceVariant,
           ),
         ),

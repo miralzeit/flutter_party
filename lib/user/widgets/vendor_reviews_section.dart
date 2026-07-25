@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-import '../../theme/app_colors.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
@@ -41,7 +40,7 @@ class VendorReviewsSection extends ConsumerWidget {
                     .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
               ),
             ),
-            Icon(Icons.star_rounded, size: 20, color: AppColors.ratingGold),
+            Icon(Icons.star_rounded, size: 20, color: context.palette.ratingGold),
             const SizedBox(width: 4),
             Text(
               displayRating.toStringAsFixed(1),
@@ -146,7 +145,7 @@ class _ReviewTile extends StatelessWidget {
                             : Icons.star_outline_rounded,
                         size: 15,
                         color: star <= review.rating
-                            ? AppColors.ratingGold
+                            ? context.palette.ratingGold
                             : context.palette.eventMutedForeground,
                       ),
                   ],

@@ -1,22 +1,31 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import '../../../user/l10n/app_localizations.dart';
 import '../../theme/app_text_styles.dart';
 
-const List<String> _languages = ['English', 'Arabic', 'Hebrew'];
+/// The languages the app actually supports, shown with their native names.
+/// Kept in step with `AppLocalizations.supportedLocales` (English + Arabic);
+/// Hebrew used to be listed here but was never backed by translations.
+const List<(String, String)> _languages = [
+  ('en', 'English'),
+  ('ar', 'العربية'),
+];
 
-/// "Language" drill-in — picks a language and pops it back to Settings.
-/// Cosmetic only: there's no i18n behind the app yet.
+/// "Language" drill-in — picks a language and pops the chosen language code
+/// back to Settings, which applies it through the app-wide locale provider
+/// (switching the whole app, RTL included).
 class LanguageSettingsScreen extends StatelessWidget {
   const LanguageSettingsScreen({super.key, required this.current});
 
+  /// The language code of the active locale (e.g. `en`, `ar`).
   final String current;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Language')),
+      appBar: AppBar(title: Text(context.tr('vendor.language'))),
       backgroundColor: cs.surface,
       body: SafeArea(
         child: Center(
@@ -27,10 +36,10 @@ class LanguageSettingsScreen extends StatelessWidget {
               onChanged: (value) => Navigator.of(context).pop(value),
               child: ListView(
                 children: [
-                  for (final language in _languages)
+                  for (final (code, label) in _languages)
                     RadioListTile<String>(
-                      title: Text(language, style: AppTextStyles.labelMd()),
-                      value: language,
+                      title: Text(label, style: AppTextStyles.labelMd()),
+                      value: code,
                       activeColor: cs.primary,
                     ),
                 ],

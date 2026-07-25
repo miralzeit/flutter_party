@@ -80,7 +80,7 @@ class VendorAnalyticsScreen extends ConsumerWidget {
                       if (analytics.profileCompletionPct < 100)
                         Text(
                           analytics.profileCompletionPct < 60 ? 'Add Photos Now' : 'Boost Your Visibility',
-                          style: AdminTextStyles.labelMd(color: AdminColors.warning),
+                          style: AdminTextStyles.labelMd(color: AdminColors.warningFor(cs.brightness)),
                         ),
                     ],
                   ),

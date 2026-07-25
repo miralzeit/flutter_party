@@ -107,7 +107,7 @@ class QualityChecklist extends StatelessWidget {
           children: [
             Icon(Icons.check_circle, color: cs.tertiary, size: 18),
             const SizedBox(width: 10),
-            Expanded(child: Text('Your profile is fully complete!', style: AppTextStyles.labelMd(color: AppColors.tertiaryText))),
+            Expanded(child: Text('Your profile is fully complete!', style: AppTextStyles.labelMd(color: cs.tertiary))),
           ],
         ),
       );
@@ -153,7 +153,7 @@ class QualityChecklist extends StatelessWidget {
                             Row(
                               children: [
                                 Expanded(child: Text(item.label, style: AppTextStyles.labelMd())),
-                                Text('+${item.points}', style: AppTextStyles.labelSm(color: AppColors.tertiaryText)),
+                                Text('+${item.points}', style: AppTextStyles.labelSm(color: cs.tertiary)),
                               ],
                             ),
                             const SizedBox(height: 2),
@@ -187,7 +187,7 @@ class QualityChecklist extends StatelessWidget {
           children: [
             Icon(Icons.check_circle, color: cs.tertiary, size: 16),
             const SizedBox(width: 8),
-            Text('${done.length} completed', style: AppTextStyles.labelMd(color: AppColors.tertiaryText)),
+            Text('${done.length} completed', style: AppTextStyles.labelMd(color: cs.tertiary)),
           ],
         ),
         children: [

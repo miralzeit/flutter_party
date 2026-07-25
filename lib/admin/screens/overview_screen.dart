@@ -73,7 +73,7 @@ class OverviewScreen extends ConsumerWidget {
                       subtitle: 'Awaiting manual review',
                       icon: Icons.hourglass_top,
                       flagLabel: 'ACTION REQ',
-                      flagColor: AdminColors.warning,
+                      flagColor: AdminColors.warningFor(cs.brightness),
                       onTap: () => _goToPendingVendors(ref),
                     ),
                     AdminStatCard(

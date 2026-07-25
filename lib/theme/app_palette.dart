@@ -89,7 +89,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     textPrimary: Color(0xFF171C1F),
     textMuted: Color(0xFF4C5F66),
     border: Color(0xFFDCE4E7),
-    ratingGold: Color(0xFFE0A32E),
+    // Spec tertiary gold: 6.46:1 on white, 6.16:1 on the page ramp. The old
+    // #E0A32E (2.22:1) failed the 3:1 non-text floor for star icons.
+    ratingGold: Color(0xFF7E5704),
   );
 
   /// Dark theme values — cool near-black surfaces from the token ramp.
@@ -97,7 +99,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// [eventAccent] is the bright cyan used for accent text/links on the dark
   /// surfaces.
   static const AppPalette dark = AppPalette(
-    eventPrimary: Color(0xFF2C7C93),
+    // Tone-80 teal: a color on a dark surface must move up to tone ~80 to clear
+    // AA. The old #2C7C93 (tone ~48) failed as text/link (3.45:1) and its
+    // selected chip fell below the 3:1 non-text floor (2.53:1).
+    eventPrimary: Color(0xFF96CFE4),
     eventPrimaryLight: Color(0xFF22697E),
     eventAccent: Color(0xFF96CFE4),
     eventBackground: Color(0xFF1B2023),
@@ -109,10 +114,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
     eventBorder: Color(0xFF2B3134),
     eventShadow: Color(0x40000000),
     eventBlack: Color(0xFFDCE4E7),
-    eventSelectedBackground: Color(0xFF1E3A44),
+    eventSelectedBackground: Color(0xFF034E60),
     eventLightBlue: Color(0xFF16242A),
     eventMapGreen: Color(0xFF16242A),
-    onPrimary: Color(0xFFFFFFFF),
+    // Dark onPrimary must be dark ink now that eventPrimary is a light tone-80
+    // teal — dark text on the light fill instead of white on a mid teal.
+    onPrimary: Color(0xFF003543),
     surface: Color(0xFF1B2023),
     surfaceMuted: Color(0xFF252B2D),
     textPrimary: Color(0xFFDCE4E7),

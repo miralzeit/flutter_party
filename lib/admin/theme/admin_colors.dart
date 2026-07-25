@@ -38,6 +38,13 @@ class AdminColors {
   static const Color warning = Color(0xFF835500);
   static const Color warningContainer = Color(0xFFFFDDB7);
 
+  /// Brightness-aware [warning]. The deep amber reads on light surfaces but is
+  /// far too dark on the near-black dark scaffold, so it lifts to a tone-80
+  /// amber there. Unlike the primary/tertiary/error accents there is no
+  /// [ColorScheme] slot for "warning", so callers resolve it through this.
+  static Color warningFor(Brightness brightness) =>
+      brightness == Brightness.dark ? const Color(0xFFFFB865) : warning;
+
   static const Color background = Color(0xFFF3FBFE);
   static const Color surface = Color(0xFFF3FBFE);
   static const Color surfaceContainerLow = Color(0xFFEDF5F8);

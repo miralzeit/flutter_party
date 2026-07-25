@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/business.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 
@@ -19,8 +18,9 @@ class StatusPill extends StatelessWidget {
       BusinessStatus.underReview => ('Under Review', cs.outline),
       BusinessStatus.paused => ('Paused', cs.outline),
     };
-    // The vivid emerald fails AA as small text; darken only the green label.
-    final textColor = color == cs.tertiary ? AppColors.tertiaryText : color;
+    // cs.tertiary is already the AA-safe gold in both themes (dark gold on
+    // light, light gold on dark), so the label can reuse the pill colour.
+    final textColor = color;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(

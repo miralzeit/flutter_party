@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/admin_review.dart';
 import '../../providers/admin_providers.dart';
-import '../../theme/admin_colors.dart';
 import '../../theme/admin_text_styles.dart';
 import '../../theme/admin_theme.dart';
 import '../../widgets/admin_empty_state.dart';
@@ -201,7 +200,7 @@ class _ReviewCard extends StatelessWidget {
                       ),
                       child: Text(
                         review.reviewerType.label,
-                        style: AdminTextStyles.labelSm(color: review.reviewerType == ReviewerType.verifiedGuest ? AdminColors.tertiaryText : cs.onSurfaceVariant),
+                        style: AdminTextStyles.labelSm(color: review.reviewerType == ReviewerType.verifiedGuest ? cs.tertiary : cs.onSurfaceVariant),
                       ),
                     ),
                   ],

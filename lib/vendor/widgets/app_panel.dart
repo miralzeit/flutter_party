@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 
@@ -75,7 +74,7 @@ class AppPanel extends StatelessWidget {
       children: [
         if (_hasHeader) _Header(panel: this),
         if (_hasHeader && _hasBody) const SizedBox(height: 16),
-        if (_hasBody) _body(),
+        if (_hasBody) _body(cs),
         if (footer != null) ...[
           const SizedBox(height: 16),
           Divider(
@@ -92,7 +91,7 @@ class AppPanel extends StatelessWidget {
 
     final panel = Container(
       padding: padding,
-      decoration: _decoration(),
+      decoration: _decoration(cs),
       child: content,
     );
 
@@ -104,19 +103,21 @@ class AppPanel extends StatelessWidget {
     );
   }
 
-  BoxDecoration _decoration() {
+  BoxDecoration _decoration(ColorScheme cs) {
     switch (emphasis) {
       case AppPanelEmphasis.primary:
+        // Self-gradient off the theme primary so the hero panel adapts to
+        // brightness while [cs.onPrimary] content stays readable on both stops.
         return BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.primary, Color(0xFF17505F)],
+            colors: [cs.primary, Color.lerp(cs.primary, Colors.black, 0.18)!],
           ),
           borderRadius: _radius,
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.22),
+              color: cs.primary.withValues(alpha: 0.22),
               blurRadius: 24,
               offset: const Offset(0, 12),
             ),
@@ -124,19 +125,19 @@ class AppPanel extends StatelessWidget {
         );
       case AppPanelEmphasis.tonal:
         return BoxDecoration(
-          color: AppColors.surfaceContainerLow,
+          color: cs.surfaceContainerLow,
           borderRadius: _radius,
         );
       case AppPanelEmphasis.normal:
         return BoxDecoration(
-          color: AppColors.surfaceContainerLowest,
+          color: cs.surfaceContainerLowest,
           borderRadius: _radius,
-          border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.5)),
         );
     }
   }
 
-  Widget _body() {
+  Widget _body(ColorScheme cs) {
     if (isLoading) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 28),
@@ -146,7 +147,7 @@ class AppPanel extends StatelessWidget {
             height: 26,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: _isPrimary ? AppColors.onPrimary : AppColors.primary,
+              color: _isPrimary ? cs.onPrimary : cs.primary,
             ),
           ),
         ),
@@ -157,7 +158,7 @@ class AppPanel extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Column(
           children: [
-            Icon(emptyIcon, size: 34, color: AppColors.outline),
+            Icon(emptyIcon, size: 34, color: cs.outline),
             const SizedBox(height: 10),
             Text(
               emptyMessage ?? 'Nothing here yet.',

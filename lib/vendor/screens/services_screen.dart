@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/business.dart';
 import '../providers/business_providers.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import 'add_edit_service_screen.dart';
@@ -300,9 +299,9 @@ class _ServicesPackagesScreenState extends ConsumerState<ServicesPackagesScreen>
   }
 }
 
-Widget _mutedItalic(String text) => Text(
+Widget _mutedItalic(String text, ColorScheme cs) => Text(
       text,
-      style: AppTextStyles.labelSm(color: AppColors.outline).copyWith(fontStyle: FontStyle.italic),
+      style: AppTextStyles.labelSm(color: cs.outline).copyWith(fontStyle: FontStyle.italic),
     );
 
 class _ServiceCard extends StatelessWidget {
@@ -348,7 +347,7 @@ class _ServiceCard extends StatelessWidget {
                       Expanded(child: Text(service.name, style: AppTextStyles.labelMd())),
                       service.price != null
                           ? Text('${service.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelMd(color: cs.onSurface))
-                          : _mutedItalic('Tap to set a base price'),
+                          : _mutedItalic('Tap to set a base price', cs),
                     ],
                   ),
                   if (service.category.isNotEmpty) ...[
@@ -358,7 +357,7 @@ class _ServiceCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   service.description.isNotEmpty
                       ? Text(service.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.labelSm())
-                      : _mutedItalic('Tap to add a description'),
+                      : _mutedItalic('Tap to add a description', cs),
                 ],
               ),
             ),
@@ -425,7 +424,7 @@ class _PackageCard extends StatelessWidget {
                 Expanded(child: Text(package.name, style: AppTextStyles.labelMd())),
                 package.price != null
                     ? Text('${package.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelMd(color: cs.onSurface))
-                    : _mutedItalic('Tap to set a price'),
+                    : _mutedItalic('Tap to set a price', cs),
                 PopupMenuButton<_CardAction>(
                   padding: EdgeInsets.zero,
                   icon: Icon(Icons.more_vert, size: 20, color: cs.outline),
@@ -461,12 +460,12 @@ class _PackageCard extends StatelessWidget {
                       color: cs.tertiaryContainer.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
-                    child: Text('Save ${savings.toStringAsFixed(0)} ILS', style: AppTextStyles.labelSm(color: AppColors.tertiaryText)),
+                    child: Text('Save ${savings.toStringAsFixed(0)} ILS', style: AppTextStyles.labelSm(color: cs.tertiary)),
                   ),
                 ),
               ),
             if (shown.isEmpty)
-              _mutedItalic('No services attached yet.')
+              _mutedItalic('No services attached yet.', cs)
             else
               Padding(
                 padding: const EdgeInsets.only(top: 4),

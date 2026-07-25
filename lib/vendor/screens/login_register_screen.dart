@@ -58,14 +58,15 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final isLogin = _mode == _AuthMode.login;
+    final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFF7FBFA), Color(0xFFE8F1F0)],
+            colors: [cs.surface, cs.surfaceContainer],
           ),
         ),
         child: SafeArea(

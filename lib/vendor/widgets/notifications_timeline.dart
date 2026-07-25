@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../services/mock_business_stats.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/date_format.dart';
 
@@ -78,13 +77,13 @@ class NotificationsTimeline extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8, top: 4),
             child: Text(entry.key, style: AppTextStyles.labelSm(color: cs.outline)),
           ),
-          for (final row in entry.value) _row(row),
+          for (final row in entry.value) _row(cs, row),
         ],
       ],
     );
   }
 
-  Widget _row(_NotificationRow row) {
+  Widget _row(ColorScheme cs, _NotificationRow row) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -93,17 +92,17 @@ class NotificationsTimeline extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.primaryContainer.withValues(alpha: 0.15),
+              color: cs.primaryContainer.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: Icon(row.icon, size: 16, color: AppColors.primary),
+            child: Icon(row.icon, size: 16, color: cs.primary),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(row.text, style: AppTextStyles.bodyMd(color: AppColors.onSurface)),
+                Text(row.text, style: AppTextStyles.bodyMd(color: cs.onSurface)),
                 const SizedBox(height: 2),
                 Text(relativeTime(row.timestamp), style: AppTextStyles.labelSm()),
               ],
