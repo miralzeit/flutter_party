@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 import '../../shared/currency_rates.dart';
 import '../../user/providers/currency_provider.dart';
 import '../models/business.dart';
+import '../screens/location_picker_screen.dart';
+import '../theme/app_text_styles.dart';
+import '../theme/app_theme.dart';
 import '../utils/price_format.dart';
 import 'field_label.dart';
 import 'photo_upload.dart';
@@ -45,6 +49,18 @@ class BusinessFormFieldsState extends ConsumerState<BusinessFormFields> {
   late String _category = widget.initial?.category ?? businessCategories.first;
   late int _photoCount = widget.initial?.photoCount ?? 0;
 
+  /// The pinned map position, or null when the vendor hasn't picked one.
+  late LatLng? _mapPoint = widget.initial?.hasCoordinates ?? false
+      ? LatLng(widget.initial!.latitude!, widget.initial!.longitude!)
+      : null;
+
+  Future<void> _pickLocation() async {
+    final picked = await Navigator.of(context).push<LatLng>(
+      MaterialPageRoute(builder: (_) => LocationPickerScreen(initial: _mapPoint)),
+    );
+    if (picked != null && mounted) setState(() => _mapPoint = picked);
+  }
+
   @override
   void dispose() {
     _nameCtrl.dispose();
@@ -60,9 +76,6 @@ class BusinessFormFieldsState extends ConsumerState<BusinessFormFields> {
     super.dispose();
   }
 
-  /// Validates the form and, if valid, writes the entered values onto
-  /// [target] (mutated in place, matching how every other form in this app
-  /// applies its edits). Returns whether the form was valid.
   /// The entered price converted back to the base currency for storage, or the
   /// untouched original when the vendor never edited the field.
   double? get _basePriceInShekels {
@@ -72,6 +85,9 @@ class BusinessFormFieldsState extends ConsumerState<BusinessFormFields> {
     return entered == null ? null : toShekels(entered, ref.read(currencyProvider));
   }
 
+  /// Validates the form and, if valid, writes the entered values onto
+  /// [target] (mutated in place, matching how every other form in this app
+  /// applies its edits). Returns whether the form was valid.
   bool validateAndApply(Business target) {
     if (!_formKey.currentState!.validate()) return false;
     target
@@ -81,6 +97,8 @@ class BusinessFormFieldsState extends ConsumerState<BusinessFormFields> {
       ..basePrice = _basePriceInShekels
       ..location = _cityCtrl.text.trim()
       ..address = _addressCtrl.text.trim()
+      ..latitude = _mapPoint?.latitude
+      ..longitude = _mapPoint?.longitude
       ..businessHours = _hoursCtrl.text.trim()
       ..capacity = int.tryParse(_capacityCtrl.text.trim())
       ..instagram = _instagramCtrl.text.trim()
@@ -122,6 +140,13 @@ class BusinessFormFieldsState extends ConsumerState<BusinessFormFields> {
           TextFormField(
             controller: _addressCtrl,
             decoration: const InputDecoration(hintText: 'Street, building, floor...'),
+          ),
+          const SizedBox(height: 20),
+          const FieldLabel('Location on Map (Optional)'),
+          _LocationPickerField(
+            point: _mapPoint,
+            onPick: _pickLocation,
+            onClear: _mapPoint == null ? null : () => setState(() => _mapPoint = null),
           ),
           const SizedBox(height: 20),
           const FieldLabel('Business Hours (Optional)'),
@@ -181,6 +206,74 @@ class BusinessFormFieldsState extends ConsumerState<BusinessFormFields> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The "Location on Map" form control: a button that opens the picker, and
+/// once a pin exists, a small preview of it plus the saved coordinates.
+class _LocationPickerField extends StatelessWidget {
+  const _LocationPickerField({
+    required this.point,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  final LatLng? point;
+  final VoidCallback onPick;
+
+  /// Null when there's nothing to clear, which also disables the button.
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final selected = point;
+
+    if (selected == null) {
+      return OutlinedButton.icon(
+        onPressed: onPick,
+        icon: const Icon(Icons.map_outlined),
+        label: const Text('Select on Map'),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          foregroundColor: cs.primary,
+          side: BorderSide(color: cs.outlineVariant),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Tapping the preview reopens the picker — the obvious gesture once a
+        // map is on screen, rather than hunting for the button below it.
+        InkWell(
+          onTap: onPick,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: LocationPreviewMap(point: selected),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Icon(Icons.place_outlined, size: 16, color: cs.primary),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                '${selected.latitude.toStringAsFixed(4)}, '
+                '${selected.longitude.toStringAsFixed(4)}',
+                style: AppTextStyles.labelSm(color: cs.onSurfaceVariant),
+              ),
+            ),
+            TextButton(onPressed: onPick, child: const Text('Change')),
+            TextButton(
+              onPressed: onClear,
+              style: TextButton.styleFrom(foregroundColor: cs.error),
+              child: const Text('Remove'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

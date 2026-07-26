@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/business.dart';
+import '../screens/location_picker_screen.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
 import '../utils/price_format.dart';
@@ -59,6 +62,12 @@ class BusinessListingView extends StatelessWidget {
         ],
         const SizedBox(height: 20),
         _KeyFacts(business: business),
+        if (business.hasCoordinates) ...[
+          const SizedBox(height: 28),
+          _SectionTitle('Location'),
+          const SizedBox(height: 12),
+          _LocationMap(business: business),
+        ],
         if (features.isNotEmpty) ...[
           const SizedBox(height: 28),
           _SectionTitle('Features & Amenities'),
@@ -214,6 +223,57 @@ class _KeyFacts extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The business's pinned position, with a button out to a full map app for
+/// directions — the listing shows *where*, the OS handles *how to get there*.
+class _LocationMap extends StatelessWidget {
+  const _LocationMap({required this.business});
+
+  final Business business;
+
+  Future<void> _openDirections(BuildContext context) async {
+    final uri = Uri.parse(
+      'https://www.openstreetmap.org/?mlat=${business.latitude}'
+      '&mlon=${business.longitude}#map=17/${business.latitude}/${business.longitude}',
+    );
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the map.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LocationPreviewMap(
+          point: LatLng(business.latitude!, business.longitude!),
+          height: 180,
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () => _openDirections(context),
+          icon: const Icon(Icons.directions_outlined, size: 18),
+          label: const Text('Open in Maps'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: cs.primary,
+            side: BorderSide(color: cs.outlineVariant),
+          ),
+        ),
+      ],
     );
   }
 }

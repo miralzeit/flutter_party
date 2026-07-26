@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../shared/event_categories.dart';
+import '../../shared/service_areas.dart';
 import '../../theme/hafla_logo.dart';
 import '../l10n/app_localizations.dart';
 import '../models/marketplace_vendor.dart';
@@ -29,6 +30,7 @@ import 'plan_your_event_screen.dart';
 import 'profile_screen.dart';
 import 'vendor_detail_screen.dart';
 import 'vendor_filter_sheet.dart';
+import 'vendor_map_screen.dart';
 import 'wedding_registry_screen.dart';
 
 class EventFlowHomeScreen extends StatelessWidget {
@@ -610,12 +612,15 @@ class _VendorSearchDelegate extends SearchDelegate<void> {
   Future<List<MarketplaceVendor>>? _future;
 
   Future<List<MarketplaceVendor>> _load() {
+    // Searches the cities the customer is browsing, so results match what the
+    // list behind the search field is showing.
+    final locations = ref.read(vendorFiltersProvider).locations;
     return _future ??= ref
         .read(vendorApiServiceProvider)
         .getVendors(
           page: 1,
           limit: _VendorSection._pageLimit,
-          location: _VendorSection._location,
+          location: locations.isEmpty ? null : locations.join(','),
           currencyCode: ref.read(currencyProvider),
         )
         .then((result) => result.vendors);
@@ -941,6 +946,220 @@ class _FilterButton extends StatelessWidget {
   }
 }
 
+/// Opens the map view of the current results. The count is of vendors that can
+/// actually be placed, so the number on the button matches the pins behind it.
+class _MapButton extends StatelessWidget {
+  const _MapButton({required this.vendorCount, required this.onTap});
+
+  final int vendorCount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Show on map, $vendorCount vendors placed',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.full),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          decoration: BoxDecoration(
+            color: context.palette.eventMutedBackground,
+            borderRadius: BorderRadius.circular(AppRadius.full),
+            border: Border.all(color: context.palette.eventBorder),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.map_outlined, size: 18, color: context.palette.eventPrimary),
+              const SizedBox(width: 6),
+              Text(
+                vendorCount > 0 ? 'Map ($vendorCount)' : 'Map',
+                style: AppTextStyles.labelSm(color: context.palette.eventPrimary)
+                    .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Opens the multi-select city picker. Reads out the selection: one city by
+/// name, several as a count, none as "All cities".
+class _CitiesButton extends StatelessWidget {
+  const _CitiesButton({required this.selected, required this.onTap});
+
+  final Set<String> selected;
+  final VoidCallback onTap;
+
+  String get _label => switch (selected.length) {
+        0 => 'All cities',
+        1 => selected.first,
+        final count => '$count cities',
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final active = selected.isNotEmpty;
+    return Semantics(
+      button: true,
+      label: active ? 'Cities, ${selected.join(', ')}' : 'Cities, all',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.full),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          constraints: const BoxConstraints(maxWidth: 180),
+          decoration: BoxDecoration(
+            color: active ? context.palette.eventPrimary : context.palette.eventMutedBackground,
+            borderRadius: BorderRadius.circular(AppRadius.full),
+            border: Border.all(color: context.palette.eventBorder),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.place_outlined,
+                size: 18,
+                color: active ? AppColors.onPrimary : context.palette.eventPrimary,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  _label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.labelSm(
+                    color: active ? AppColors.onPrimary : context.palette.eventPrimary,
+                  ).copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.expand_more_rounded,
+                size: 16,
+                color: active ? AppColors.onPrimary : context.palette.eventPrimary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tick as many cities as you like, then "Show vendors". Pops the chosen set,
+/// or null if dismissed without applying.
+class _CityPickerSheet extends StatefulWidget {
+  const _CityPickerSheet({required this.cities, required this.initiallySelected});
+
+  final List<String> cities;
+  final Set<String> initiallySelected;
+
+  @override
+  State<_CityPickerSheet> createState() => _CityPickerSheetState();
+}
+
+class _CityPickerSheetState extends State<_CityPickerSheet> {
+  late final Set<String> _draft = {...widget.initiallySelected};
+
+  void _toggle(String city) => setState(() {
+        if (!_draft.remove(city)) _draft.add(city);
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.75,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Cities',
+                      style: AppTextStyles.headlineMd(color: context.palette.eventBlack)
+                          .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
+                    ),
+                  ),
+                  if (_draft.isNotEmpty)
+                    TextButton(
+                      onPressed: () => setState(_draft.clear),
+                      child: const Text('Clear'),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Pick as many as you like — you\'ll see vendors from all of them.',
+                style: AppTextStyles.labelSm(color: context.palette.eventMutedForeground),
+              ),
+              const SizedBox(height: 16),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final city in widget.cities)
+                        FilterChip(
+                          label: Text(city),
+                          selected: _draft.contains(city),
+                          onSelected: (_) => _toggle(city),
+                          showCheckmark: true,
+                          checkmarkColor: AppColors.onPrimary,
+                          selectedColor: context.palette.eventPrimary,
+                          backgroundColor: context.palette.eventMutedBackground,
+                          side: BorderSide.none,
+                          labelStyle: AppTextStyles.labelMd(
+                            color: _draft.contains(city)
+                                ? AppColors.onPrimary
+                                : context.palette.eventBlack,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: context.palette.eventPrimary,
+                    foregroundColor: AppColors.onPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                  ),
+                  onPressed: () => Navigator.of(context).pop(_draft),
+                  child: Text(
+                    _draft.isEmpty
+                        ? 'Show vendors in all cities'
+                        : 'Show vendors in ${_draft.length} '
+                              '${_draft.length == 1 ? 'city' : 'cities'}',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ActiveFilterChip extends StatelessWidget {
   const _ActiveFilterChip({required this.label, required this.onRemove});
 
@@ -1008,7 +1227,6 @@ class _ClearAllChip extends StatelessWidget {
 class _VendorSection extends ConsumerStatefulWidget {
   const _VendorSection();
 
-  static const String _location = 'Bethlehem';
   static const int _pageLimit = 10;
 
   @override
@@ -1018,6 +1236,12 @@ class _VendorSection extends ConsumerStatefulWidget {
 class _VendorSectionState extends ConsumerState<_VendorSection> {
   final List<MarketplaceVendor> _vendors = [];
   String? _loadedCurrencyCode;
+
+  /// The cities the loaded page was fetched for, so build can tell an
+  /// unchanged selection from one that needs a refetch. Empty means "all
+  /// cities", which is also the starting state — hence no refetch on first
+  /// build.
+  Set<String> _loadedLocations = const {};
   var _page = 1;
   var _hasNextPage = false;
   var _isLoading = true;
@@ -1030,11 +1254,21 @@ class _VendorSectionState extends ConsumerState<_VendorSection> {
     _loadVendors(refresh: true);
   }
 
+  /// Set equality, so a rebuild with the same cities in a different iteration
+  /// order doesn't read as a change and refetch.
+  static bool _sameCities(Set<String> a, Set<String> b) =>
+      a.length == b.length && a.containsAll(b);
+
   Future<void> _loadVendors({required bool refresh}) async {
     final currencyCode = ref.read(currencyProvider);
+    final locations = ref.read(vendorFiltersProvider).locations;
     final nextPage = refresh ? 1 : _page + 1;
 
     setState(() {
+      // Claimed up front, not on completion: build schedules the refetch, so
+      // leaving this stale while the request is in flight would re-trigger it
+      // on every frame until the response landed.
+      _loadedLocations = locations;
       if (refresh) {
         _isLoading = true;
         _errorMessage = null;
@@ -1049,7 +1283,11 @@ class _VendorSectionState extends ConsumerState<_VendorSection> {
           .getVendors(
             page: nextPage,
             limit: _VendorSection._pageLimit,
-            location: _VendorSection._location,
+            // Comma-separated so a backend that understands multiple cities
+            // can narrow server-side. applyVendorFilters re-checks the cities
+            // on what comes back, so the list is right either way — including
+            // against a backend that ignores the parameter entirely.
+            location: locations.isEmpty ? null : locations.join(','),
             currencyCode: currencyCode,
           );
 
@@ -1081,10 +1319,55 @@ class _VendorSectionState extends ConsumerState<_VendorSection> {
     }
   }
 
+  /// Opens the map on the results the list is currently showing, so the
+  /// selected cities, category and filters all carry across rather than the
+  /// map running a search of its own.
+  void _openMap(List<MarketplaceVendor> visible, VendorFilters filters) {
+    final scope = [
+      if (filters.category != null) filters.category!,
+      if (filters.locations.isEmpty) 'All cities' else filters.locations.join(', '),
+    ].join(' · ');
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => VendorMapScreen(vendors: visible, subtitle: scope),
+      ),
+    );
+  }
+
+  /// Multi-select city picker. Selections are staged locally and only applied
+  /// on "Show vendors", so ticking three cities is one refetch rather than
+  /// three — and the customer can back out without changing anything.
+  Future<void> _openCityPicker() async {
+    final cities = browsableCities(_vendors.map((v) => v.location));
+    final applied = await showModalBottomSheet<Set<String>>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => _CityPickerSheet(
+        cities: cities,
+        initiallySelected: ref.read(vendorFiltersProvider).locations,
+      ),
+    );
+    if (applied == null || !mounted) return;
+    ref
+        .read(vendorFiltersProvider.notifier)
+        .update((f) => f.copyWith(locations: applied));
+  }
+
   @override
   Widget build(BuildContext context) {
     final currencyCode = ref.watch(currencyProvider);
     if (_loadedCurrencyCode != null && _loadedCurrencyCode != currencyCode) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _loadVendors(refresh: true);
+      });
+    }
+
+    // The cities are part of the query the backend answers, not just a local
+    // filter, so changing them has to refetch rather than narrow a stale page.
+    final selectedLocations = ref.watch(vendorFiltersProvider).locations;
+    if (!_sameCities(_loadedLocations, selectedLocations)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _loadVendors(refresh: true);
       });
@@ -1098,14 +1381,26 @@ class _VendorSectionState extends ConsumerState<_VendorSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Text(
+          selectedCategory ?? context.tr('home.nearby_vendors'),
+          style: AppTextStyles.headlineMd(color: context.palette.eventBlack)
+              .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
+        ),
+        const SizedBox(height: 10),
+        // Cities, Map and Filters all sit on the browse row. Wrap rather than
+        // Row so three controls plus a long city name fall to a second line on
+        // a narrow phone instead of overflowing.
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            Expanded(
-              child: Text(
-                selectedCategory ?? context.tr('home.nearby_vendors'),
-                style: AppTextStyles.headlineMd(color: context.palette.eventBlack)
-                    .copyWith(fontWeight: FontWeight.w800, letterSpacing: 0),
-              ),
+            _CitiesButton(
+              selected: filters.locations,
+              onTap: _openCityPicker,
+            ),
+            _MapButton(
+              vendorCount: visible.where((v) => v.hasCoordinates).length,
+              onTap: () => _openMap(visible, filters),
             ),
             _FilterButton(
               activeCount: refineCount,
@@ -1126,12 +1421,16 @@ class _VendorSectionState extends ConsumerState<_VendorSection> {
                       .read(vendorFiltersProvider.notifier)
                       .update((f) => f.copyWith(category: null)),
                 ),
-              if (filters.location != null)
+              // One chip per city, so a customer can drop Ramallah and keep
+              // Bethlehem without reopening the picker.
+              for (final city in filters.locations)
                 _ActiveFilterChip(
-                  label: filters.location!,
+                  label: city,
                   onRemove: () => ref
                       .read(vendorFiltersProvider.notifier)
-                      .update((f) => f.copyWith(location: null)),
+                      .update((f) => f.copyWith(
+                            locations: {...f.locations}..remove(city),
+                          )),
                 ),
               if (filters.minCapacity != null)
                 _ActiveFilterChip(

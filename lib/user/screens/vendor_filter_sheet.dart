@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../shared/service_areas.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
@@ -51,12 +52,10 @@ class _VendorFilterSheetState extends ConsumerState<VendorFilterSheet> {
     _priceCeil = prices.isEmpty ? 10000 : prices.last.ceilToDouble();
     if (_priceCeil <= _priceFloor) _priceCeil = _priceFloor + 1000;
 
-    _locations = widget.vendors
-        .map((v) => v.location)
-        .where((l) => l.trim().isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort();
+    // Same source as the browse row's city picker, so the two never disagree
+    // about which cities exist — and so Cities stays usable before any vendor
+    // has loaded.
+    _locations = browsableCities(widget.vendors.map((v) => v.location));
   }
 
   @override
@@ -176,21 +175,29 @@ class _VendorFilterSheetState extends ConsumerState<VendorFilterSheet> {
               ),
               if (_locations.isNotEmpty) ...[
                 const SizedBox(height: 20),
-                _label('City'),
+                _label('Cities'),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
                     _chip(
                       label: 'All cities',
-                      selected: _draft.location == null,
-                      onTap: () => setState(() => _draft = _draft.copyWith(location: null)),
+                      selected: _draft.locations.isEmpty,
+                      onTap: () => setState(
+                        () => _draft = _draft.copyWith(locations: const {}),
+                      ),
                     ),
+                    // Multi-select, matching the browse row's city picker —
+                    // tapping toggles rather than replacing the selection.
                     for (final city in _locations)
                       _chip(
                         label: city,
-                        selected: _draft.location == city,
-                        onTap: () => setState(() => _draft = _draft.copyWith(location: city)),
+                        selected: _draft.locations.contains(city),
+                        onTap: () => setState(() {
+                          final next = {..._draft.locations};
+                          if (!next.remove(city)) next.add(city);
+                          _draft = _draft.copyWith(locations: next);
+                        }),
                       ),
                   ],
                 ),
