@@ -5,6 +5,7 @@ import '../../providers/admin_providers.dart';
 import '../../theme/admin_colors.dart';
 import '../../theme/admin_text_styles.dart';
 import '../../theme/admin_theme.dart';
+import '../../widgets/admin_empty_state.dart';
 import '../../widgets/stat_card.dart';
 
 const _weekdayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -24,6 +25,17 @@ class VendorAnalyticsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final analytics = ref.watch(vendorAnalyticsProvider(vendorId));
+
+    if (analytics == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text('Analytics · $vendorName')),
+        body: const AdminEmptyState(
+          icon: Icons.query_stats_outlined,
+          message: 'No analytics available for this vendor yet.',
+        ),
+      );
+    }
+
     final isWide = MediaQuery.of(context).size.width >= 720;
     final maxCount = analytics.weeklyEngagement.fold(0, (max, p) => p.count > max ? p.count : max);
 

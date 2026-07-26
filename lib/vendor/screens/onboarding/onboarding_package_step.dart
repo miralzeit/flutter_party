@@ -4,6 +4,7 @@ import '../../models/business.dart';
 import '../../providers/onboarding_provider.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/price_format.dart';
 import '../../widgets/wizard_bottom_bar.dart';
 import '../create_package_screen.dart';
 
@@ -85,7 +86,7 @@ class _OnboardingPackageStepState extends ConsumerState<OnboardingPackageStep> {
   }
 }
 
-class _PackageRow extends StatelessWidget {
+class _PackageRow extends ConsumerWidget {
   const _PackageRow({required this.package, required this.onEdit, required this.onRemove});
 
   final Package package;
@@ -93,7 +94,7 @@ class _PackageRow extends StatelessWidget {
   final VoidCallback onRemove;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -111,7 +112,7 @@ class _PackageRow extends StatelessWidget {
                 color: cs.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),
-              child: Text('${package.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelSm()),
+              child: Text(formatVendorPrice(package.price!, ref, context), style: AppTextStyles.labelSm()),
             ),
             const SizedBox(width: 8),
           ],

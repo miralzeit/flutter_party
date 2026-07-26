@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/business.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
+import '../utils/price_format.dart';
 
 /// Read-only, customer-facing rendering of a single [Service]. Standalone so
 /// it can be reused both as a vendor-side preview and inside a future
 /// customer browsing flow.
-class ServiceCardCustomerView extends StatelessWidget {
+class ServiceCardCustomerView extends ConsumerWidget {
   const ServiceCardCustomerView({super.key, required this.service, this.onCta, this.ctaLabel = 'Contact'});
 
   final Service service;
@@ -14,7 +16,7 @@ class ServiceCardCustomerView extends StatelessWidget {
   final String ctaLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     return Container(
       clipBehavior: Clip.antiAlias,
@@ -50,7 +52,7 @@ class ServiceCardCustomerView extends StatelessWidget {
                 Text(service.name, style: AppTextStyles.headlineMd()),
                 const SizedBox(height: 4),
                 Text(
-                  service.price != null ? '${service.price!.toStringAsFixed(0)} ILS' : 'Price on request',
+                  service.price != null ? formatVendorPrice(service.price!, ref, context) : 'Price on request',
                   style: AppTextStyles.labelMd(color: cs.primary),
                 ),
                 if (service.description.isNotEmpty) ...[

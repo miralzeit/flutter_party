@@ -4,6 +4,7 @@ import '../../models/business.dart';
 import '../../providers/onboarding_provider.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/price_format.dart';
 import '../../widgets/wizard_bottom_bar.dart';
 import '../add_edit_service_screen.dart';
 
@@ -107,7 +108,7 @@ class _OnboardingServicesStepState extends ConsumerState<OnboardingServicesStep>
   }
 }
 
-class _ServiceRow extends StatelessWidget {
+class _ServiceRow extends ConsumerWidget {
   const _ServiceRow({required this.service, required this.onEdit, required this.onRemove});
 
   final Service service;
@@ -115,7 +116,7 @@ class _ServiceRow extends StatelessWidget {
   final VoidCallback onRemove;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -133,7 +134,7 @@ class _ServiceRow extends StatelessWidget {
                 color: cs.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(AppRadius.full),
               ),
-              child: Text('${service.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelSm()),
+              child: Text(formatVendorPrice(service.price!, ref, context), style: AppTextStyles.labelSm()),
             ),
             const SizedBox(width: 8),
           ],

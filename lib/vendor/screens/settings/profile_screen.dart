@@ -7,6 +7,7 @@ import '../../providers/business_providers.dart';
 import '../../theme/app_text_styles.dart';
 import '../../../theme/theme_mode_provider.dart';
 import '../../../user/l10n/app_localizations.dart';
+import '../../../user/providers/currency_provider.dart';
 import '../../../user/providers/locale_provider.dart';
 import '../login_register_screen.dart';
 import '../set_up_profile_screen.dart';
@@ -26,9 +27,6 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _notificationsEnabled = true;
-  String _currency = 'ILS';
-
-  static const _currencyOptions = ['ILS', 'USD', 'EUR', 'JOD'];
 
   void _logout() async {
     final confirmed = await showDialog<bool>(
@@ -108,25 +106,35 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       };
 
   void _pickCurrency() {
+    final current = ref.read(currencyProvider);
     showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final code in _currencyOptions)
+            for (final code in supportedCurrencyCodes)
               ListTile(
                 title: Text(code, style: AppTextStyles.labelMd()),
-                trailing: _currency == code ? Icon(Icons.check_rounded, color: Theme.of(context).colorScheme.primary) : null,
+                trailing: current == code ? Icon(Icons.check_rounded, color: Theme.of(context).colorScheme.primary) : null,
                 onTap: () {
-                  setState(() => _currency = code);
                   Navigator.of(sheetContext).pop();
+                  _setCurrency(code);
                 },
               ),
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _setCurrency(String code) async {
+    try {
+      await ref.read(currencyProvider.notifier).setCurrency(code);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
   }
 
   void _pickAppearance() {
@@ -239,7 +247,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   _navRow(
                     icon: Icons.credit_card_rounded,
                     title: context.tr('vendor.currency'),
-                    trailing: _valueTrailing(_currency),
+                    trailing: _valueTrailing(ref.watch(currencyProvider)),
                     onTap: _pickCurrency,
                   ),
                   _insetDivider(cs),

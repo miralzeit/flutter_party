@@ -33,12 +33,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          // Start with no events so the home hero shows the empty "start
-          // planning" state; the test then creates one through the flow and
-          // asserts the active-event hero. (Removing the demo seed keeps the
-          // derived activeEventProvider null until an event is added.)
-          eventsProvider
-              .overrideWith((ref) => EventsNotifier()..removeEvent('evt_seed_wedding')),
+          // Events start empty, so the home hero shows the "start planning"
+          // state; the test then creates one through the flow and asserts the
+          // active-event hero.
+          eventsProvider.overrideWith((ref) => EventsNotifier()),
           vendorApiServiceProvider.overrideWithValue(_FakeVendorApiService()),
           eventApiServiceProvider.overrideWithValue(fakeEventApiService),
           chatApiServiceProvider.overrideWithValue(_FakeChatApiService()),
@@ -102,16 +100,17 @@ void main() {
     expect(find.text('Create Wishlist'), findsOneWidget);
     expect(find.text('Add Event'), findsOneWidget);
 
-    // Open the checklist for the created event. The checklist is shared demo
-    // data (6 tasks, 4 done), so it renders the seeded milestone and tasks.
+    // Open the checklist for the created event. Nothing seeds the checklist,
+    // so a brand-new event starts with no tasks and shows the empty state
+    // rather than someone else's sample milestones.
     await tester.tap(find.text('View Checklist'));
     await tester.pumpAndSettle();
 
     expect(find.text('Smith & Co. Wedding'), findsOneWidget);
     expect(find.text('YOUR CHECKLIST'), findsOneWidget);
-    expect(find.text('4 of 6 done'), findsOneWidget);
-    // Pending tasks are grouped by category; 'Order the cake' is under FOOD.
-    expect(find.text('Order the cake'), findsOneWidget);
+    // 'No tasks yet' shows twice — the progress label and the empty card — so
+    // assert the card's own copy for an unambiguous match.
+    expect(find.text('Add your first task to start planning.'), findsOneWidget);
   });
 }
 

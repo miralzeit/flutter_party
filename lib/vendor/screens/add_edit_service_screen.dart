@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../shared/currency_rates.dart';
+import '../../user/providers/currency_provider.dart';
 import '../models/business.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
+import '../utils/price_format.dart';
 import '../widgets/field_label.dart';
 import '../widgets/photo_upload.dart';
 
@@ -9,21 +13,27 @@ import '../widgets/photo_upload.dart';
 /// vendor flow: the same name/category/description/price/details form
 /// works for any business type — vendors add their own free-form detail
 /// rows (Capacity, Duration, Home Service, ...) via the "Add Detail" sheet.
-class AddEditServiceScreen extends StatefulWidget {
+class AddEditServiceScreen extends ConsumerStatefulWidget {
   const AddEditServiceScreen({super.key, this.initial, required this.onSubmit});
 
   final Service? initial;
   final ValueChanged<Service> onSubmit;
 
   @override
-  State<AddEditServiceScreen> createState() => _AddEditServiceScreenState();
+  ConsumerState<AddEditServiceScreen> createState() => _AddEditServiceScreenState();
 }
 
-class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
+class _AddEditServiceScreenState extends ConsumerState<AddEditServiceScreen> {
   final _formKey = GlobalKey<FormState>();
   late final _nameCtrl = TextEditingController(text: widget.initial?.name ?? '');
   late final _descriptionCtrl = TextEditingController(text: widget.initial?.description ?? '');
-  late final _priceCtrl = TextEditingController(text: widget.initial?.price?.toString() ?? '');
+  /// Prices are stored in the base currency but entered in the selected one,
+  /// so the field is seeded with a converted value. [_initialPriceText] keeps
+  /// the seed so an untouched field can write the stored amount straight back
+  /// instead of round-tripping it through two conversions and drifting.
+  late final String _initialPriceText =
+      priceFieldText(widget.initial?.price, ref.read(currencyProvider));
+  late final _priceCtrl = TextEditingController(text: _initialPriceText);
   late int _photoCount = widget.initial?.photoCount ?? 0;
   late final List<ServiceDetail> _details = [
     for (final d in widget.initial?.details ?? const <ServiceDetail>[]) ServiceDetail(label: d.label, value: d.value),
@@ -53,6 +63,15 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
 
   void _removeDetail(ServiceDetail detail) => setState(() => _details.remove(detail));
 
+  /// The entered price converted back to the base currency for storage, or the
+  /// untouched original when the vendor never edited the field.
+  double? get _priceInShekels {
+    final text = _priceCtrl.text.trim();
+    if (text == _initialPriceText) return widget.initial?.price;
+    final entered = double.tryParse(text);
+    return entered == null ? null : toShekels(entered, ref.read(currencyProvider));
+  }
+
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     final service = widget.initial ?? Service(name: '');
@@ -60,7 +79,7 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
       ..name = _nameCtrl.text.trim()
       ..category = (widget.initial?.category ?? '')
       ..description = _descriptionCtrl.text.trim()
-      ..price = double.tryParse(_priceCtrl.text.trim())
+      ..price = _priceInShekels
       ..photoCount = _photoCount
       ..details = List.of(_details);
     widget.onSubmit(service);
@@ -101,7 +120,7 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                     TextFormField(
                       controller: _priceCtrl,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(prefixText: 'ILS ', hintText: '120'),
+                      decoration: InputDecoration(prefixText: '${vendorCurrencySymbol(ref, context)} ', hintText: '120'),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) return null;
                         return double.tryParse(value.trim()) == null ? 'Enter a valid number.' : null;

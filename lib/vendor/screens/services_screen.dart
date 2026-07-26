@@ -4,6 +4,7 @@ import '../models/business.dart';
 import '../providers/business_providers.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
+import '../utils/price_format.dart';
 import 'add_edit_service_screen.dart';
 import 'create_package_screen.dart';
 import 'package_preview_screen.dart';
@@ -304,7 +305,7 @@ Widget _mutedItalic(String text, ColorScheme cs) => Text(
       style: AppTextStyles.labelSm(color: cs.outline).copyWith(fontStyle: FontStyle.italic),
     );
 
-class _ServiceCard extends StatelessWidget {
+class _ServiceCard extends ConsumerWidget {
   const _ServiceCard({required this.service, required this.onEdit, required this.onPreview, required this.onDelete});
 
   final Service service;
@@ -313,7 +314,7 @@ class _ServiceCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onEdit,
@@ -346,7 +347,7 @@ class _ServiceCard extends StatelessWidget {
                     children: [
                       Expanded(child: Text(service.name, style: AppTextStyles.labelMd())),
                       service.price != null
-                          ? Text('${service.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelMd(color: cs.onSurface))
+                          ? Text(formatVendorPrice(service.price!, ref, context), style: AppTextStyles.labelMd(color: cs.onSurface))
                           : _mutedItalic('Tap to set a base price', cs),
                     ],
                   ),
@@ -390,7 +391,7 @@ class _ServiceCard extends StatelessWidget {
   }
 }
 
-class _PackageCard extends StatelessWidget {
+class _PackageCard extends ConsumerWidget {
   const _PackageCard({required this.package, required this.onEdit, required this.onPreview, required this.onDelete});
 
   final Package package;
@@ -399,7 +400,7 @@ class _PackageCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     const maxShown = 3;
     final shown = package.includedServices.take(maxShown).toList();
     final remaining = package.includedServices.length - shown.length;
@@ -423,7 +424,7 @@ class _PackageCard extends StatelessWidget {
               children: [
                 Expanded(child: Text(package.name, style: AppTextStyles.labelMd())),
                 package.price != null
-                    ? Text('${package.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelMd(color: cs.onSurface))
+                    ? Text(formatVendorPrice(package.price!, ref, context), style: AppTextStyles.labelMd(color: cs.onSurface))
                     : _mutedItalic('Tap to set a price', cs),
                 PopupMenuButton<_CardAction>(
                   padding: EdgeInsets.zero,
@@ -460,7 +461,7 @@ class _PackageCard extends StatelessWidget {
                       color: cs.tertiaryContainer.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(AppRadius.full),
                     ),
-                    child: Text('Save ${savings.toStringAsFixed(0)} ILS', style: AppTextStyles.labelSm(color: cs.tertiary)),
+                    child: Text('Save ${formatVendorPrice(savings, ref, context)}', style: AppTextStyles.labelSm(color: cs.tertiary)),
                   ),
                 ),
               ),

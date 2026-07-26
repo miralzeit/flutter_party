@@ -41,7 +41,10 @@ class OverviewScreen extends ConsumerWidget {
               children: [
                 Text('Admin Dashboard', style: AdminTextStyles.headlineLg()),
                 const SizedBox(height: 4),
-                Text('Welcome back, ${admin.name} · ${admin.roleLabel}', style: AdminTextStyles.bodyLg(color: cs.onSurfaceVariant)),
+                Text(
+                  admin == null ? 'Not signed in' : 'Welcome back, ${admin.name} · ${admin.roleLabel}',
+                  style: AdminTextStyles.bodyLg(color: cs.onSurfaceVariant),
+                ),
                 const SizedBox(height: 24),
                 GridView(
                   shrinkWrap: true,

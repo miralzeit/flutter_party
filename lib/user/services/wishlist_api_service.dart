@@ -73,18 +73,6 @@ class WishlistItem {
     );
   }
 
-  factory WishlistItem.demoFromUrl(String url) {
-    final domain = _domainFromUrl(url);
-    return WishlistItem(
-      url: url,
-      title: _titleFromDomain(domain),
-      imageUrl: '',
-      price: '',
-      sourceDomain: domain,
-      category: 'WISHLIST ITEM',
-    );
-  }
-
   Map<String, dynamic> toJson() {
     return {
       'url': url,
@@ -247,8 +235,3 @@ String _domainFromUrl(String url) {
   return host.startsWith('www.') ? host.substring(4) : host;
 }
 
-String _titleFromDomain(String domain) {
-  if (domain == 'Unknown source') return 'Wishlist item';
-  final label = domain.split('.').first;
-  return '${label[0].toUpperCase()}${label.substring(1)} find';
-}

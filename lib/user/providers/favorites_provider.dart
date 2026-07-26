@@ -2,8 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/marketplace_vendor.dart';
 
-/// The customer's favorited vendors. Kept in memory (demo) as an ordered list
-/// so the Favorites screen can render them and cards can reflect their state.
+/// The customer's favorited vendors, an ordered in-memory list so the
+/// Favorites screen can render them and cards can reflect their state.
+/// Not persisted — favorites reset when the app restarts.
 final favoriteVendorsProvider =
     StateNotifierProvider<FavoriteVendorsNotifier, List<MarketplaceVendor>>(
   (ref) => FavoriteVendorsNotifier(),

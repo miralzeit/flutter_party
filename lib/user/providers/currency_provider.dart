@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/currency_settings_api_service.dart';
 
 const _currencyPreferenceKey = 'eventflow.currency';
-const supportedCurrencyCodes = ['USD', 'ILS', 'EUR'];
+const supportedCurrencyCodes = ['ILS', 'USD', 'EUR', 'JOD'];
 
 final currencySettingsApiServiceProvider = Provider<CurrencySettingsApiService>(
   (ref) => CurrencySettingsApiService(),

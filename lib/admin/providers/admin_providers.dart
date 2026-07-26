@@ -10,7 +10,6 @@ import '../models/audit_log_entry.dart';
 import '../models/dashboard_stats.dart';
 import '../models/vendor_analytics.dart';
 import '../models/vendor_application.dart';
-import '../services/admin_mock_data.dart';
 
 /// The 8 sidebar destinations. Checklists/Broadcast/Settings have no
 /// detailed spec — they're stubbed placeholder screens so the IA matches
@@ -28,7 +27,13 @@ final vendorsInitialFilterProvider = StateProvider<VendorStatus?>((ref) => null)
 /// straight on the "Reported" tab.
 final reviewsShowReportedOnlyProvider = StateProvider<bool>((ref) => false);
 
-final currentAdminProvider = Provider<AdminUser>((ref) => AdminMockData.admin());
+/// The signed-in admin. There is no admin auth service yet, so nobody is
+/// signed in and this stays null — the shell and Overview fall back to a
+/// generic label, and audit entries record an unknown actor.
+final currentAdminProvider = Provider<AdminUser?>((ref) => null);
+
+/// Actor name recorded on audit entries when no admin is signed in.
+const String _unknownActor = 'Unknown';
 
 /// Every state-changing admin action appends here — actor, timestamp, and
 /// what happened — per the audit-logging requirement.
@@ -37,9 +42,9 @@ class AuditLogNotifier extends Notifier<List<AuditLogEntry>> {
   List<AuditLogEntry> build() => [];
 
   void log(String action, {String targetLabel = '', String? note}) {
-    final admin = ref.read(currentAdminProvider);
+    final actor = ref.read(currentAdminProvider)?.name ?? _unknownActor;
     state = [
-      AuditLogEntry(action: action, actor: admin.name, targetLabel: targetLabel, note: note),
+      AuditLogEntry(action: action, actor: actor, targetLabel: targetLabel, note: note),
       ...state,
     ];
   }
@@ -47,9 +52,11 @@ class AuditLogNotifier extends Notifier<List<AuditLogEntry>> {
 
 final auditLogProvider = NotifierProvider<AuditLogNotifier, List<AuditLogEntry>>(AuditLogNotifier.new);
 
+/// The live vendor directory. No admin vendors endpoint exists yet, so this
+/// starts empty; approving an application still appends to it in-session.
 class VendorsNotifier extends Notifier<List<AdminVendor>> {
   @override
-  List<AdminVendor> build() => AdminMockData.vendors();
+  List<AdminVendor> build() => [];
 
   void _touch() => state = [...state];
 
@@ -68,9 +75,10 @@ class VendorsNotifier extends Notifier<List<AdminVendor>> {
 
 final vendorsProvider = NotifierProvider<VendorsNotifier, List<AdminVendor>>(VendorsNotifier.new);
 
+/// Pending vendor applications. Awaiting an applications endpoint.
 class ApplicationsNotifier extends Notifier<List<VendorApplication>> {
   @override
-  List<VendorApplication> build() => AdminMockData.applications();
+  List<VendorApplication> build() => [];
 
   void _touch() => state = [...state];
 
@@ -83,11 +91,11 @@ class ApplicationsNotifier extends Notifier<List<VendorApplication>> {
 
   void approve(String applicationId) {
     final application = state.firstWhere((a) => a.id == applicationId);
-    final admin = ref.read(currentAdminProvider);
+    final actor = ref.read(currentAdminProvider)?.name ?? _unknownActor;
     application.stage = ApplicationStage.approved;
     application.decidedAt = DateTime.now();
-    application.decidedBy = admin.name;
-    _appendTimeline(application, 'Approved', admin.name);
+    application.decidedBy = actor;
+    _appendTimeline(application, 'Approved', actor);
     // Promote the application into the live vendor directory.
     ref.read(vendorsProvider.notifier).state = [
       ...ref.read(vendorsProvider),
@@ -106,21 +114,21 @@ class ApplicationsNotifier extends Notifier<List<VendorApplication>> {
 
   void reject(String applicationId, {required String reason}) {
     final application = state.firstWhere((a) => a.id == applicationId);
-    final admin = ref.read(currentAdminProvider);
+    final actor = ref.read(currentAdminProvider)?.name ?? _unknownActor;
     application.stage = ApplicationStage.rejected;
     application.decidedAt = DateTime.now();
-    application.decidedBy = admin.name;
+    application.decidedBy = actor;
     application.rejectionReason = reason;
-    _appendTimeline(application, 'Rejected', admin.name, note: reason);
+    _appendTimeline(application, 'Rejected', actor, note: reason);
     _touch();
     ref.read(auditLogProvider.notifier).log('application.rejected', targetLabel: application.businessName, note: reason);
   }
 
   void requestMoreInfo(String applicationId, {required String message}) {
     final application = state.firstWhere((a) => a.id == applicationId);
-    final admin = ref.read(currentAdminProvider);
+    final actor = ref.read(currentAdminProvider)?.name ?? _unknownActor;
     application.stage = ApplicationStage.infoRequested;
-    _appendTimeline(application, 'Requested More Info', admin.name, note: message);
+    _appendTimeline(application, 'Requested More Info', actor, note: message);
     _touch();
     ref.read(auditLogProvider.notifier).log('application.info_requested', targetLabel: application.businessName, note: message);
   }
@@ -128,9 +136,11 @@ class ApplicationsNotifier extends Notifier<List<VendorApplication>> {
 
 final applicationsProvider = NotifierProvider<ApplicationsNotifier, List<VendorApplication>>(ApplicationsNotifier.new);
 
+/// Marketplace categories. Awaiting a categories endpoint; categories added
+/// through the admin UI live here for the session.
 class CategoriesNotifier extends Notifier<List<AdminCategory>> {
   @override
-  List<AdminCategory> build() => AdminMockData.categories();
+  List<AdminCategory> build() => [];
 
   void _touch() => state = [...state];
 
@@ -171,10 +181,12 @@ class ReviewsNotifier extends Notifier<List<AdminReview>> {
   /// / browser profile) — closing the loop between "write" and "moderate".
   static const String _customerReviewsKey = 'eventflow.reviews';
 
+  /// Starts empty — there is no reviews endpoint — and fills in with whatever
+  /// the customer app has posted on this device.
   @override
   List<AdminReview> build() {
     _loadCustomerSubmitted();
-    return AdminMockData.reviews();
+    return [];
   }
 
   void _touch() => state = [...state];
@@ -213,9 +225,9 @@ class ReviewsNotifier extends Notifier<List<AdminReview>> {
 
   void setModerationStatus(String reviewId, ModerationStatus status) {
     final review = state.firstWhere((r) => r.id == reviewId);
-    final admin = ref.read(currentAdminProvider);
+    final actor = ref.read(currentAdminProvider)?.name ?? _unknownActor;
     review.moderationStatus = status;
-    review.moderatedBy = admin.name;
+    review.moderatedBy = actor;
     review.moderatedAt = DateTime.now();
     if (status == ModerationStatus.published) review.reportReasons = [];
     _touch();
@@ -225,18 +237,24 @@ class ReviewsNotifier extends Notifier<List<AdminReview>> {
 
 final reviewsProvider = NotifierProvider<ReviewsNotifier, List<AdminReview>>(ReviewsNotifier.new);
 
-/// Overview screen counts. [DashboardStats.totalUsers] has no backing list
-/// in this mock data model, so it's the one figure that isn't derived.
+/// Overview screen counts, derived from the lists above.
+///
+/// [DashboardStats.totalUsers] is the one figure with no backing list — it
+/// needs a users endpoint, so it reads zero until one exists.
 final dashboardStatsProvider = Provider<DashboardStats>((ref) {
   final vendors = ref.watch(vendorsProvider);
   final applications = ref.watch(applicationsProvider);
   final reviews = ref.watch(reviewsProvider);
   return DashboardStats(
-    totalUsers: AdminMockData.totalUsers,
+    totalUsers: 0,
     activeVendors: vendors.where((v) => v.status == VendorStatus.active).length,
     pendingApprovals: applications.where((a) => a.stage.isOpen).length,
     reportedReviews: reviews.where((r) => r.isReported && r.moderationStatus == ModerationStatus.published).length,
   );
 });
 
-final vendorAnalyticsProvider = Provider.family<VendorAnalytics, String>((ref, vendorId) => AdminMockData.analyticsFor(vendorId));
+/// Per-vendor analytics for the admin analytics screens. No endpoint yet, so
+/// this resolves to null and those screens render their empty states.
+final vendorAnalyticsProvider = Provider.family<VendorAnalytics?, String>(
+  (ref, vendorId) => null,
+);

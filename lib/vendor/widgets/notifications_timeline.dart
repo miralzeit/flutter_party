@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../services/mock_business_stats.dart';
+import '../models/business_stats.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/date_format.dart';
 

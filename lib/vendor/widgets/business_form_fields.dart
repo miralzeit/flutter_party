@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../shared/currency_rates.dart';
+import '../../user/providers/currency_provider.dart';
 import '../models/business.dart';
+import '../utils/price_format.dart';
 import 'field_label.dart';
 import 'photo_upload.dart';
 
@@ -10,21 +14,27 @@ import 'photo_upload.dart';
 ///
 /// Callers hold a `GlobalKey<BusinessFormFieldsState>` and call
 /// [BusinessFormFieldsState.validateAndApply] from their own submit action.
-class BusinessFormFields extends StatefulWidget {
+class BusinessFormFields extends ConsumerStatefulWidget {
   const BusinessFormFields({super.key, this.initial});
 
   /// Existing business to prefill from, when editing.
   final Business? initial;
 
   @override
-  State<BusinessFormFields> createState() => BusinessFormFieldsState();
+  ConsumerState<BusinessFormFields> createState() => BusinessFormFieldsState();
 }
 
-class BusinessFormFieldsState extends State<BusinessFormFields> {
+class BusinessFormFieldsState extends ConsumerState<BusinessFormFields> {
   final _formKey = GlobalKey<FormState>();
   late final _nameCtrl = TextEditingController(text: widget.initial?.name ?? '');
   late final _descriptionCtrl = TextEditingController(text: widget.initial?.description ?? '');
-  late final _priceCtrl = TextEditingController(text: widget.initial?.basePrice?.toString() ?? '');
+  /// Prices are stored in the base currency but entered in the selected one,
+  /// so the field is seeded with a converted value. [_initialPriceText] keeps
+  /// the seed so an untouched field can write the stored amount straight back
+  /// instead of round-tripping it through two conversions and drifting.
+  late final String _initialPriceText =
+      priceFieldText(widget.initial?.basePrice, ref.read(currencyProvider));
+  late final _priceCtrl = TextEditingController(text: _initialPriceText);
   late final _cityCtrl = TextEditingController(text: widget.initial?.location ?? '');
   late final _addressCtrl = TextEditingController(text: widget.initial?.address ?? '');
   late final _hoursCtrl = TextEditingController(text: widget.initial?.businessHours ?? '');
@@ -53,13 +63,22 @@ class BusinessFormFieldsState extends State<BusinessFormFields> {
   /// Validates the form and, if valid, writes the entered values onto
   /// [target] (mutated in place, matching how every other form in this app
   /// applies its edits). Returns whether the form was valid.
+  /// The entered price converted back to the base currency for storage, or the
+  /// untouched original when the vendor never edited the field.
+  double? get _basePriceInShekels {
+    final text = _priceCtrl.text.trim();
+    if (text == _initialPriceText) return widget.initial?.basePrice;
+    final entered = double.tryParse(text);
+    return entered == null ? null : toShekels(entered, ref.read(currencyProvider));
+  }
+
   bool validateAndApply(Business target) {
     if (!_formKey.currentState!.validate()) return false;
     target
       ..name = _nameCtrl.text.trim()
       ..category = _category
       ..description = _descriptionCtrl.text.trim()
-      ..basePrice = double.tryParse(_priceCtrl.text.trim())
+      ..basePrice = _basePriceInShekels
       ..location = _cityCtrl.text.trim()
       ..address = _addressCtrl.text.trim()
       ..businessHours = _hoursCtrl.text.trim()
@@ -136,7 +155,7 @@ class BusinessFormFieldsState extends State<BusinessFormFields> {
           TextFormField(
             controller: _priceCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(hintText: '4000 ILS'),
+            decoration: InputDecoration(prefixText: '${vendorCurrencySymbol(ref, context)} ', hintText: '4000'),
             validator: (value) {
               if (value == null || value.trim().isEmpty) return null;
               return double.tryParse(value.trim()) == null ? 'Enter a valid number.' : null;

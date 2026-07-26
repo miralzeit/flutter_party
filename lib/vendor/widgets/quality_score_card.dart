@@ -60,7 +60,7 @@ class QualityScoreHeaderCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'More complete than ${result.percentileBeatsVendors}% of vendors.',
+            '${result.done.length} of ${result.items.length} listing details complete.',
             style: AppTextStyles.bodyMd(color: Colors.white.withValues(alpha: .85)),
           ),
           const SizedBox(height: 12),

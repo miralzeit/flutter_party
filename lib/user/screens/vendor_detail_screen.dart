@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../theme/app_colors.dart';
@@ -6,7 +7,7 @@ import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import '../../vendor/widgets/business_listing_view.dart';
 import '../models/marketplace_vendor.dart';
-import '../services/marketplace_catalog.dart';
+import '../providers/vendor_listing_provider.dart';
 import '../widgets/favorite_button.dart';
 import '../widgets/vendor_photo.dart';
 import '../widgets/vendor_reviews_section.dart';
@@ -15,7 +16,7 @@ import '../widgets/vendor_reviews_section.dart';
 /// [BusinessListingView] — the exact "how customers see you" listing a vendor
 /// builds in the vendor panel — so browse and the vendor's own preview are one
 /// and the same. A hero photo tops it and a sticky Call/WhatsApp bar anchors it.
-class VendorDetailScreen extends StatelessWidget {
+class VendorDetailScreen extends ConsumerWidget {
   const VendorDetailScreen({super.key, required this.vendor});
 
   final MarketplaceVendor vendor;
@@ -45,8 +46,8 @@ class VendorDetailScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final business = marketplaceBusinessById(vendor.id);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final business = ref.watch(vendorListingProvider(vendor.id));
 
     final hero = ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.lg),

@@ -437,7 +437,6 @@ class _ActiveEventHeroCard extends ConsumerWidget {
                         wishlistName: savedWishlist.name,
                         initialItems: savedWishlist.items,
                         initialIsPrivate: savedWishlist.isPrivate,
-                        showDemoItems: false,
                       ),
                     ),
                   );
@@ -648,6 +647,14 @@ class _VendorSearchDelegate extends SearchDelegate<void> {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(
             child: Padding(padding: EdgeInsets.all(28), child: CircularProgressIndicator()),
+          );
+        }
+        if (snapshot.hasError) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Text('Could not load vendors.', style: AppTextStyles.bodyMd()),
+            ),
           );
         }
         final q = query.trim().toLowerCase();
