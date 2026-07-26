@@ -89,6 +89,8 @@ class Business {
     this.basePrice,
     this.location = '',
     this.address = '',
+    this.latitude,
+    this.longitude,
     this.whatsapp = '',
     this.instagram = '',
     this.facebook = '',
@@ -115,6 +117,14 @@ class Business {
   /// with existing screens; shown to vendors simply as "City".
   String location;
   String address;
+
+  /// Exact map position, set by dropping a pin in the location picker. Null
+  /// until a vendor pins one — an address alone doesn't imply coordinates, so
+  /// the two are stored independently and the map only renders when both of
+  /// these are present.
+  double? latitude;
+  double? longitude;
+
   String whatsapp;
   String instagram;
   String facebook;
@@ -128,6 +138,10 @@ class Business {
   List<Package> packages;
   List<String> features;
   List<Faq> faqs;
+
+  /// Whether this business has a pinned map position. Both coordinates have
+  /// to be present — half a coordinate pair can't be put on a map.
+  bool get hasCoordinates => latitude != null && longitude != null;
 
   /// Paused is a vendor choice; otherwise a business only goes live once it
   /// has at least one service and one photo — until then it reads as

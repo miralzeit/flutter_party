@@ -12,6 +12,8 @@ class MarketplaceVendor {
     required this.whatsapp,
     this.category = '',
     this.location = '',
+    this.latitude,
+    this.longitude,
     this.capacity,
   });
 
@@ -29,6 +31,16 @@ class MarketplaceVendor {
 
   /// The vendor's city, used by the customer location filter.
   final String location;
+
+  /// Map position, from the pin the vendor dropped when setting up their
+  /// listing. Null when they never pinned one — such a vendor still appears in
+  /// the list, it just can't be placed on the map.
+  final double? latitude;
+  final double? longitude;
+
+  /// Whether this vendor can be shown on the map. Both halves are required —
+  /// a lone latitude isn't a place.
+  bool get hasCoordinates => latitude != null && longitude != null;
 
   /// Guest capacity, used by the customer capacity filter (venue-like
   /// categories). Null when the vendor didn't specify one.
@@ -65,6 +77,8 @@ class MarketplaceVendor {
       phone: _stringValue(json, ['phone', 'phoneNumber', 'mobile']),
       whatsapp: _stringValue(json, ['whatsapp', 'whatsApp', 'whatsappNumber']),
       location: _stringValue(json, ['location', 'city', 'area']),
+      latitude: _doubleValue(json, ['latitude', 'lat']),
+      longitude: _doubleValue(json, ['longitude', 'lng', 'lon', 'long']),
       capacity: _intValue(json, ['capacity', 'guestCapacity', 'maxGuests']),
     );
   }
@@ -82,6 +96,8 @@ class MarketplaceVendor {
     String? whatsapp,
     String? category,
     String? location,
+    double? latitude,
+    double? longitude,
     int? capacity,
   }) {
     return MarketplaceVendor(
@@ -97,6 +113,8 @@ class MarketplaceVendor {
       whatsapp: whatsapp ?? this.whatsapp,
       category: category ?? this.category,
       location: location ?? this.location,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
       capacity: capacity ?? this.capacity,
     );
   }

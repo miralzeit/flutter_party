@@ -22,7 +22,7 @@ extension VendorSortLabel on VendorSort {
 class VendorFilters {
   const VendorFilters({
     this.category,
-    this.location,
+    this.locations = const {},
     this.minPrice,
     this.maxPrice,
     this.minCapacity,
@@ -31,7 +31,12 @@ class VendorFilters {
   });
 
   final String? category;
-  final String? location;
+
+  /// The cities being browsed. Empty means every city; otherwise a vendor
+  /// matches if it sits in *any* of them, so a customer can shop Bethlehem,
+  /// Beit Jala and Ramallah as one list.
+  final Set<String> locations;
+
   final double? minPrice;
   final double? maxPrice;
   final int? minCapacity;
@@ -41,10 +46,11 @@ class VendorFilters {
   static const VendorFilters none = VendorFilters();
 
   /// How many refinement filters are set (category lives on the browse rail and
-  /// is counted separately, so it's excluded here).
+  /// is counted separately, so it's excluded here). Any number of selected
+  /// cities counts as the single "city" refinement.
   int get activeCount {
     var count = 0;
-    if (location != null) count++;
+    if (locations.isNotEmpty) count++;
     if (minPrice != null || maxPrice != null) count++;
     if (minCapacity != null) count++;
     if (minRating != null) count++;
@@ -56,7 +62,7 @@ class VendorFilters {
 
   VendorFilters copyWith({
     Object? category = _unset,
-    Object? location = _unset,
+    Set<String>? locations,
     Object? minPrice = _unset,
     Object? maxPrice = _unset,
     Object? minCapacity = _unset,
@@ -65,7 +71,9 @@ class VendorFilters {
   }) {
     return VendorFilters(
       category: category == _unset ? this.category : category as String?,
-      location: location == _unset ? this.location : location as String?,
+      // No _unset sentinel needed: an empty set already means "all cities",
+      // so passing one is how a caller clears the city filter.
+      locations: locations ?? this.locations,
       minPrice: minPrice == _unset ? this.minPrice : minPrice as double?,
       maxPrice: maxPrice == _unset ? this.maxPrice : maxPrice as double?,
       minCapacity:
@@ -92,8 +100,13 @@ List<MarketplaceVendor> applyVendorFilters(
     if (filters.category != null && vendor.category != filters.category) {
       return false;
     }
-    if (filters.location != null &&
-        vendor.location.toLowerCase() != filters.location!.toLowerCase()) {
+    // Cities are OR-ed: pick Bethlehem + Ramallah and you get both, not the
+    // empty intersection. Compared case-insensitively so a listing spelled
+    // "bethlehem" still matches the "Bethlehem" chip.
+    if (filters.locations.isNotEmpty &&
+        !filters.locations.any(
+          (city) => city.toLowerCase() == vendor.location.toLowerCase(),
+        )) {
       return false;
     }
     final price = vendor.priceAmount;

@@ -42,9 +42,36 @@ void main() {
     expect(result.map((v) => v.id), isNot(contains('c')));
   });
 
-  test('location filter is case-insensitive', () {
-    final result = applyVendorFilters(vendors, const VendorFilters(location: 'beit jala'));
+  test('city filter is case-insensitive', () {
+    final result = applyVendorFilters(vendors, const VendorFilters(locations: {'beit jala'}));
     expect(result.map((v) => v.id), equals(['b']));
+  });
+
+  test('no cities selected means every city', () {
+    final result = applyVendorFilters(vendors, const VendorFilters());
+    expect(result.map((v) => v.id), containsAll(['a', 'b', 'c', 'd']));
+  });
+
+  test('several cities are OR-ed, not intersected', () {
+    final result = applyVendorFilters(
+      vendors,
+      const VendorFilters(locations: {'Bethlehem', 'Beit Jala'}),
+    );
+    // Every vendor in either city, which here is all of them.
+    expect(result.map((v) => v.id), containsAll(['a', 'b', 'c', 'd']));
+  });
+
+  test('selected cities combine with the category filter', () {
+    final result = applyVendorFilters(
+      vendors,
+      const VendorFilters(category: 'Halls', locations: {'Beit Jala'}),
+    );
+    expect(result.map((v) => v.id), equals(['b']));
+  });
+
+  test('a city with no vendors yields nothing', () {
+    final result = applyVendorFilters(vendors, const VendorFilters(locations: {'Jenin'}));
+    expect(result, isEmpty);
   });
 
   test('price range filters on the vendor price', () {
@@ -79,9 +106,29 @@ void main() {
   });
 
   test('activeCount ignores category but counts refinements', () {
-    const filters = VendorFilters(category: 'Halls', location: 'Bethlehem', minRating: 4.5);
-    expect(filters.activeCount, 2); // location + rating, not category
+    const filters = VendorFilters(
+      category: 'Halls',
+      locations: {'Bethlehem'},
+      minRating: 4.5,
+    );
+    expect(filters.activeCount, 2); // cities + rating, not category
     expect(filters.hasAny, isTrue);
+  });
+
+  test('any number of cities counts as one refinement', () {
+    const one = VendorFilters(locations: {'Bethlehem'});
+    const three = VendorFilters(locations: {'Bethlehem', 'Beit Jala', 'Ramallah'});
+    expect(one.activeCount, 1);
+    expect(three.activeCount, 1);
+    expect(const VendorFilters().activeCount, 0);
+  });
+
+  test('copyWith replaces the whole city set, and an empty set clears it', () {
+    const filters = VendorFilters(locations: {'Bethlehem'});
+    expect(filters.copyWith(locations: {'Ramallah'}).locations, {'Ramallah'});
+    expect(filters.copyWith(locations: const {}).locations, isEmpty);
+    // Omitting the argument leaves the selection alone.
+    expect(filters.copyWith(minRating: 4.0).locations, {'Bethlehem'});
   });
 
   test('copyWith can clear a field to null', () {

@@ -44,6 +44,12 @@ dependencies:
   intl: ^0.20.2
   shared_preferences: ^2.3.3
 
+  # OpenStreetMap-backed maps: vendors pin their business location, customers
+  # see it on the listing. No API key or account — tiles come straight from
+  # openstreetmap.org.
+  flutter_map: ^8.0.0
+  latlong2: ^0.9.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
