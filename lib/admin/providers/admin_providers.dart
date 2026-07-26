@@ -153,7 +153,6 @@ class CategoriesNotifier extends Notifier<List<AdminCategory>> {
 
   void reorder(int oldIndex, int newIndex) {
     final list = [...state];
-    if (newIndex > oldIndex) newIndex -= 1;
     final moved = list.removeAt(oldIndex);
     list.insert(newIndex, moved);
     for (var i = 0; i < list.length; i++) {

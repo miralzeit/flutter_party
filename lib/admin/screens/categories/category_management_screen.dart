@@ -55,7 +55,7 @@ class CategoryManagementScreen extends ConsumerWidget {
                   : ReorderableListView.builder(
                       buildDefaultDragHandles: false,
                       itemCount: categories.length,
-                      onReorder: (oldIndex, newIndex) => ref.read(categoriesProvider.notifier).reorder(oldIndex, newIndex),
+                      onReorderItem: (oldIndex, newIndex) => ref.read(categoriesProvider.notifier).reorder(oldIndex, newIndex),
                       itemBuilder: (context, index) {
                         final category = categories[index];
                         return Container(
