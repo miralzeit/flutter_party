@@ -1,4 +1,3 @@
-import 'dart:math';
 import '../../shared/event_categories.dart';
 import '../models/business.dart';
 
@@ -58,19 +57,18 @@ class QualityScoreResult {
     return 1;
   }
 
-  /// A mocked "more complete than N% of vendors" figure — monotonic in
-  /// [percentage] rather than random, so it always tracks the score.
-  int get percentileBeatsVendors => (percentage * 0.97).round().clamp(1, 99);
 }
 
-/// A single "complete this to grow" recommendation with a mocked expected
-/// impact (profile visibility / views / clicks).
+/// A single "complete this to grow" recommendation.
+///
+/// Deliberately carries no predicted impact figure: measuring what completing
+/// a field actually does to views or clicks needs analytics the platform
+/// doesn't collect yet, and a guessed percentage reads as a real forecast.
 class Suggestion {
-  Suggestion({required this.title, required this.expectedImpact, required this.action, this.pointsLabel});
+  Suggestion({required this.title, required this.action, this.pointsLabel});
 
   final String title;
   final String? pointsLabel;
-  final String expectedImpact;
   final QualityAction action;
 }
 
@@ -176,7 +174,6 @@ QualityScoreResult computeQualityScore(Business business) {
 }
 
 List<Suggestion> computeSuggestions(Business business, QualityScoreResult quality) {
-  final random = Random(business.id.hashCode ^ 0x1234567);
   final missingByValue = [...quality.missing]..sort((a, b) => b.points.compareTo(a.points));
 
   final suggestions = <Suggestion>[
@@ -184,7 +181,6 @@ List<Suggestion> computeSuggestions(Business business, QualityScoreResult qualit
       Suggestion(
         title: 'Add ${item.label}',
         pointsLabel: '+${item.points} Quality Score',
-        expectedImpact: '+${8 + random.nextInt(15)}% profile visibility',
         action: item.action,
       ),
   ];
@@ -192,14 +188,12 @@ List<Suggestion> computeSuggestions(Business business, QualityScoreResult qualit
   if (business.photoCount < 8) {
     suggestions.add(Suggestion(
       title: 'Upload ${8 - business.photoCount} more photos',
-      expectedImpact: '+${10 + random.nextInt(15)}% more profile views',
       action: QualityAction.uploadPhotos,
     ));
   }
   if (business.packages.length < 2) {
     suggestions.add(Suggestion(
       title: 'Create another package',
-      expectedImpact: '+${10 + random.nextInt(10)}% WhatsApp clicks',
       action: QualityAction.createPackage,
     ));
   }

@@ -57,11 +57,9 @@ class _CreateWishlistScreenState extends ConsumerState<CreateWishlistScreen> {
     setState(() => _isAddingItem = true);
 
     try {
-      final item = _useLocalWishlistData
-          ? WishlistItem.demoFromUrl(url)
-          : await ref
-                .read(wishlistApiServiceProvider)
-                .addItemByUrl(url, currencyCode: ref.read(currencyProvider));
+      final item = await ref
+          .read(wishlistApiServiceProvider)
+          .addItemByUrl(url, currencyCode: ref.read(currencyProvider));
 
       if (!mounted) return;
 
@@ -114,7 +112,6 @@ class _CreateWishlistScreenState extends ConsumerState<CreateWishlistScreen> {
             wishlistName: name,
             initialItems: List<WishlistItem>.of(_items),
             initialIsPrivate: _isPrivate,
-            showDemoItems: false,
           ),
         ),
       );

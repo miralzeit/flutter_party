@@ -12,28 +12,17 @@ import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
 import '../utils/currency_formatter.dart';
 
-const bool _skipWishlistBackend = bool.fromEnvironment(
-  'SKIP_WISHLIST_BACKEND',
-  defaultValue: false,
-);
-const bool _skipCreateEventBackend = bool.fromEnvironment(
-  'SKIP_CREATE_EVENT_BACKEND',
-  defaultValue: false,
-);
-
 class WeddingRegistryScreen extends ConsumerStatefulWidget {
   const WeddingRegistryScreen({
     super.key,
     this.wishlistName = 'Wedding Registry',
     this.initialItems = const [],
     this.initialIsPrivate = false,
-    this.showDemoItems = true,
   });
 
   final String wishlistName;
   final List<WishlistItem> initialItems;
   final bool initialIsPrivate;
-  final bool showDemoItems;
 
   @override
   ConsumerState<WeddingRegistryScreen> createState() =>
@@ -46,15 +35,10 @@ class _WeddingRegistryScreenState extends ConsumerState<WeddingRegistryScreen> {
   late bool _isPrivate;
   var _isAddingItem = false;
 
-  bool get _useLocalWishlistData =>
-      _skipWishlistBackend || _skipCreateEventBackend;
-
   @override
   void initState() {
     super.initState();
-    _items = widget.showDemoItems && widget.initialItems.isEmpty
-        ? List<WishlistItem>.of(_demoRegistryItems)
-        : List<WishlistItem>.of(widget.initialItems);
+    _items = List<WishlistItem>.of(widget.initialItems);
     _isPrivate = widget.initialIsPrivate;
   }
 
@@ -74,11 +58,9 @@ class _WeddingRegistryScreenState extends ConsumerState<WeddingRegistryScreen> {
     setState(() => _isAddingItem = true);
 
     try {
-      final item = _useLocalWishlistData
-          ? WishlistItem.demoFromUrl(url)
-          : await ref
-                .read(wishlistApiServiceProvider)
-                .addItemByUrl(url, currencyCode: ref.read(currencyProvider));
+      final item = await ref
+          .read(wishlistApiServiceProvider)
+          .addItemByUrl(url, currencyCode: ref.read(currencyProvider));
 
       if (!mounted) return;
       setState(() {
@@ -814,38 +796,3 @@ class _HelperText extends StatelessWidget {
   }
 }
 
-const _demoRegistryItems = [
-  WishlistItem(
-    url: 'https://www.amazon.com/',
-    title: 'Smart Precision Coffee Maker',
-    imageUrl:
-        'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80',
-    price: '',
-    priceAmount: 249.00,
-    priceCurrency: 'USD',
-    sourceDomain: 'Amazon.com',
-    category: 'KITCHEN ESSENTIALS',
-  ),
-  WishlistItem(
-    url: 'https://www.williams-sonoma.com/',
-    title: 'Artisan Crystal Vase Set',
-    imageUrl:
-        'https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?auto=format&fit=crop&w=900&q=80',
-    price: '',
-    priceAmount: 120.00,
-    priceCurrency: 'USD',
-    sourceDomain: 'Williams Sonoma',
-    category: 'HOME DECOR',
-  ),
-  WishlistItem(
-    url: 'https://www.brooklinen.com/',
-    title: 'Stone-Washed Linen King Set',
-    imageUrl:
-        'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=900&q=80',
-    price: '',
-    priceAmount: 315.00,
-    priceCurrency: 'USD',
-    sourceDomain: 'Brooklinen',
-    category: 'BEDROOM',
-  ),
-];

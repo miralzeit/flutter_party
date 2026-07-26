@@ -1,8 +1,6 @@
-/// A review a customer wrote about a vendor. This is the piece the app was
-/// missing: the admin moderation queue and the vendor "report a review" screen
-/// both existed, but customers had no way to actually write one, so every
-/// rating on screen was a hardcoded seed. A [CustomerReview] gives a rating
-/// real provenance.
+/// A review a customer wrote about a vendor. Every rating shown in the app
+/// traces back to one of these, so a number on a card always has real
+/// provenance.
 class CustomerReview {
   CustomerReview({
     required this.id,
@@ -13,7 +11,6 @@ class CustomerReview {
     required this.body,
     required this.createdAt,
     this.verified = false,
-    this.seeded = false,
   });
 
   final String id;
@@ -28,10 +25,6 @@ class CustomerReview {
 
   /// Whether the reviewer is a platform-verified guest (a trust badge).
   final bool verified;
-
-  /// True for demo seed reviews; false for reviews a customer actually
-  /// submitted (only these get persisted and pushed to moderation).
-  final bool seeded;
 
   Map<String, dynamic> toJson() => {
         'id': id,

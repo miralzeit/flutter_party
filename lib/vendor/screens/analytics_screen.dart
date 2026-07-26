@@ -2,8 +2,9 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/business.dart';
+import '../models/business_stats.dart';
 import '../providers/business_providers.dart';
-import '../services/mock_business_stats.dart';
+import '../providers/business_stats_provider.dart';
 import '../theme/app_text_styles.dart';
 import '../utils/date_format.dart';
 import '../widgets/app_panel.dart';
@@ -13,9 +14,10 @@ import 'report_review_screen.dart';
 /// Tab 3 — "Analytics". A professional vendor dashboard: profile views
 /// (total + recent trend + month-over-month chart), call/WhatsApp click and
 /// favorite counters, a popular services/packages ranking, and the full
-/// reviews list with a report-review action. All numbers are mocked (see
-/// mock_business_stats.dart) since there's no backend for bookings/views/
-/// reviews yet.
+/// reviews list with a report-review action.
+///
+/// Every number comes from [businessStatsProvider]; until an analytics
+/// endpoint exists it yields nothing and the tab shows its empty state.
 class AnalyticsScreen extends ConsumerStatefulWidget {
   const AnalyticsScreen({super.key});
 
@@ -38,6 +40,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
     final businesses = ref.watch(businessesProvider);
     final activeId = ref.watch(activeBusinessIdProvider);
     final business = activeBusinessOf(businesses, activeId);
+    final stats = business == null ? null : ref.watch(businessStatsProvider(business.id));
 
     return Scaffold(
       appBar: AppBar(title: const Text('Analytics')),
@@ -46,27 +49,32 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
-            child: business == null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text('Add a business first to see its analytics.', textAlign: TextAlign.center, style: AppTextStyles.bodyMd()),
-                    ),
-                  )
-                : _content(business),
+            child: switch ((business, stats)) {
+              (null, _) => _message('Add a business first to see its analytics.'),
+              (_, null) => _message(
+                  'No analytics yet. Views, clicks and reviews will appear here once your listing starts getting traffic.',
+                ),
+              (final Business b, final BusinessStats s) => _content(b, s),
+            },
           ),
         ),
       ),
     );
   }
 
+  Widget _message(String text) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(text, textAlign: TextAlign.center, style: AppTextStyles.bodyMd()),
+        ),
+      );
+
   /// One consistent section header for the whole screen — matches the
   /// Dashboard's `headlineMd` section titles so the two tabs read as one app.
   Widget _sectionTitle(String text) => Text(text, style: AppTextStyles.headlineMd());
 
-  Widget _content(Business business) {
+  Widget _content(Business business, BusinessStats stats) {
     final cs = Theme.of(context).colorScheme;
-    final stats = generateBusinessStats(business);
     final popular = stats.popular.take(5).toList();
     final totalPopularViews = stats.popular.fold<int>(0, (s, p) => s + p.views);
 

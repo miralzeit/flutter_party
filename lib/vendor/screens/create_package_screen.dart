@@ -1,26 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../shared/currency_rates.dart';
+import '../../user/providers/currency_provider.dart';
 import '../models/business.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
+import '../utils/price_format.dart';
 import '../widgets/field_label.dart';
 
 /// Screen — "Create / Edit Package". Bundles a business's existing
 /// [Service]s together under one name and price via a multi-select list.
-class CreatePackageScreen extends StatefulWidget {
+class CreatePackageScreen extends ConsumerStatefulWidget {
   const CreatePackageScreen({super.key, required this.business, this.initial});
 
   final Business business;
   final Package? initial;
 
   @override
-  State<CreatePackageScreen> createState() => _CreatePackageScreenState();
+  ConsumerState<CreatePackageScreen> createState() => _CreatePackageScreenState();
 }
 
-class _CreatePackageScreenState extends State<CreatePackageScreen> {
+class _CreatePackageScreenState extends ConsumerState<CreatePackageScreen> {
   final _formKey = GlobalKey<FormState>();
   late final _nameCtrl = TextEditingController(text: widget.initial?.name ?? '');
   late final _descriptionCtrl = TextEditingController(text: widget.initial?.description ?? '');
-  late final _priceCtrl = TextEditingController(text: widget.initial?.price?.toString() ?? '');
+  /// Prices are stored in the base currency but entered in the selected one,
+  /// so the field is seeded with a converted value. [_initialPriceText] keeps
+  /// the seed so an untouched field can write the stored amount straight back
+  /// instead of round-tripping it through two conversions and drifting.
+  late final String _initialPriceText =
+      priceFieldText(widget.initial?.price, ref.read(currencyProvider));
+  late final _priceCtrl = TextEditingController(text: _initialPriceText);
   late final Set<Service> _selected = {...?widget.initial?.includedServices};
 
   bool get _isEditing => widget.initial != null;
@@ -43,8 +53,19 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
 
   double get _originalPrice => _selected.fold(0.0, (sum, service) => sum + (service.price ?? 0));
 
+  /// The entered price converted back to the base currency for storage, or the
+  /// untouched original when the vendor never edited the field.
+  double? get _priceInShekels {
+    final text = _priceCtrl.text.trim();
+    if (text == _initialPriceText) return widget.initial?.price;
+    final entered = double.tryParse(text);
+    return entered == null ? null : toShekels(entered, ref.read(currencyProvider));
+  }
+
+  /// Both sides are base-currency amounts — the entered price is converted
+  /// before the comparison, so the discount can't be read off two currencies.
   double? get _savings {
-    final price = double.tryParse(_priceCtrl.text.trim());
+    final price = _priceInShekels;
     if (price == null) return null;
     final diff = _originalPrice - price;
     return diff > 0 ? diff : null;
@@ -56,7 +77,7 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
     package
       ..name = _nameCtrl.text.trim()
       ..description = _descriptionCtrl.text.trim()
-      ..price = double.tryParse(_priceCtrl.text.trim())
+      ..price = _priceInShekels
       ..includedServices = widget.business.services.where(_selected.contains).toList();
     if (!_isEditing) widget.business.packages.add(package);
     Navigator.of(context).pop();
@@ -90,7 +111,7 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
                     TextFormField(
                       controller: _priceCtrl,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(prefixText: 'ILS ', hintText: '4000'),
+                      decoration: InputDecoration(prefixText: '${vendorCurrencySymbol(ref, context)} ', hintText: '4000'),
                       onChanged: (_) => setState(() {}),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) return null;
@@ -135,7 +156,7 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
                                       const SizedBox(width: 12),
                                       Expanded(child: Text(service.name, style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.onSurface))),
                                       if (service.price != null)
-                                        Text('${service.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelSm()),
+                                        Text(formatVendorPrice(service.price!, ref, context), style: AppTextStyles.labelSm()),
                                     ],
                                   ),
                                 ),
@@ -159,7 +180,7 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
                               children: [
                                 Text('Original Price', style: AppTextStyles.bodyMd()),
                                 const Spacer(),
-                                Text('${_originalPrice.toStringAsFixed(0)} ILS', style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.onSurface)),
+                                Text(formatVendorPrice(_originalPrice, ref, context), style: AppTextStyles.bodyMd(color: Theme.of(context).colorScheme.onSurface)),
                               ],
                             ),
                             if (_savings != null) ...[
@@ -179,7 +200,7 @@ class _CreatePackageScreenState extends State<CreatePackageScreen> {
                                     const SizedBox(width: 6),
                                     Flexible(
                                       child: Text(
-                                        'Customers save ${_savings!.toStringAsFixed(0)} ILS',
+                                        'Customers save ${formatVendorPrice(_savings!, ref, context)}',
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles.labelMd(color: Theme.of(context).colorScheme.tertiary),
                                       ),

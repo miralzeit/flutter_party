@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/business.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
+import '../utils/price_format.dart';
 
 /// Read-only, customer-facing rendering of a single [Package]. Standalone so
 /// it can be reused both as a vendor-side preview and inside a future
 /// customer browsing flow.
-class PackageCardCustomerView extends StatelessWidget {
+class PackageCardCustomerView extends ConsumerWidget {
   const PackageCardCustomerView({super.key, required this.package, this.onCta, this.ctaLabel = 'Contact'});
 
   final Package package;
@@ -14,7 +16,7 @@ class PackageCardCustomerView extends StatelessWidget {
   final String ctaLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final savings = package.savings;
 
@@ -66,15 +68,15 @@ class PackageCardCustomerView extends StatelessWidget {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(
-                        '${package.originalPrice.toStringAsFixed(0)} ILS',
+                        formatVendorPrice(package.originalPrice, ref, context),
                         style: AppTextStyles.bodyMd(color: cs.outline).copyWith(decoration: TextDecoration.lineThrough),
                       ),
                       const SizedBox(width: 8),
-                      Text('${package.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.headlineMd(color: cs.primary)),
+                      Text(formatVendorPrice(package.price!, ref, context), style: AppTextStyles.headlineMd(color: cs.primary)),
                     ],
                   ),
                 ] else
-                  Text('${package.price!.toStringAsFixed(0)} ILS', style: AppTextStyles.labelMd(color: cs.primary)),
+                  Text(formatVendorPrice(package.price!, ref, context), style: AppTextStyles.labelMd(color: cs.primary)),
                 if (package.description.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Text(package.description, style: AppTextStyles.bodyMd()),
@@ -112,7 +114,7 @@ class PackageCardCustomerView extends StatelessWidget {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            'You Save ${savings.toStringAsFixed(0)} ILS',
+                            'You Save ${formatVendorPrice(savings, ref, context)}',
                             textAlign: TextAlign.center,
                             style: AppTextStyles.labelMd(color: cs.tertiary),
                           ),

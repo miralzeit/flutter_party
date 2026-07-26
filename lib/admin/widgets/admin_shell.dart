@@ -162,10 +162,20 @@ class _AdminSidebar extends ConsumerWidget {
             ListTile(
               leading: CircleAvatar(
                 backgroundColor: Colors.white24,
-                child: Text(admin.name.isEmpty ? '?' : admin.name[0], style: AdminTextStyles.labelMd(color: Colors.white)),
+                child: Text(
+                  (admin?.name.isNotEmpty ?? false) ? admin!.name[0] : '?',
+                  style: AdminTextStyles.labelMd(color: Colors.white),
+                ),
               ),
-              title: Text(admin.name, style: AdminTextStyles.labelMd(color: Colors.white), overflow: TextOverflow.ellipsis),
-              subtitle: Text(admin.roleLabel, style: AdminTextStyles.labelSm(color: Colors.white70)),
+              title: Text(
+                admin?.name ?? 'Not signed in',
+                style: AdminTextStyles.labelMd(color: Colors.white),
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(
+                admin?.roleLabel ?? '—',
+                style: AdminTextStyles.labelSm(color: Colors.white70),
+              ),
             ),
             InkWell(
               onTap: () => _signOut(context),

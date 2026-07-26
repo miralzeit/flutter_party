@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/business.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
+import '../utils/price_format.dart';
 import 'package_card_customer_view.dart';
 import 'service_card_customer_view.dart';
 import 'status_pill.dart';
@@ -170,15 +172,16 @@ class _Header extends StatelessWidget {
 /// Compact grid of the at-a-glance facts a customer scans first: starting
 /// price, hours, capacity and contact channels. Each row only appears when
 /// the business actually has that value.
-class _KeyFacts extends StatelessWidget {
+class _KeyFacts extends ConsumerWidget {
   const _KeyFacts({required this.business});
 
   final Business business;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final rows = <(IconData, String)>[
-      if (business.basePrice != null) (Icons.attach_money_rounded, 'Starting from ${business.basePrice!.toStringAsFixed(0)} ILS'),
+      if (business.basePrice != null)
+        (Icons.attach_money_rounded, 'Starting from ${formatVendorPrice(business.basePrice!, ref, context)}'),
       if (business.businessHours.isNotEmpty) (Icons.schedule_outlined, business.businessHours),
       if (business.capacity != null) (Icons.groups_outlined, 'Up to ${business.capacity} guests'),
       if (business.address.isNotEmpty) (Icons.location_on_outlined, business.address),

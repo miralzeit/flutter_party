@@ -50,7 +50,7 @@ class ActiveEvent {
 /// a user can plan a wedding and a graduation side by side (and it unblocks the
 /// event-planner / corporate segment).
 class EventsNotifier extends StateNotifier<List<ActiveEvent>> {
-  EventsNotifier() : super(_seed);
+  EventsNotifier() : super(const []);
 
   void addEvent(ActiveEvent event) {
     state = [...state, event];
@@ -59,18 +59,6 @@ class EventsNotifier extends StateNotifier<List<ActiveEvent>> {
   void removeEvent(String eventId) {
     state = state.where((e) => e.id != eventId).toList();
   }
-
-  static final List<ActiveEvent> _seed = [
-    ActiveEvent(
-      id: 'evt_seed_wedding',
-      eventType: 'Wedding',
-      eventName: "Sarah & Omar's Wedding",
-      eventDate: DateTime(2026, 9, 12),
-      location: 'The Grand Hall, Bethlehem',
-      completedTasks: 4,
-      totalTasks: 6,
-    ),
-  ];
 }
 
 final eventsProvider =

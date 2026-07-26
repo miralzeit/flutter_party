@@ -115,39 +115,33 @@ class NotificationsApiService {
   final String readAllEndpoint;
   final http.Client _httpClient;
 
+  /// Throws [NotificationsApiException] when the backend can't be reached, so
+  /// the caller can tell "nothing to show" apart from "couldn't load".
   Future<List<AppNotification>> getNotifications() async {
     if (skipNotificationsBackend || skipCreateEventBackendForNotifications) {
-      return demoNotifications;
+      return const [];
     }
 
-    try {
-      final response = await _request(
-        () => _httpClient.get(
-          _buildUri(notificationsEndpoint),
-          headers: const {'Accept': 'application/json'},
-        ),
-        'Notifications request',
-      );
-      final decoded = _decode(response.body);
-      final items = decoded is List
-          ? decoded
-          : decoded is Map && decoded['notifications'] is List
-          ? decoded['notifications'] as List
-          : decoded is Map && decoded['data'] is List
-          ? decoded['data'] as List
-          : const [];
-      final parsed = items
-          .whereType<Map>()
-          .map(
-            (item) => AppNotification.fromJson(Map<String, dynamic>.from(item)),
-          )
-          .where((item) => item.id.isNotEmpty)
-          .toList();
-      // No backend / empty response (demo mode) → sample notifications.
-      return parsed.isEmpty ? demoNotifications : parsed;
-    } on NotificationsApiException {
-      return demoNotifications;
-    }
+    final response = await _request(
+      () => _httpClient.get(
+        _buildUri(notificationsEndpoint),
+        headers: const {'Accept': 'application/json'},
+      ),
+      'Notifications request',
+    );
+    final decoded = _decode(response.body);
+    final items = decoded is List
+        ? decoded
+        : decoded is Map && decoded['notifications'] is List
+        ? decoded['notifications'] as List
+        : decoded is Map && decoded['data'] is List
+        ? decoded['data'] as List
+        : const [];
+    return items
+        .whereType<Map>()
+        .map((item) => AppNotification.fromJson(Map<String, dynamic>.from(item)))
+        .where((item) => item.id.isNotEmpty)
+        .toList();
   }
 
   Future<void> markAllAsRead() async {
@@ -217,45 +211,6 @@ class NotificationsApiService {
     return base.replace(path: path, queryParameters: base.queryParameters);
   }
 }
-
-final demoNotifications = [
-  AppNotification(
-    id: 'demo-event-reminder',
-    type: NotificationType.eventReminder,
-    title: 'Event Reminder',
-    body: 'Your event in Nissan Hall is in 3 days.',
-    createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-    isRead: false,
-    targetRoute: '/home',
-  ),
-  AppNotification(
-    id: 'demo-vendor-update',
-    type: NotificationType.vendorUpdate,
-    title: 'Vendor Update',
-    body: 'Artisan Bites has added a new catering quote.',
-    createdAt: DateTime.now().subtract(const Duration(hours: 5)),
-    isRead: false,
-    targetRoute: '/home',
-  ),
-  AppNotification(
-    id: 'demo-checklist-alert',
-    type: NotificationType.checklistAlert,
-    title: 'Checklist Alert',
-    body: "3 tasks for 'Smith Wedding' are overdue.",
-    createdAt: DateTime.now().subtract(const Duration(days: 1, hours: 2)),
-    isRead: true,
-    targetRoute: '/checklist',
-  ),
-  AppNotification(
-    id: 'demo-system-update',
-    type: NotificationType.systemUpdate,
-    title: 'System Update',
-    body: 'New feature: You can now use our AI budget tracking.',
-    createdAt: DateTime.now().subtract(const Duration(days: 3)),
-    isRead: true,
-    targetRoute: '/profile',
-  ),
-];
 
 String _trimTrailingSlash(String value) {
   if (value.endsWith('/')) return value.substring(0, value.length - 1);

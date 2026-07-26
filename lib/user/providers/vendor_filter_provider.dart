@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/marketplace_vendor.dart';
+import 'currency_provider.dart';
 
 /// How the vendor list is ordered.
 enum VendorSort { recommended, ratingHigh, priceLow, priceHigh }
@@ -135,5 +136,16 @@ List<MarketplaceVendor> applyVendorFilters(
 /// The single source of truth for the customer's marketplace filters, read by
 /// the vendor list and the filter sheet. Category is included here so the
 /// browse rail and the filter sheet never disagree.
-final vendorFiltersProvider =
-    StateProvider<VendorFilters>((ref) => VendorFilters.none);
+///
+/// The price bounds are held in whatever currency was selected when they were
+/// set, so switching currency drops them — a "under 3,000" set in shekels
+/// would silently mean "under $3,000" otherwise, and hide almost nothing.
+final vendorFiltersProvider = StateProvider<VendorFilters>((ref) {
+  ref.listen<String>(currencyProvider, (previous, next) {
+    if (previous == null || previous == next) return;
+    final filters = ref.controller.state;
+    if (filters.minPrice == null && filters.maxPrice == null) return;
+    ref.controller.state = filters.copyWith(minPrice: null, maxPrice: null);
+  });
+  return VendorFilters.none;
+});

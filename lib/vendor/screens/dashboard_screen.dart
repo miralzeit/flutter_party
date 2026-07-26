@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/business.dart';
 import '../models/vendor.dart';
 import '../providers/business_providers.dart';
-import '../services/mock_business_stats.dart';
+import '../models/business_stats.dart';
+import '../providers/business_stats_provider.dart';
 import '../services/quality_score_service.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
@@ -135,7 +136,7 @@ class DashboardScreen extends ConsumerWidget {
     final businesses = ref.watch(businessesProvider);
     final activeId = ref.watch(activeBusinessIdProvider);
     final business = activeBusinessOf(businesses, activeId);
-    final stats = business == null ? null : generateBusinessStats(business);
+    final stats = business == null ? null : ref.watch(businessStatsProvider(business.id));
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -162,7 +163,7 @@ class DashboardScreen extends ConsumerWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
-            child: business == null || stats == null
+            child: business == null
                 ? _noBusiness(context, ref)
                 : RefreshIndicator(
                     color: cs.primary,
