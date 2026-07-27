@@ -2,16 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
-import '../providers/event_provider.dart';
 import '../providers/notification_settings_provider.dart';
 import '../services/notification_settings_api_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
-import 'chat_screen.dart';
-import 'checklist_screen.dart';
-import 'event_flow_home_screen.dart';
 
 const bool _skipNotificationBackend = bool.fromEnvironment(
   'SKIP_NOTIFICATION_BACKEND',
@@ -220,7 +216,6 @@ class _NotificationSettingsScreenState
           ],
         ),
       ),
-      bottomNavigationBar: const _NotificationBottomNav(),
     );
   }
 }
@@ -493,123 +488,6 @@ class _WhiteCard extends StatelessWidget {
         ],
       ),
       child: child,
-    );
-  }
-}
-
-class _NotificationBottomNav extends ConsumerWidget {
-  const _NotificationBottomNav();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final activeEvent = ref.watch(activeEventProvider);
-    return SafeArea(
-      top: false,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-        decoration: BoxDecoration(
-          color: context.palette.eventBackground,
-          border: Border(top: BorderSide(color: context.palette.eventBorder)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _BottomNavItem(
-              icon: Icons.home_rounded,
-              label: context.tr('nav.home'),
-              onTap: () {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                    builder: (_) => const EventFlowHomeScreen(),
-                  ),
-                );
-              },
-            ),
-            _BottomNavItem(
-              icon: Icons.chat_bubble_rounded,
-              label: context.tr('nav.chat'),
-              onTap: () {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => const ChatScreen()),
-                );
-              },
-            ),
-            _BottomNavItem(
-              icon: Icons.fact_check_rounded,
-              label: context.tr('nav.checklist'),
-              onTap: () {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                    builder: (_) => ChecklistScreen(
-                      eventName:
-                          activeEvent?.eventName ??
-                          context.tr('common.app_name'),
-                    ),
-                  ),
-                );
-              },
-            ),
-            _BottomNavItem(
-              icon: Icons.person_rounded,
-              label: context.tr('nav.profile'),
-              active: true,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BottomNavItem extends StatelessWidget {
-  const _BottomNavItem({
-    required this.icon,
-    required this.label,
-    this.active = false,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = active
-        ? context.palette.eventPrimary
-        : context.palette.eventMutedForeground;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: SizedBox(
-        width: 76,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: active
-                    ? context.palette.eventSelectedBackground
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppRadius.full),
-              ),
-              child: Icon(icon, color: color, size: 23),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.labelSm(color: color).copyWith(
-                fontWeight: active ? FontWeight.w900 : FontWeight.w600,
-                letterSpacing: 0,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -2,15 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../providers/user_tab_provider.dart';
 import '../providers/notifications_provider.dart';
 import '../services/notifications_api_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
-import 'chat_screen.dart';
-import 'event_flow_home_screen.dart';
-import 'profile_screen.dart';
 
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
@@ -50,7 +48,6 @@ class NotificationsScreen extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: const _NotificationsBottomNav(),
     );
   }
 }
@@ -178,7 +175,7 @@ class _NotificationCard extends ConsumerWidget {
           }
         }
         if (!context.mounted) return;
-        _navigateForNotification(context, notification);
+        _navigateForNotification(context, ref, notification);
       },
       borderRadius: BorderRadius.circular(AppRadius.lg),
       child: Container(
@@ -410,88 +407,6 @@ class _EmptyNotificationsCard extends StatelessWidget {
   }
 }
 
-class _NotificationsBottomNav extends ConsumerWidget {
-  const _NotificationsBottomNav();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return SafeArea(
-      top: false,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(28, 8, 28, 10),
-        decoration: BoxDecoration(
-          color: context.palette.eventBackground,
-          border: Border(top: BorderSide(color: context.palette.eventBorder)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _BottomNavItem(
-              icon: Icons.home_rounded,
-              label: 'Home',
-              onTap: () => Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (_) => const EventFlowHomeScreen()),
-              ),
-            ),
-            _BottomNavItem(
-              icon: Icons.chat_bubble_rounded,
-              label: 'Chat',
-              onTap: () => Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (_) => const ChatScreen()),
-              ),
-            ),
-            _BottomNavItem(
-              icon: Icons.person_rounded,
-              label: 'Profile',
-              onTap: () => Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (_) => const ProfileScreen()),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BottomNavItem extends StatelessWidget {
-  const _BottomNavItem({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: SizedBox(
-        width: 76,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: context.palette.eventMutedForeground, size: 23),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.labelSm(
-                color: context.palette.eventMutedForeground,
-              ).copyWith(fontWeight: FontWeight.w600, letterSpacing: 0),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _NotificationTypeMeta {
   const _NotificationTypeMeta({
     required this.icon,
@@ -569,6 +484,7 @@ String _relativeTime(BuildContext context, DateTime date) {
 
 void _navigateForNotification(
   BuildContext context,
+  WidgetRef ref,
   AppNotification notification,
 ) {
   final route = notification.targetRoute;
@@ -577,12 +493,20 @@ void _navigateForNotification(
     return;
   }
 
+  // This screen is pushed on top of the shell, so a destination that is one of
+  // the tabs means selecting it underneath and popping back to it — pushing a
+  // second shell would leave the first one stranded below.
+  void openTab(UserTab tab) {
+    ref.read(userTabProvider.notifier).state = tab;
+    Navigator.of(context).pop();
+  }
+
   switch (notification.type) {
     case NotificationType.checklistAlert:
-      Navigator.of(context).pushNamed('/checklist');
+      openTab(UserTab.checklist);
     case NotificationType.vendorUpdate:
     case NotificationType.eventReminder:
-      Navigator.of(context).pushNamed('/home');
+      openTab(UserTab.home);
     case NotificationType.systemUpdate:
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Feature page coming soon.')),

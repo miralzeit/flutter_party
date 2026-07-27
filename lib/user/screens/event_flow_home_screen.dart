@@ -11,6 +11,7 @@ import '../models/marketplace_vendor.dart';
 import '../providers/checklist_provider.dart';
 import '../providers/currency_provider.dart';
 import '../providers/event_provider.dart';
+import '../providers/user_tab_provider.dart';
 import '../providers/vendor_filter_provider.dart';
 import '../providers/vendor_marketplace_provider.dart';
 import '../providers/wishlist_provider.dart';
@@ -23,11 +24,8 @@ import '../widgets/vendor_photo.dart';
 import 'favorites_screen.dart';
 import '../../theme/app_text_styles.dart';
 import '../../theme/app_theme.dart';
-import 'chat_screen.dart';
-import 'checklist_screen.dart';
 import 'create_wishlist_screen.dart';
 import 'plan_your_event_screen.dart';
-import 'profile_screen.dart';
 import 'vendor_detail_screen.dart';
 import 'vendor_filter_sheet.dart';
 import 'vendor_map_screen.dart';
@@ -56,16 +54,15 @@ class EventFlowHomeScreen extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: const _EventFlowBottomNav(),
     );
   }
 }
 
-class _HeaderBar extends StatelessWidget {
+class _HeaderBar extends ConsumerWidget {
   const _HeaderBar();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Row(
       children: [
         Expanded(
@@ -103,13 +100,22 @@ class _HeaderBar extends StatelessWidget {
         _HeaderIconButton(
           icon: Icons.menu_rounded,
           semanticLabel: 'Menu',
-          onTap: () => _openMenu(context),
+          onTap: () => _openMenu(context, ref),
         ),
       ],
     );
   }
 
-  void _openMenu(BuildContext context) {
+  void _openMenu(BuildContext context, WidgetRef ref) {
+    // Entries carry either a tab (we're already inside the shell, so just move
+    // the index) or a route name for the pages that live above the shell.
+    const items = <(IconData, String, UserTab?, String?)>[
+      (Icons.person_outline_rounded, 'Profile', UserTab.profile, null),
+      (Icons.notifications_none_rounded, 'Notifications', null, '/notifications'),
+      (Icons.checklist_rounded, 'Checklist', UserTab.checklist, null),
+      (Icons.help_outline_rounded, 'Help Center', null, '/help-center'),
+    ];
+
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -117,18 +123,18 @@ class _HeaderBar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final item in const [
-              (Icons.person_outline_rounded, 'Profile', '/profile'),
-              (Icons.notifications_none_rounded, 'Notifications', '/notifications'),
-              (Icons.checklist_rounded, 'Checklist', '/checklist'),
-              (Icons.help_outline_rounded, 'Help Center', '/help-center'),
-            ])
+            for (final item in items)
               ListTile(
                 leading: Icon(item.$1, color: context.palette.eventPrimary),
                 title: Text(item.$2, style: AppTextStyles.labelMd(color: context.palette.eventBlack)),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
-                  Navigator.of(context).pushNamed(item.$3);
+                  final tab = item.$3;
+                  if (tab != null) {
+                    ref.read(userTabProvider.notifier).state = tab;
+                  } else {
+                    Navigator.of(context).pushNamed(item.$4!);
+                  }
                 },
               ),
           ],
@@ -407,14 +413,9 @@ class _ActiveEventHeroCard extends ConsumerWidget {
               const SizedBox(height: 24),
               _HeroActionButton(
                 label: context.tr('home.view_checklist'),
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          ChecklistScreen(eventName: event.eventName),
-                    ),
-                  );
-                },
+                onPressed: () =>
+                    ref.read(userTabProvider.notifier).state =
+                        UserTab.checklist,
               ),
               const SizedBox(height: 12),
               _HeroActionButton(
@@ -1966,134 +1967,6 @@ class _WhatsAppGlyph extends StatelessWidget {
             child: Icon(Icons.phone_rounded, size: 11),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _EventFlowBottomNav extends ConsumerWidget {
-  const _EventFlowBottomNav();
-
-  static const List<_BottomNavItemData> _items = [
-    _BottomNavItemData('nav.home', Icons.home_rounded, true),
-    _BottomNavItemData('nav.chat', Icons.chat_bubble_rounded, false),
-    _BottomNavItemData('nav.checklist', Icons.fact_check_rounded, false),
-    _BottomNavItemData('nav.profile', Icons.person_rounded, false),
-  ];
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final activeEvent = ref.watch(activeEventProvider);
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
-      decoration: BoxDecoration(
-        color: context.palette.eventBackground,
-        border: Border(top: BorderSide(color: context.palette.eventBorder)),
-        boxShadow: [
-          BoxShadow(
-            color: context.palette.eventShadow,
-            blurRadius: 18,
-            offset: Offset(0, -6),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: _items.map((item) {
-            return _BottomNavItem(
-              item: item,
-              onTap: item.label == 'nav.chat'
-                  ? () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const ChatScreen()),
-                      );
-                    }
-                  : item.label == 'nav.checklist'
-                  ? () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ChecklistScreen(
-                            eventName:
-                                activeEvent?.eventName ?? 'Your Event',
-                          ),
-                        ),
-                      );
-                    }
-                  : item.label == 'nav.profile'
-                  ? () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const ProfileScreen(),
-                        ),
-                      );
-                    }
-                  : null,
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-}
-
-class _BottomNavItemData {
-  const _BottomNavItemData(this.label, this.icon, this.active);
-
-  final String label;
-  final IconData icon;
-  final bool active;
-}
-
-class _BottomNavItem extends StatelessWidget {
-  const _BottomNavItem({required this.item, this.onTap});
-
-  final _BottomNavItemData item;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final itemColor = item.active
-        ? context.palette.eventPrimary
-        : context.palette.eventMutedForeground;
-    final iconColor = item.active
-        ? AppColors.onPrimary
-        : context.palette.eventMutedForeground;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: SizedBox(
-        width: 78,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              width: item.active ? 48 : 40,
-              height: 32,
-              decoration: BoxDecoration(
-                color: item.active
-                    ? context.palette.eventPrimary
-                    : context.palette.eventBackground,
-                borderRadius: BorderRadius.circular(AppRadius.full),
-              ),
-              child: Icon(item.icon, color: iconColor, size: 23),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              context.tr(item.label),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.labelSm(color: itemColor).copyWith(
-                fontWeight: item.active ? FontWeight.w800 : FontWeight.w600,
-                letterSpacing: 0,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

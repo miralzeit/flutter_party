@@ -224,7 +224,9 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
 
   void _goToHafla() {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const EventFlowHomeScreen()),
+      MaterialPageRoute(
+        builder: (_) => const UserShellScreen(initialTab: UserTab.home),
+      ),
     );
   }
 

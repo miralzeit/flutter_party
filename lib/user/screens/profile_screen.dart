@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
+import '../providers/user_tab_provider.dart';
 import '../providers/checklist_provider.dart';
 import '../providers/currency_provider.dart';
 import '../providers/locale_provider.dart';
@@ -16,10 +17,7 @@ import '../../legal/legal_document_screen.dart';
 import '../../legal/legal_documents.dart';
 import '../../theme/theme_mode_provider.dart';
 import '../../screens/login_register_screen.dart';
-import 'chat_screen.dart';
-import 'checklist_screen.dart';
 import 'edit_profile_screen.dart';
-import 'event_flow_home_screen.dart';
 import 'help_center_screen.dart';
 import 'notification_settings_screen.dart';
 import 'security_settings_screen.dart';
@@ -84,11 +82,9 @@ class ProfileScreen extends ConsumerWidget {
                               icon: Icons.event_outlined,
                               title: activeEvent.eventName,
                               subtitle: '$pendingTasks tasks left · ${activeEvent.location}',
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => ChecklistScreen(eventName: activeEvent.eventName),
-                                ),
-                              ),
+                              onTap: () => ref
+                                  .read(userTabProvider.notifier)
+                                  .state = UserTab.checklist,
                             ),
                           ],
                         ),
@@ -107,7 +103,6 @@ class ProfileScreen extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: const _ProfileBottomNav(),
     );
   }
 }
@@ -703,122 +698,6 @@ class _WhiteCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: child,
-    );
-  }
-}
-
-class _ProfileBottomNav extends ConsumerWidget {
-  const _ProfileBottomNav();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final activeEvent = ref.watch(activeEventProvider);
-
-    return SafeArea(
-      top: false,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
-        decoration: BoxDecoration(
-          color: context.palette.eventBackground,
-          border: Border(top: BorderSide(color: context.palette.eventBorder)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _BottomNavItem(
-              icon: Icons.home_rounded,
-              label: context.tr('nav.home'),
-              onTap: () {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                    builder: (_) => const EventFlowHomeScreen(),
-                  ),
-                );
-              },
-            ),
-            _BottomNavItem(
-              icon: Icons.chat_bubble_rounded,
-              label: context.tr('nav.chat'),
-              onTap: () {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => const ChatScreen()),
-                );
-              },
-            ),
-            _BottomNavItem(
-              icon: Icons.fact_check_rounded,
-              label: context.tr('nav.checklist'),
-              onTap: () {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                    builder: (_) => ChecklistScreen(
-                      eventName: activeEvent?.eventName ?? 'Your Event',
-                    ),
-                  ),
-                );
-              },
-            ),
-            _BottomNavItem(
-              icon: Icons.person_rounded,
-              label: context.tr('nav.profile'),
-              active: true,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BottomNavItem extends StatelessWidget {
-  const _BottomNavItem({
-    required this.icon,
-    required this.label,
-    this.active = false,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = active
-        ? context.palette.eventPrimary
-        : context.palette.eventMutedForeground;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: SizedBox(
-        width: 76,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-              decoration: BoxDecoration(
-                color: active
-                    ? context.palette.eventSelectedBackground
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppRadius.full),
-              ),
-              child: Icon(icon, color: color, size: 23),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.labelSm(color: color).copyWith(
-                fontWeight: active ? FontWeight.w900 : FontWeight.w600,
-                letterSpacing: 0,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

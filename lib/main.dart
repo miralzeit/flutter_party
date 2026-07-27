@@ -74,17 +74,19 @@ class EventFlowApp extends ConsumerWidget {
       },
       home: const LoginRegisterScreen(),
       routes: {
-        '/home': (_) => const EventFlowHomeScreen(),
+        // The four tabs are destinations inside the shell, not routes of their
+        // own — pushing them as pages is what used to rebuild the nav bar.
+        '/home': (_) => const UserShellScreen(initialTab: UserTab.home),
+        '/chat': (_) => const UserShellScreen(initialTab: UserTab.chat),
+        '/checklist': (_) => const UserShellScreen(initialTab: UserTab.checklist),
+        '/profile': (_) => const UserShellScreen(initialTab: UserTab.profile),
         '/plan-event': (_) => const PlanYourEventScreen(),
-        '/profile': (_) => const ProfileScreen(),
         '/edit-profile': (_) => const EditProfileScreen(),
         '/security-settings': (_) => const SecuritySettingsScreen(),
         '/help-center': (_) => const HelpCenterScreen(),
         '/notification-settings': (_) => const NotificationSettingsScreen(),
         '/notifications': (_) => const NotificationsScreen(),
         '/create-wishlist': (_) => const CreateWishlistScreen(),
-        '/chat': (_) => const ChatScreen(),
-        '/checklist': (_) => const ChecklistScreen(),
         '/wedding-registry': (_) => const WeddingRegistryScreen(),
       },
     );
